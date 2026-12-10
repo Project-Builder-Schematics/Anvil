@@ -1,0 +1,7 @@
+import { {= .imports =} } from '@angular/core';
+
+@Service()
+export class {= .cls =} {
+{= range .fields =}  private readonly _{= .name =} = signal<{= .type =}>({= .initial =});
+  readonly {= .name =} = this._{= .name =}.asReadonly();
+{= end =}}

@@ -1,0 +1,32 @@
+{
+  "$schema": "../../node_modules/@pbuilder/sdk/schemas/schematic-input.schema.json",
+  "properties": {
+    "lib": {
+      "type": "string",
+      "label": "Angular lib",
+      "description": "Repo-relative directory of an existing Angular lib that gets the service, e.g. libs/web/catalog/data-access. A domain lib is refused.",
+      "required": true
+    },
+    "name": {
+      "type": "string",
+      "label": "Service name",
+      "description": "Dash-case name of the service, without a class suffix, e.g. order-store. The class is OrderStore and the file order-store.ts.",
+      "required": true
+    },
+    "fields": {
+      "type": "string",
+      "label": "State fields",
+      "description": "Comma-separated name:type signal state, type string, number or boolean, optionally followed by [], e.g. count:number,ids:string[]. Each becomes a private writable signal exposed as a readonly signal, starting at '', 0, false or []. Omit for a service with no state.",
+      "required": false,
+      "default": ""
+    },
+    "folder": {
+      "type": "string",
+      "label": "Folder",
+      "description": "Dash-case folder under src/lib that holds the files, e.g. experiments. Omit to use the name; set it to group a service with related artifacts.",
+      "required": false,
+      "default": ""
+    }
+  },
+  "description": "New root-provided Angular service (@Service()) with signal state in an existing Angular lib: data-access and feature libs hold state, a ui lib may carry infrastructure such as the design system's experiments. Writes <lib>/src/lib/<name>/<name>.ts and <name>.spec.ts (no class suffix) and re-exports the service from the lib barrel src/index.ts. Every field is a private writable signal with a typed initial value, exposed as a readonly signal; methods that change state are written by hand. Gives the lib its unit-test target when it has none. Refuses an unknown lib, a lib that is not Angular, a domain lib, a missing barrel, an existing service of that name, a name or folder that is not dash-case, and a malformed or repeated field."
+}

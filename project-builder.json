@@ -161,6 +161,24 @@
         "path": "./schematics/ng-directive",
         "title": "New Angular attribute directive in a ui lib"
       },
+      "ng-service": {
+        "description": "Root-provided Angular service (@Service()) at <lib>/src/lib/<name>/<name>.ts with its spec, exported from the lib barrel. Each name:type field becomes a private writable signal exposed readonly; methods that change state are written by hand. Refuses domain and non-Angular libs and an existing service.",
+        "jobs": [
+          "add a root-provided Angular service with signal state",
+          "create a store for a data-access or feature lib",
+          "generate an Angular service and its spec"
+        ],
+        "keywords": [
+          "angular",
+          "service",
+          "store",
+          "signal",
+          "state",
+          "data-access"
+        ],
+        "path": "./schematics/ng-service",
+        "title": "Angular service with signal state"
+      },
       "web-context": {
         "description": "Creates libs/web/<context>/{feature,ui,data-access,domain} with their project, tsconfig and eslint files and an empty barrel (domain is plain TypeScript with vitest), registers the four @anvil/web-<context>-<layer> aliases and adds the context to the lint boundary list unless an API context already did. Refuses a context that already has web libs.",
         "jobs": [

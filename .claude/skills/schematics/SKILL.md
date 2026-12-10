@@ -35,6 +35,7 @@ All schematics run on `@pbuilder/sdk` 0.36.1; the SDK 0.3.1 versions are at the 
 | New Nest controller operation for a use case                                          | `hex-route`           |
 | Generate a whole subdomain, or every subdomain of a context, from the domain model    | `hex-subdomain`       |
 | New web bounded context: its four libs (feature, ui, data-access, domain) and aliases | `web-context`         |
+| New Angular service with signal state (store, infrastructure)                         | `ng-service`          |
 | New Angular component: presentational in a ui lib, container page in a feature lib    | `ng-component`        |
 | New Angular attribute directive in a ui lib                                           | `ng-directive`        |
 
@@ -130,6 +131,14 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-subdomai
 
 ```sh
 env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:web-context --context=billing
+```
+
+### `ng-service`
+
+`lib` (an Angular lib, not domain), `name` (dash-case, no class suffix); _fields_ (`name:type,…`, types string|number|boolean, optionally `[]`; each becomes a private signal exposed readonly, starting at `''`, `0`, `false` or `[]`), _folder_. Writes the service and its spec and the barrel export; adds the lib's unit-test target when missing.
+
+```sh
+env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:ng-service --lib=libs/web/billing/data-access --name=invoice-store --fields=count:number,ids:string[]
 ```
 
 ### `ng-component`
