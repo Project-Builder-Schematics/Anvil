@@ -78,17 +78,18 @@ or pass `--manifest "$PWD"` and `--sdk-root "$PWD/node_modules/@pbuilder/sdk"` b
 
 Inputs, examples and the docs-first workflow are in the `schematics` skill (`.claude/skills/schematics/SKILL.md`); load it before running one.
 
-The frontend schematics are being rebuilt on `@pbuilder/sdk` 0.36.1 (branch `demo/modern-schematics`) and return to this table as they land; the SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
+All schematics run on `@pbuilder/sdk` 0.36.1; the SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
 
-| Situation                                                                          | Schematic             |
-| ---------------------------------------------------------------------------------- | --------------------- |
-| New API bounded context: its docs first (classification, context map, subdomains)  | `hex-context-docs`    |
-| New API bounded context lib, once its docs exist (alias, tags, lint registration)  | `hex-bounded-context` |
-| Code skeleton of one subdomain slice (domain errors, module) once its docs exist   | `hex-slice`           |
-| New driven port and its in-memory or cross-context adapter                         | `hex-driven-port`     |
-| New use case from its `domain-model.md` row and `.feature`                         | `hex-use-case`        |
-| New Nest controller operation for a use case                                       | `hex-route`           |
-| Generate a whole subdomain, or every subdomain of a context, from the domain model | `hex-subdomain`       |
+| Situation                                                                             | Schematic             |
+| ------------------------------------------------------------------------------------- | --------------------- |
+| New API bounded context: its docs first (classification, context map, subdomains)     | `hex-context-docs`    |
+| New API bounded context lib, once its docs exist (alias, tags, lint registration)     | `hex-bounded-context` |
+| Code skeleton of one subdomain slice (domain errors, module) once its docs exist      | `hex-slice`           |
+| New driven port and its in-memory or cross-context adapter                            | `hex-driven-port`     |
+| New use case from its `domain-model.md` row and `.feature`                            | `hex-use-case`        |
+| New Nest controller operation for a use case                                          | `hex-route`           |
+| Generate a whole subdomain, or every subdomain of a context, from the domain model    | `hex-subdomain`       |
+| New web bounded context: its four libs (feature, ui, data-access, domain) and aliases | `web-context`         |
 
 ### Working rules
 
@@ -101,6 +102,7 @@ The frontend schematics are being rebuilt on `@pbuilder/sdk` 0.36.1 (branch `dem
 - Adding or changing a schematic updates this table, the skill and `schematics/IMPACT.md` in the same commit; `schematics/_shared/catalog.test.ts` enforces the first two.
 
 <!-- pbuilder:skill:begin -->
+
 ## Project Builder
 
 This project generates code with [Project Builder](https://github.com/Project-Builder-Schematics/project-builder-cli):

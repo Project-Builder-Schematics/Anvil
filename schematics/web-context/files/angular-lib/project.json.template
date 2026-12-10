@@ -1,0 +1,27 @@
+{
+  "name": "{= .name =}",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "{= .dir =}/src",
+  "prefix": "{= .prefix =}",
+  "projectType": "library",
+  "tags": ["scope:web", "context:{= .context =}", "type:{= .layer =}"],
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "tsConfig": "{= .dir =}/tsconfig.spec.json",
+        "buildTarget": "web:build:development",
+        "watch": false,
+        "coverage": true,
+        "coverageExclude": ["**/*.spec.ts", "**/index.ts"],
+        "coverageThresholds": {
+          "lines": 70,
+          "branches": 70,
+          "functions": 70,
+          "statements": 70
+        },
+        "coverageInclude": ["{= .dir =}/src/**/*.ts"]
+      }
+    }
+  }
+}

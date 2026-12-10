@@ -23,17 +23,18 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:<schematic> 
 
 ## Which schematic
 
-The frontend schematics are being rebuilt on `@pbuilder/sdk` 0.36.1 (branch `demo/modern-schematics`) and return to this table as they land; the SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
+All schematics run on `@pbuilder/sdk` 0.36.1; the SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
 
-| Situation                                                                          | Schematic             |
-| ---------------------------------------------------------------------------------- | --------------------- |
-| New API bounded context: its docs first (classification, context map, subdomains)  | `hex-context-docs`    |
-| New API bounded context lib, once its docs exist (alias, tags, lint registration)  | `hex-bounded-context` |
-| Code skeleton of one subdomain slice (domain errors, module) once its docs exist   | `hex-slice`           |
-| New driven port and its in-memory or cross-context adapter                         | `hex-driven-port`     |
-| New use case from its `domain-model.md` row and `.feature`                         | `hex-use-case`        |
-| New Nest controller operation for a use case                                       | `hex-route`           |
-| Generate a whole subdomain, or every subdomain of a context, from the domain model | `hex-subdomain`       |
+| Situation                                                                             | Schematic             |
+| ------------------------------------------------------------------------------------- | --------------------- |
+| New API bounded context: its docs first (classification, context map, subdomains)     | `hex-context-docs`    |
+| New API bounded context lib, once its docs exist (alias, tags, lint registration)     | `hex-bounded-context` |
+| Code skeleton of one subdomain slice (domain errors, module) once its docs exist      | `hex-slice`           |
+| New driven port and its in-memory or cross-context adapter                            | `hex-driven-port`     |
+| New use case from its `domain-model.md` row and `.feature`                            | `hex-use-case`        |
+| New Nest controller operation for a use case                                          | `hex-route`           |
+| Generate a whole subdomain, or every subdomain of a context, from the domain model    | `hex-subdomain`       |
+| New web bounded context: its four libs (feature, ui, data-access, domain) and aliases | `web-context`         |
 
 ## Backend workflow: docs first
 
@@ -43,6 +44,16 @@ The frontend schematics are being rebuilt on `@pbuilder/sdk` 0.36.1 (branch `dem
 3. `hex-bounded-context` creates the lib from the README.
 4. `hex-subdomain` generates slice, ports, use cases and routes from those tables, for one subdomain (`--slice`) or all of them. It is idempotent: after a doc change, run it again and only new rows appear. Use the leaves (`hex-slice`, `hex-driven-port`, `hex-use-case`, `hex-route`) to add a single piece.
 5. Implement the generated step definitions and the use case bodies; the scenarios fail until you do.
+
+## Frontend workflow
+
+1. `web-context` creates the four libs of a context. Run it once the API context exists, so the client has docs to read.
+2. `ng-api-client` writes the data-access client from the API's `Use cases` and `Driving adapters` rows; narrow its `unknown` fields to the domain lib's types by hand.
+3. `ng-service` adds a store with signal state in data-access; its methods are written by hand.
+4. `ng-component` adds presentational components in ui and container pages in feature; `ng-directive` adds attribute directives in ui.
+5. `ng-feature-route` routes the pages: the first run creates the context's routes file and mounts it lazily, later runs append a route.
+
+`ui` never imports `data-access` or `feature`; a feature page wires the store and the ui components. Run `prettier --write` on what the `ng-*` schematics write.
 
 ## Context map
 
@@ -109,6 +120,14 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-route --
 
 ```sh
 env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-subdomain --context=billing
+```
+
+### `web-context`
+
+`context`. Creates `libs/web/<context>/{feature,ui,data-access,domain}` (project, tsconfigs, eslint, an empty barrel; `domain` is plain TypeScript with vitest, the others Angular with the context as selector prefix), registers the four `@anvil/web-<context>-<layer>` aliases and adds the context to the lint list unless an API context already did. Refuses a context that already has web libs.
+
+```sh
+env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:web-context --context=billing
 ```
 
 ## No schematic fits

@@ -1,10 +1,9 @@
 {
   "$schema": "./node_modules/@pbuilder/sdk/schemas/project-builder.schema.json",
-  "version": "1",
   "collections": {
     "default": {
       "hex-bounded-context": {
-        "description": "Creates libs/api/\u003ccontext\u003e from docs/\u003ccontext\u003e/README.md: project, tsconfig, eslint, quickpickle vitest config, barrel and Nest module; registers the @anvil/api-\u003ccontext\u003e alias and the lint boundaries of its Context map. Run hex-context-docs first.",
+        "description": "Creates libs/api/<context> from docs/<context>/README.md: project, tsconfig, eslint, quickpickle vitest config, barrel and Nest module; registers the @anvil/api-<context> alias and the lint boundaries of its Context map. Run hex-context-docs first.",
         "jobs": [
           "create the Nx lib of a documented bounded context",
           "register a context alias and lint boundary",
@@ -23,7 +22,7 @@
         "title": "New API bounded context: Nx lib"
       },
       "hex-context-docs": {
-        "description": "Writes the docs of a new API bounded context before any code: docs/\u003ccontext\u003e/README.md (purpose, classification and derived architecture level, context map, subdomains), glossary, and per subdomain a domain-model.md with empty tables and flows.md. Never rewrites an existing file.",
+        "description": "Writes the docs of a new API bounded context before any code: docs/<context>/README.md (purpose, classification and derived architecture level, context map, subdomains), glossary, and per subdomain a domain-model.md with empty tables and flows.md. Never rewrites an existing file.",
         "jobs": [
           "document the strategic design of a new bounded context",
           "classify a context and derive its architecture level",
@@ -43,7 +42,7 @@
         "title": "New API bounded context: docs skeleton"
       },
       "hex-driven-port": {
-        "description": "Reads the port's Driven ports row: writes domain/driven-ports/\u003cName\u003e.ts (interface and Symbol token) and the Nest adapter (Memory\u003cName\u003e, or \u003cProvider\u003e\u003cName\u003e through the provider's barrel), binds the token in composition.ts and declares a provider relation in the lint boundaries. Idempotent.",
+        "description": "Reads the port's Driven ports row: writes domain/driven-ports/<Name>.ts (interface and Symbol token) and the Nest adapter (Memory<Name>, or <Provider><Name> through the provider's barrel), binds the token in composition.ts and declares a provider relation in the lint boundaries. Idempotent.",
         "jobs": [
           "add a driven port with its Symbol token to a slice from its domain model",
           "generate the Memory or provider-context adapter of a driven port",
@@ -60,7 +59,7 @@
         "title": "Driven port and its adapter"
       },
       "hex-route": {
-        "description": "Reads the Driving adapters row: writes or extends \u003cresource\u003e.controller.ts with Zod schema-first input and the use case injected by token, the slice error filter, and registers the controller and the context module. The use case must be in the barrel (hex-use-case).",
+        "description": "Reads the Driving adapters row: writes or extends <resource>.controller.ts with Zod schema-first input and the use case injected by token, the slice error filter, and registers the controller and the context module. The use case must be in the barrel (hex-use-case).",
         "jobs": [
           "expose a use case as an HTTP route",
           "add another operation to an existing resource controller",
@@ -112,7 +111,7 @@
         "title": "Whole backend skeleton of a documented subdomain"
       },
       "hex-use-case": {
-        "description": "New use case from its Use cases row and its .feature: command and result types, Symbol token and make\u003cName\u003e factory, pending quickpickle steps, the provider in the slice composition and the barrel re-exports. Refuses a missing row, feature or driven port.",
+        "description": "New use case from its Use cases row and its .feature: command and result types, Symbol token and make<Name> factory, pending quickpickle steps, the provider in the slice composition and the barrel re-exports. Refuses a missing row, feature or driven port.",
         "jobs": [
           "add a use case to a slice from its documented Use cases row",
           "scaffold the pending step definitions of a use case's feature",
@@ -127,10 +126,36 @@
         ],
         "path": "./schematics/hex-use-case",
         "title": "Hexagonal use case"
+      },
+      "web-context": {
+        "description": "Creates libs/web/<context>/{feature,ui,data-access,domain} with their project, tsconfig and eslint files and an empty barrel (domain is plain TypeScript with vitest), registers the four @anvil/web-<context>-<layer> aliases and adds the context to the lint boundary list unless an API context already did. Refuses a context that already has web libs.",
+        "jobs": [
+          "scaffold the four frontend libs of a new bounded context",
+          "register the web aliases of a context",
+          "start the web side of a context that already has API docs"
+        ],
+        "keywords": [
+          "web",
+          "frontend",
+          "angular",
+          "bounded-context",
+          "nx",
+          "lib"
+        ],
+        "path": "./schematics/web-context",
+        "title": "New web bounded context (four Nx libs)"
       }
     }
   },
   "externals": {},
+  "glob": {
+    "exclude": [
+      ".git/**",
+      "node_modules/**",
+      "dist/**",
+      ".nx/**"
+    ]
+  },
   "settings": {
     "autoInstall": true,
     "conflictPolicy": "child-wins",
@@ -143,12 +168,5 @@
     "enabled": true,
     "path": ".claude/skills/pbuilder/SKILL.md"
   },
-  "glob": {
-    "exclude": [
-      ".git/**",
-      "node_modules/**",
-      "dist/**",
-      ".nx/**"
-    ]
-  }
+  "version": "1"
 }

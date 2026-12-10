@@ -1,0 +1,11 @@
+{
+  "properties": {
+    "context": {
+      "type": "string",
+      "label": "Bounded context, dash-case",
+      "description": "Name of the new web context, dash-case, e.g. shipping. Becomes the four libs libs/web/<context>/{feature,ui,data-access,domain} and the aliases @anvil/web-<context>-<layer>. Refused when the context already has web libs.",
+      "required": true
+    }
+  },
+  "description": "New web bounded context: the four Nx libs libs/web/<context>/{feature,ui,data-access,domain}, copied from the shape of the existing web contexts. Each lib has project.json (name web-<context>-<layer>, tags scope:web, context:<context>, type:<layer>), tsconfig.json, tsconfig.lib.json, tsconfig.spec.json, eslint.config.mjs and an empty src/index.ts barrel. feature, ui and data-access are Angular libs (selector prefix <context> without dashes, Angular unit-test target with 70% coverage thresholds, strict templates); domain is plain TypeScript (typecheck target, vitest config). Registers the four aliases @anvil/web-<context>-<layer> in tsconfig.base.json and adds the context to the lint boundary list in eslint.config.mjs unless an API context already registered it. Refuses a context that already has any web lib. Components, services and routes then come from ng-component, ng-service, ng-api-client and ng-feature-route."
+}
