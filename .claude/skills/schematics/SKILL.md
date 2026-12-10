@@ -110,7 +110,7 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-driven-p
 
 ### `hex-use-case`
 
-`context`, `slice`, `name` (PascalCase). Reads the `Use cases` row (its driven ports must exist) and the `.feature`. Writes `application/<Name>.ts` (command and result types, token, a `make<Name>` factory that rejects "not implemented") and `steps/<Name>.steps.ts`, whose steps throw `step not implemented: <phrase>` so the scenarios fail until you implement them. Registers the provider and export in the slice composition and re-exports the token and types from the barrel. A re-run writes nothing.
+`context`, `slice`, `name` (PascalCase). Reads the `Use cases` row (its driven ports must exist) and the `.feature`. Writes `application/<Name>.ts` (command and result types, token, a `make<Name>` factory that rejects "not implemented") and `steps/<Name>.steps.ts`, whose steps throw `step not implemented: <phrase>` so the scenarios fail until you implement them; a Scenario Outline step is bound from its Examples values, never its `<placeholder>`. Registers the provider and export in the slice composition and re-exports the token and types from the barrel. A re-run writes nothing.
 
 ```sh
 env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-use-case --context=billing --slice=invoicing --name=IssueInvoice
@@ -142,7 +142,7 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:web-context 
 
 ### `ng-api-client`
 
-`context` (web context), `slice` (API subdomain); _api_context_ (defaults to `context`), _use_cases_ (comma-separated PascalCase; empty means every routed use case). Writes `data-access/src/lib/<context>-api/<context>-api.ts` and its spec: a `@Service()` with one `HttpClient` method per routed use case (an `httpResource` for a GET), request and response types whose fields stay `unknown` until narrowed, path parameters encoded. Adds `error-code.ts` (`errorCodeOf`) when missing and the barrel export. Refuses missing docs, a missing data-access lib and a named use case with no route; a re-run leaves an existing client alone.
+`context` (web context), `slice` (API subdomain); _api_context_ (defaults to `context`), _use_cases_ (comma-separated PascalCase; empty means every routed use case). Writes `data-access/src/lib/<context>-api/<context>-api.ts` and its spec: a `@Service()` with one `HttpClient` method per routed use case (an `httpResource` for a GET), request and response types whose fields stay `unknown` until narrowed, path parameters encoded. Adds `error-code.ts` (`errorCodeOf`) when missing, and exports both from the barrel. Refuses missing docs, a missing data-access lib and a named use case with no route; a re-run leaves an existing client alone.
 
 ```sh
 env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:ng-api-client --context=billing --slice=invoicing

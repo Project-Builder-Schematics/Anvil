@@ -20,6 +20,28 @@ const feature = `Feature: Issue invoice
 `;
 
 describe('phrases', () => {
+  it('binds an outline step from its Examples values, never from the placeholder', () => {
+    const outline = `Feature: Rate
+
+  Scenario Outline: a rating is refused
+    When "o-1" rates "keyboard" <rating> with "<note>"
+    Then it is refused
+
+    Examples:
+      | rating | note |
+      | 0      | low  |
+      | 4.5    | half |
+
+  Scenario: a rating is accepted
+    When "o-1" rates "keyboard" 5 with "ok"
+`;
+
+    expect(phrases(outline).map((p) => p.expression)).toEqual([
+      '{string} rates {string} {float} with {string}',
+      'it is refused',
+    ]);
+  });
+
   it('lists each distinct step once, And/But taking the keyword before them', () => {
     expect(phrases(feature).map((p) => [p.keyword, p.expression])).toEqual([
       ['Given', 'customer {string} without lines'],

@@ -263,7 +263,7 @@ describe('ng-api-client', () => {
     expect(tree.has(client)).toBe(true);
   });
 
-  it('exports the client from the lib barrel without touching what is there', async () => {
+  it('exports the client and errorCodeOf from the lib barrel without touching what is there', async () => {
     const { tree, error } = await go(
       {},
       { ...seed, [barrel]: "export * from './lib/order-store/order-store';\n" },
@@ -271,7 +271,7 @@ describe('ng-api-client', () => {
 
     throwIfFailed({ error });
     expect(tree.get(barrel)).toBe(
-      "export * from './lib/order-store/order-store';\nexport * from './lib/ordering-api/ordering-api';\n",
+      "export * from './lib/order-store/order-store';\nexport * from './lib/ordering-api/ordering-api';\nexport * from './lib/error-code';\n",
     );
   });
 

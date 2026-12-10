@@ -8,12 +8,65 @@ interface Phrase {
   params: string[];
 }
 
+const cells = (row: string): string[] =>
+  row
+    .trim()
+    .replace(/^\||\|$/g, '')
+    .split('|')
+    .map((cell) => cell.trim());
+
+/**
+ * The feature with each Scenario Outline written out once per Examples row, as quickpickle runs it:
+ * a step binds to the values it receives, never to its `<placeholder>`.
+ */
+const expandOutlines = (feature: string): string[] => {
+  const out: string[] = [];
+  const lines = feature.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? '';
+    if (!/^\s*Scenario (Outline|Template):/.test(line)) {
+      out.push(line);
+      continue;
+    }
+    out.push(line);
+    const steps: string[] = [];
+    const rows: Record<string, string>[] = [];
+    let header: string[] | undefined;
+    let inExamples = false;
+    for (i++; i < lines.length; i++) {
+      const next = (lines[i] ?? '').trim();
+      if (/^(Scenario|Rule|Feature|Background|@)/.test(next)) break;
+      if (/^(Examples|Scenarios):/.test(next)) {
+        inExamples = true;
+        header = undefined;
+      } else if (inExamples && next.startsWith('|')) {
+        const values = cells(next);
+        if (header === undefined) header = values;
+        else {
+          const names = header;
+          rows.push(
+            Object.fromEntries(values.map((v, k) => [names[k] ?? '', v])),
+          );
+        }
+      } else if (!inExamples) steps.push(lines[i] ?? '');
+    }
+    i--;
+    for (const row of rows)
+      out.push(
+        ...steps.map((step) =>
+          step.replace(/<([^>]+)>/g, (all, name: string) => row[name] ?? all),
+        ),
+      );
+  }
+  return out;
+};
+
 /** Every distinct step of a feature, in order; And/But take the keyword of the step before them. */
 export const phrases = (feature: string): Phrase[] => {
   const seen = new Map<string, Phrase>();
   let keyword: Phrase['keyword'] = 'Given';
   let inDocString = false;
-  const lines = feature.split('\n');
+  const lines = expandOutlines(feature);
   lines.forEach((raw, i) => {
     const line = raw.trim();
     if (line.startsWith('"""')) inDocString = !inDocString;

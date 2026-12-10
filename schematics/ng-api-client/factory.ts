@@ -283,7 +283,7 @@ export default async (input: Input) => {
       options: { code: errorCodes(model)[0] ?? 'REFUSED' },
     });
 
-  await typescript
-    .find(`${lib}/src/index.ts`)
-    .addExportAll(`./lib/${context}-api/${context}-api`);
+  const barrel = typescript.find(`${lib}/src/index.ts`);
+  await barrel.addExportAll(`./lib/${context}-api/${context}-api`);
+  await barrel.addExportAll('./lib/error-code');
 };
