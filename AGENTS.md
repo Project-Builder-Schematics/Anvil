@@ -86,6 +86,7 @@ All schematics run on `@pbuilder/sdk` 0.37.2; the SDK 0.3.1 versions are at the 
 | New API bounded context lib, once its docs exist (alias, tags, lint registration)        | `hex-bounded-context`     |
 | Code skeleton of one subdomain slice (domain errors, module) once its docs exist         | `hex-slice`               |
 | New driven port and its in-memory or cross-context adapter                               | `hex-driven-port`         |
+| Postgres adapter, table file and contract spec for a Memory driven port                  | `hex-postgres-adapter`    |
 | New use case from its `domain-model.md` row and `.feature`                               | `hex-use-case`            |
 | New Nest controller operation for a use case                                             | `hex-route`               |
 | Generate a whole subdomain, or every subdomain of a context, from the domain model       | `hex-subdomain`           |

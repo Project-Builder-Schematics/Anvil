@@ -59,6 +59,17 @@ try {
   if (!builder('hex-subdomain', `--context=${context}`).includes('no changes'))
     throw new Error('a second hex-subdomain run wrote changes');
 
+  // The contract spec this writes is red until its cases exist, so only lint and typecheck cover it.
+  const postgres = [
+    `--context=${context}`,
+    `--slice=${context}`,
+    '--port=Payments',
+    '--table=payments',
+  ];
+  builder('hex-postgres-adapter', ...postgres);
+  if (!builder('hex-postgres-adapter', ...postgres).includes('no changes'))
+    throw new Error('a second hex-postgres-adapter run wrote changes');
+
   // The web side of the same context, read from the API docs the backend chain used.
   const web = `libs/web/${context}`;
   builder('web-context', `--context=${context}`);

@@ -1,0 +1,19 @@
+{= .lint =}import { Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { Pool } from 'pg';
+{= .imports =}
+@Injectable()
+export class Postgres{= .port =} implements {= .port =}, OnModuleDestroy {
+  private readonly pool: Pool;
+
+  constructor(databaseUrl: string) {
+    this.pool = new Pool({ connectionString: databaseUrl });
+  }
+
+{= range .methods =}  {= .name =}({= .params =}): {= .returns =} {
+    return Promise.reject(new Error('{= .message =}'));
+  }
+
+{= end =}  onModuleDestroy() {
+    return this.pool.end();
+  }
+}

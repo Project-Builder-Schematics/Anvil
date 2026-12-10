@@ -1,0 +1,30 @@
+{
+  "$schema": "../../node_modules/@pbuilder/sdk/schemas/schematic-input.schema.json",
+  "description": "Postgres adapter of a Memory driven port, for one slice: libs/api/<context>/sql/NNNN-<table>.sql (the table with its seq key; columns are filled by hand), infrastructure/Postgres<Port>.ts (a pg Pool class implementing the port, one not-implemented stub per port method), infrastructure/<Port>.spec.ts (the contract spec over Memory<Port> and Postgres<Port>, red until its cases are written) and the useFactory switch on DATABASE_URL in the slice's composition.ts. Reads the port from its domain/driven-ports file and its row in the Driven ports table. Refuses a port that is not Memory, a workspace without pg, a token bound to something else. Idempotent.",
+  "properties": {
+    "context": {
+      "type": "string",
+      "label": "Bounded context, dash-case",
+      "description": "The context that owns the slice, in dash-case, e.g. reviews.",
+      "required": true
+    },
+    "slice": {
+      "type": "string",
+      "label": "Slice, dash-case",
+      "description": "The subdomain slice inside the context, in dash-case, e.g. reviews. It must already have the port (hex-driven-port).",
+      "required": true
+    },
+    "port": {
+      "type": "string",
+      "label": "Port name, PascalCase",
+      "description": "The Memory port to give a Postgres adapter, as the Driven ports table spells it, in PascalCase, e.g. ReviewRepository.",
+      "required": true
+    },
+    "table": {
+      "type": "string",
+      "label": "SQL table, snake_case",
+      "description": "The name of the table that backs the port, in snake_case, e.g. reviews.",
+      "required": true
+    }
+  }
+}

@@ -1,0 +1,4 @@
+-- {= .port =} ({= .model =}): columns and indexes are written by hand.
+CREATE TABLE IF NOT EXISTS {= .table =} (
+  seq bigserial PRIMARY KEY
+);

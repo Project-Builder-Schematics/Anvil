@@ -31,6 +31,7 @@ All schematics run on `@pbuilder/sdk` 0.37.2; the SDK 0.3.1 versions are at the 
 | New API bounded context lib, once its docs exist (alias, tags, lint registration)        | `hex-bounded-context`     |
 | Code skeleton of one subdomain slice (domain errors, module) once its docs exist         | `hex-slice`               |
 | New driven port and its in-memory or cross-context adapter                               | `hex-driven-port`         |
+| Postgres adapter, table file and contract spec for a Memory driven port                  | `hex-postgres-adapter`    |
 | New use case from its `domain-model.md` row and `.feature`                               | `hex-use-case`            |
 | New Nest controller operation for a use case                                             | `hex-route`               |
 | Generate a whole subdomain, or every subdomain of a context, from the domain model       | `hex-subdomain`           |
@@ -54,6 +55,7 @@ All schematics run on `@pbuilder/sdk` 0.37.2; the SDK 0.3.1 versions are at the 
 3. `hex-bounded-context` creates the lib from the README.
 4. `hex-subdomain` generates slice, ports, use cases and routes from those tables, for one subdomain (`--slice`) or all of them. It is idempotent: after a doc change, run it again and only new rows appear. Use the leaves (`hex-slice`, `hex-driven-port`, `hex-use-case`, `hex-route`) to add a single piece.
 5. Implement the generated step definitions and the use case bodies; the scenarios fail until you do.
+6. Postgres adapter: for a `Memory` port whose data must outlive the process, run `hex-postgres-adapter` after `hex-subdomain`. Then fill the table's columns in its `sql/` file, write the SQL of each method stub, write the contract cases in `<Port>.spec.ts`, run `bun run dev:seed`, and run the spec with `DATABASE_URL` set (`bun run dev:status` prints the worktree database).
 
 ## Frontend workflow
 
@@ -106,6 +108,14 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-slice --
 
 ```sh
 env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-driven-port --context=billing --slice=invoicing --name=InvoiceRepository
+```
+
+### `hex-postgres-adapter`
+
+`context`, `slice`, `port` (PascalCase, a `Memory` port with its `domain/driven-ports` file and composition binding), `table` (snake_case). Needs `pg` in the root `package.json` (ADR 0008). Writes `libs/api/<context>/sql/NNNN-<table>.sql` (next version; the table with its `seq` key only), `infrastructure/Postgres<Port>.ts` (a `pg` `Pool` class with one not-implemented stub per port method, typed from the port file), `infrastructure/<Port>.spec.ts` (the contract over Memory and, with `DATABASE_URL`, Postgres; red with the row's Contract cell until the cases are written) and the `DATABASE_URL` switch of the token in `composition.ts`. A re-run keeps existing files and refuses a token bound to anything but `Memory<Port>` or the switch.
+
+```sh
+env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-postgres-adapter --context=reviews --slice=reviews --port=ReviewRepository --table=reviews
 ```
 
 ### `hex-use-case`

@@ -103,12 +103,15 @@ export default async (input: Input) => {
     throw new Error(
       `${token} is already taken by another port of ${code} — rename ${name}`,
     );
-  const bound = modules
+  const provided = modules
     .flatMap((m) => m.providers)
     .find((p) =>
       p.properties?.some((q) => q.name === 'provide' && q.text === token),
-    )
-    ?.properties?.find((q) => q.name === 'useClass')?.text;
+    );
+  const bound = provided?.properties?.find((q) => q.name === 'useClass')?.text;
+  // hex-postgres-adapter turns the binding into a factory that picks the adapter at runtime.
+  const factoryBound =
+    provided?.properties?.some((q) => q.name === 'useFactory') ?? false;
   if (bound !== undefined && bound !== adapter)
     throw new Error(
       `${token} is already provided by ${bound} in ${compositionPath} — fix the doc or remove it first`,
@@ -144,6 +147,8 @@ export default async (input: Input) => {
         { variable: 'contextRelations', path: [] },
         { expression: `['${context}', '${provider}']` },
       );
+
+  if (factoryBound) return;
 
   const edit = nestjs
     .find(compositionPath)

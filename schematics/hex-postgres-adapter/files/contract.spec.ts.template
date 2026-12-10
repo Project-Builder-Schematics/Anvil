@@ -1,0 +1,19 @@
+/* eslint-disable @typescript-eslint/no-unused-vars -- placeholder until the contract cases use the repository */
+import type { {= .port =} } from '../domain/driven-ports/{= .port =}';
+import { Memory{= .port =} } from './Memory{= .port =}';
+import { Postgres{= .port =} } from './Postgres{= .port =}';
+
+// The Contract column of {= .port =} in {= .model =}. Postgres runs against
+// the worktree database when DATABASE_URL is set (`bun run dev:status` prints its name).
+const url = process.env['DATABASE_URL'];
+const postgres = url ? new Postgres{= .port =}(url) : undefined;
+afterAll(() => postgres?.onModuleDestroy());
+
+describe.each([
+  ['Memory{= .port =}', new Memory{= .port =}()],
+  ...(postgres ? [['Postgres{= .port =}', postgres] as const] : []),
+] as [string, {= .port =}][])('%s', (_name, _repository) => {
+  it('keeps the contract', () => {
+    throw new Error('contract not written: {= .contract =}');
+  });
+});

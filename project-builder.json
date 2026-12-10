@@ -94,6 +94,21 @@
         "path": "./schematics/hex-driven-port",
         "title": "Driven port and its adapter"
       },
+      "hex-postgres-adapter": {
+        "path": "./schematics/hex-postgres-adapter",
+        "title": "Postgres adapter of a Memory port",
+        "jobs": [
+          "add a Postgres adapter next to the in-memory adapter of a driven port",
+          "write the SQL table file, the contract spec and the DATABASE_URL switch of a port"
+        ],
+        "keywords": [
+          "postgres",
+          "pg",
+          "adapter",
+          "driven-port"
+        ],
+        "description": "Postgres adapter skeleton for a Memory driven port: pg-backed class, SQL table file, contract spec and composition switch on DATABASE_URL. Idempotent."
+      },
       "hex-route": {
         "description": "Reads the Driving adapters row: writes or extends \u003cresource\u003e.controller.ts with Zod schema-first input and the use case injected by token, the slice error filter, and registers the controller and the context module. The use case must be in the barrel (hex-use-case).",
         "jobs": [

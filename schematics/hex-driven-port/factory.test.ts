@@ -376,6 +376,24 @@ describe('hex-driven-port: re-runs', () => {
     },
   );
 
+  it('leaves a token alone once hex-postgres-adapter switched it to a factory', async () => {
+    const first = await go();
+    const seed = edited(
+      after(billingSeed(), first.tree),
+      compositionPath,
+      (c) =>
+        c.replace(
+          /useClass: MemoryInvoiceRepository/,
+          'useFactory: () => new MemoryInvoiceRepository()',
+        ),
+    );
+
+    const { tree, error } = await go({}, seed);
+
+    expect(error).toBeUndefined();
+    expect([...tree.keys()]).toEqual([]);
+  });
+
   it('keeps an adapter and a port that were filled in by hand', async () => {
     const first = await go();
     const seed = after(billingSeed(), first.tree);
