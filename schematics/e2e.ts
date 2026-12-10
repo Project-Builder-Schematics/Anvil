@@ -1,0 +1,85 @@
+// Generates a whole bounded context through the real engine in a throwaway sibling worktree and
+// runs Anvil's own lint and typecheck on it. runFactoryForTest neither renders a composed run nor
+// typechecks what it writes, so this is the only check that the generators' output compiles.
+// Usage: bun run schematics:e2e
+import { cpSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const repo = resolve(import.meta.dir, '..');
+const tree = resolve(repo, '../anvil-schematics-e2e');
+const context = 'loyalty';
+
+// The ambient manifest and SDK root of the shell may belong to another project.
+const env = Object.fromEntries(
+  Object.entries(process.env).filter(
+    ([name]) => name !== 'BUILDER_MANIFEST' && name !== 'BUILDER_SDK_ROOT',
+  ),
+);
+
+const sh = (cmd: string[], cwd = tree): string => {
+  console.log(`$ ${cmd.join(' ')}`);
+  const run = Bun.spawnSync(cmd, { cwd, env });
+  const output = `${run.stdout.toString()}${run.stderr.toString()}`;
+  if (run.exitCode !== 0)
+    throw new Error(`exit ${String(run.exitCode)}\n${output}`);
+  return output;
+};
+const builder = (schematic: string, ...inputs: string[]): string =>
+  sh(['builder', 'execute', `default:${schematic}`, ...inputs]);
+
+sh(['git', 'worktree', 'add', '--detach', tree, 'HEAD'], repo);
+try {
+  sh(['bun', 'install', '--frozen-lockfile']);
+  builder(
+    'hex-context-docs',
+    `--context=${context}`,
+    '--purpose=Rewards customers for their orders.',
+    '--subdomain_class=supporting',
+    '--criticality=medium',
+    '--volatility=medium',
+  );
+
+  // The human's part: a domain model and its features, borrowed from payments, plus two routes.
+  const docs = `${tree}/docs/${context}`;
+  cpSync(`${tree}/docs/payments`, docs, {
+    recursive: true,
+    filter: (path) => !/(README|glossary)\.md$/.test(path),
+  });
+  const model = readFileSync(`${docs}/domain-model.md`, 'utf8').replace(
+    '| Route | Use case | Answers | Caller |\n| ----- | -------- | ------- | ------ |\n',
+    (header) =>
+      `${header}| \`POST /charges\` | \`ChargePayment\` | 201 · 422 rules 1, 6 · 402 rule 3 | public |\n` +
+      `| \`POST /charges/:orderId/refund\` | \`RefundPayment\` | 200 · 409 rule 4 | public |\n`,
+  );
+  writeFileSync(`${docs}/domain-model.md`, model);
+
+  builder('hex-bounded-context', `--context=${context}`);
+  builder('hex-subdomain', `--context=${context}`);
+  if (!builder('hex-subdomain', `--context=${context}`).includes('no changes'))
+    throw new Error('a second hex-subdomain run wrote changes');
+
+  sh([
+    'bunx',
+    'prettier',
+    '--write',
+    `libs/api/${context}`,
+    'apps/api/src/app/app.module.ts',
+  ]);
+  sh([
+    'bunx',
+    'nx',
+    'run-many',
+    '-t',
+    'lint',
+    'typecheck',
+    '-p',
+    `api-${context}`,
+    '@anvil/api',
+    '--skip-nx-cache',
+  ]);
+  console.log(
+    `generated ${context}: lint and typecheck pass, a re-run writes nothing`,
+  );
+} finally {
+  sh(['git', 'worktree', 'remove', '--force', tree], repo);
+}

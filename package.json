@@ -11,6 +11,7 @@
     "design:themes": "bun tools/design-system/build-themes.ts",
     "check:tools": "eslint tools && tsc -p tools/tsconfig.json && bun test tools",
     "schematics:test": "bun test schematics",
+    "schematics:e2e": "bun schematics/e2e.ts",
     "check:schematics": "eslint schematics && tsc -p schematics/tsconfig.json && bun run schematics:test",
     "mutation": "stryker run"
   },

@@ -16,13 +16,13 @@ Branch: `demo/modern-schematics`. Delivery: local commits only; push and PR are 
 ## Tasks
 
 - [x] T0 (S5, S7): SDK 0.36.1 pin, manifest migration (`externals`, `glob.exclude`), the 12 old schematics removed (tag `schematics-sdk-0.3.1`), test harness. Route: inline. Commits 0006d6c, b8cd6a7; `check:schematics` 98 pass.
-- [ ] T1 (S1-S3): `hex-context-docs`. Route: delegated writer W1 (with T2).
-- [ ] T2 (S1-S3): `hex-bounded-context` (lib only). Route: delegated writer W1.
-- [ ] T3 (S1-S3): `hex-slice`. Route: delegated writer W2.
-- [ ] T4 (S1-S3): `hex-driven-port`. Route: delegated writer W3.
-- [ ] T5 (S1-S3): `hex-use-case`. Route: delegated writer W4.
-- [ ] T6 (S1-S3): `hex-route`. Route: delegated writer W5.
-- [ ] T7 (S1-S4): `hex-subdomain` composing T3-T6 with `invoke`, plus an engine integration test. Route: inline.
+- [x] T1 (S1-S3): `hex-context-docs`. Route: delegated writer W1 (with T2).
+- [x] T2 (S1-S3): `hex-bounded-context` (lib only). Route: delegated writer W1.
+- [x] T3 (S1-S3): `hex-slice`. Route: delegated writer W2.
+- [x] T4 (S1-S3): `hex-driven-port`. Route: delegated writer W3.
+- [x] T5 (S1-S3): `hex-use-case`. Route: delegated writer W4.
+- [x] T6 (S1-S3): `hex-route`. Route: delegated writer W5.
+- [x] T7 (S1-S4): `hex-subdomain` composing T3-T6 with `invoke`, plus an engine integration test (`bun run schematics:e2e`). Route: inline. Commits 77ef183, 5d05dbe, this one.
 - [ ] T8 (S4, S6): clean bounded context dry run, AGENTS.md table, schematics skill, IMPACT.md, log. Route: inline.
 
 ## Log
@@ -35,3 +35,4 @@ Branch: `demo/modern-schematics`. Delivery: local commits only; push and PR are 
   - `@pbuilder/sdk/nestjs` registers classes by name only (`addProvider/addController/addModuleImport/addExport(name, from)`); token providers (`{ provide, useClass | useFactory, inject }`) need `.modify()`.
 - L3 Route: five parallel writers (Writer trigger (a)): T1+T2, T3, T4, T5 and T6 are independent units with disjoint folders, each several hundred lines with tests and templates, seeded from the shared fixtures in `_shared/testing.ts`. The parent owns git and the shared files (`project-builder.json`, AGENTS.md, the schematics skill, `_shared/*`), registers each schematic, runs it through the real engine and writes T7.
 - L4 `addArrayElement({ call: 'Module', argument: 0, path: ['providers'] }, { expression })` creates the missing key and skips an identical element, so token providers need no custom AST code (verified on engine v0.26.0).
+- L5 2026-12-10 Integration: the five writers' units landed in 1634d78 (T1, T2), 219eb2f (T3, T4), 0dddd33 (T5), 77ef183 (T6, T7). The first real-engine run of the whole chain on a new context (`loyalty`, docs borrowed from payments) showed a defect no unit test caught: `hex-route` emitted an empty `z.object({})` body, which cannot satisfy the command `hex-use-case` types from the row's field names (TS2345). Fixed in 5d05dbe (fields the path does not carry are listed as `z.unknown()`); RED observed in factory.test before the fix. The chain now passes lint and typecheck for the new lib and the api app, a second `hex-subdomain` run reports no changes, and the rest of the workspace passes lint, typecheck and test (22 projects). `schematics/e2e.ts` repeats that run in a throwaway worktree. The generated scenarios fail by design until their steps are implemented.
