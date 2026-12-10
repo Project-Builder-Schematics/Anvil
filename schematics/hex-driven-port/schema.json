@@ -1,0 +1,23 @@
+{
+  "description": "Driven port plus the adapter that implements it, for one slice: domain/driven-ports/<Name>.ts (the interface and its exported Symbol token, no framework) and infrastructure/<Kind><Name>.ts, a Nest @Injectable class, the only place with decorators. The port's row in the Driven ports table of the slice's domain-model.md decides the adapter: a cell starting with Memory gives Memory<Name>; @<provider> gives <Provider><Name>, which imports the barrel @anvil/api-<provider>, needs the provider in the Context map of docs/<context>/README.md, declares the relation in the lint boundaries and imports the provider's module in the slice composition. The token is bound to the adapter in the slice's composition.ts. Idempotent: existing files are left alone; an adapter that implements another port, or a token bound to another adapter, is refused.",
+  "properties": {
+    "context": {
+      "type": "string",
+      "label": "Bounded context, dash-case",
+      "description": "The context that owns the slice, in dash-case, e.g. billing.",
+      "required": true
+    },
+    "slice": {
+      "type": "string",
+      "label": "Slice, dash-case",
+      "description": "The subdomain slice inside the context, in dash-case, e.g. invoicing. It must already exist (hex-slice).",
+      "required": true
+    },
+    "name": {
+      "type": "string",
+      "label": "Port name, PascalCase",
+      "description": "The port's name as the Driven ports table of the slice's domain-model.md spells it, in PascalCase, e.g. InvoiceRepository or Clock.",
+      "required": true
+    }
+  }
+}

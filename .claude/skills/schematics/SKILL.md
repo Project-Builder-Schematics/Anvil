@@ -29,6 +29,8 @@ The frontend schematics are being rebuilt on `@pbuilder/sdk` 0.36.1 (branch `dem
 | --------------------------------------------------------------------------------- | --------------------- |
 | New API bounded context: its docs first (classification, context map, subdomains) | `hex-context-docs`    |
 | New API bounded context lib, once its docs exist (alias, tags, lint registration) | `hex-bounded-context` |
+| Code skeleton of one subdomain slice (domain errors, module) once its docs exist  | `hex-slice`           |
+| New driven port and its in-memory or cross-context adapter                        | `hex-driven-port`     |
 
 ## Backend workflow: docs first
 
@@ -64,6 +66,22 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-context-
 
 ```sh
 env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-bounded-context --context=billing
+```
+
+### `hex-slice`
+
+`context`, `slice`. Needs the subdomain's docs. Writes `domain/errors.ts`: the codes the Business rules name and the `<Slice>Error` class that carries one. A context with several subdomains also gets the slice's Nest module and ring folders, imported and exported by the context module. A re-run on an existing slice writes nothing.
+
+```sh
+env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-slice --context=billing --slice=invoicing
+```
+
+### `hex-driven-port`
+
+`context`, `slice`, `name` (PascalCase). The port's `Driven ports` row decides the adapter: `Memory` gives `Memory<Name>`, `@<provider>` gives `<Provider><Name>` through the provider's barrel (the provider must be in the Context map; the lint edge and the provider module are added). Binds the token in the slice `composition.ts`. A re-run keeps existing files and refuses a real conflict: an adapter that implements another port, or a token another adapter already provides.
+
+```sh
+env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-driven-port --context=billing --slice=invoicing --name=InvoiceRepository
 ```
 
 ## No schematic fits

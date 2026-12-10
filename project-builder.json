@@ -40,6 +40,40 @@
         ],
         "path": "./schematics/hex-context-docs",
         "title": "New API bounded context: docs skeleton"
+      },
+      "hex-driven-port": {
+        "description": "Reads the port's Driven ports row: writes domain/driven-ports/<Name>.ts (interface and Symbol token) and the Nest adapter (Memory<Name>, or <Provider><Name> through the provider's barrel), binds the token in composition.ts and declares a provider relation in the lint boundaries. Idempotent.",
+        "jobs": [
+          "add a driven port with its Symbol token to a slice from its domain model",
+          "generate the Memory or provider-context adapter of a driven port",
+          "bind a port token to its adapter in the slice composition"
+        ],
+        "keywords": [
+          "driven-port",
+          "adapter",
+          "hexagonal",
+          "port-token",
+          "context-map"
+        ],
+        "path": "./schematics/hex-driven-port",
+        "title": "Driven port and its adapter"
+      },
+      "hex-slice": {
+        "description": "Writes domain/errors.ts from the error codes the Business rules name; a context with several subdomains also gets the slice's Nest module and ring folders, registered in the context module. Re-running on an existing slice writes nothing.",
+        "jobs": [
+          "create the code skeleton of one subdomain slice once its docs exist",
+          "generate the slice's domain error table from the Business rules error codes",
+          "register the slice's Nest module in the bounded context module"
+        ],
+        "keywords": [
+          "slice",
+          "subdomain",
+          "domain-errors",
+          "composition",
+          "hexagonal"
+        ],
+        "path": "./schematics/hex-slice",
+        "title": "Slice skeleton inside a bounded context"
       }
     }
   },

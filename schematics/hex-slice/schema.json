@@ -1,0 +1,17 @@
+{
+  "$schema": "../../node_modules/@pbuilder/sdk/schemas/schematic-input.schema.json",
+  "properties": {
+    "context": {
+      "type": "string",
+      "label": "Bounded context",
+      "description": "Existing bounded context, dash-case, e.g. billing",
+      "required": true
+    },
+    "slice": {
+      "type": "string",
+      "label": "Subdomain slice",
+      "description": "Subdomain whose docs already exist, dash-case, e.g. invoicing",
+      "required": true
+    }
+  }
+}
