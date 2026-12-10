@@ -6,6 +6,7 @@
 | ------ | --------- | ---- | -------- |
 {= range .rules =}| {= .status =} | `{= .name =}` | {= .statement =} | {= .count =} |
 {= end =}
+
 ## Findings
 
 {= .none =}{= range .failed =}{= .heading =}
