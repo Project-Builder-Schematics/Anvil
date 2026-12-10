@@ -23,7 +23,7 @@ Branch: `demo/modern-schematics`. Delivery: local commits only; push and PR are 
 - [x] T5 (S1-S3): `hex-use-case`. Route: delegated writer W4.
 - [x] T6 (S1-S3): `hex-route`. Route: delegated writer W5.
 - [x] T7 (S1-S4): `hex-subdomain` composing T3-T6 with `invoke`, plus an engine integration test (`bun run schematics:e2e`). Route: inline. Commits 77ef183, 5d05dbe, this one.
-- [ ] T8 (S4, S6): clean bounded context dry run, AGENTS.md table, schematics skill, IMPACT.md, log. Route: inline.
+- [x] T8 (S4, S6): clean bounded context dry run, AGENTS.md table, schematics skill, IMPACT.md, log. Route: inline. Commit 553ef7f; dry/real run evidence in SCRIPT.md (iteration 2 log). IMPACT.md: no row, validation drills do not count.
 
 ## Log
 
