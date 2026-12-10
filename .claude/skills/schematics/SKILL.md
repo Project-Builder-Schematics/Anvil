@@ -31,6 +31,7 @@ The frontend schematics are being rebuilt on `@pbuilder/sdk` 0.36.1 (branch `dem
 | New API bounded context lib, once its docs exist (alias, tags, lint registration) | `hex-bounded-context` |
 | Code skeleton of one subdomain slice (domain errors, module) once its docs exist  | `hex-slice`           |
 | New driven port and its in-memory or cross-context adapter                        | `hex-driven-port`     |
+| New use case from its `domain-model.md` row and `.feature`                        | `hex-use-case`        |
 
 ## Backend workflow: docs first
 
@@ -82,6 +83,14 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-slice --
 
 ```sh
 env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-driven-port --context=billing --slice=invoicing --name=InvoiceRepository
+```
+
+### `hex-use-case`
+
+`context`, `slice`, `name` (PascalCase). Reads the `Use cases` row (its driven ports must exist) and the `.feature`. Writes `application/<Name>.ts` (command and result types, token, a `make<Name>` factory that rejects "not implemented") and `steps/<Name>.steps.ts`, whose steps throw `step not implemented: <phrase>` so the scenarios fail until you implement them. Registers the provider and export in the slice composition and re-exports the token and types from the barrel. A re-run writes nothing.
+
+```sh
+env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-use-case --context=billing --slice=invoicing --name=IssueInvoice
 ```
 
 ## No schematic fits

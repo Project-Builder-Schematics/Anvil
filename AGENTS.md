@@ -86,6 +86,7 @@ The frontend schematics are being rebuilt on `@pbuilder/sdk` 0.36.1 (branch `dem
 | New API bounded context lib, once its docs exist (alias, tags, lint registration) | `hex-bounded-context` |
 | Code skeleton of one subdomain slice (domain errors, module) once its docs exist  | `hex-slice`           |
 | New driven port and its in-memory or cross-context adapter                        | `hex-driven-port`     |
+| New use case from its `domain-model.md` row and `.feature`                        | `hex-use-case`        |
 
 ### Working rules
 

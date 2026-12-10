@@ -1,0 +1,12 @@
+{= .lint =}{= .imports =}export type {= .name =}Command = {= .command =};
+
+export type {= .name =}Result = {= .result =};
+
+export type {= .name =} = (
+  command: {= .name =}Command,
+) => Promise<{= .name =}Result>;
+
+export const {= .token =} = Symbol('{= .name =}');
+
+export const make{= .name =} = ({= .params =}): {= .name =} => () =>
+  Promise.reject(new Error('{= .name =} is not implemented'));

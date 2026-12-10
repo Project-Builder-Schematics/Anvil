@@ -1,0 +1,23 @@
+{
+  "$schema": "../../node_modules/@pbuilder/sdk/schemas/schematic-input.schema.json",
+  "properties": {
+    "context": {
+      "type": "string",
+      "label": "Bounded context",
+      "description": "Existing bounded context, dash-case, e.g. billing",
+      "required": true
+    },
+    "slice": {
+      "type": "string",
+      "label": "Subdomain slice",
+      "description": "Subdomain whose slice already exists, dash-case, e.g. invoicing",
+      "required": true
+    },
+    "name": {
+      "type": "string",
+      "label": "Use case",
+      "description": "PascalCase use case with a row in the slice's Use cases table, e.g. IssueInvoice",
+      "required": true
+    }
+  }
+}

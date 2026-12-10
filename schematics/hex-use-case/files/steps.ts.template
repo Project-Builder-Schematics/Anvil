@@ -1,0 +1,3 @@
+{= .lint =}import { {= .imports =} } from 'quickpickle';
+
+{= .bindings =}

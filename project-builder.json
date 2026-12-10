@@ -74,6 +74,23 @@
         ],
         "path": "./schematics/hex-slice",
         "title": "Slice skeleton inside a bounded context"
+      },
+      "hex-use-case": {
+        "description": "New use case from its Use cases row and its .feature: command and result types, Symbol token and make<Name> factory, pending quickpickle steps, the provider in the slice composition and the barrel re-exports. Refuses a missing row, feature or driven port.",
+        "jobs": [
+          "add a use case to a slice from its documented Use cases row",
+          "scaffold the pending step definitions of a use case's feature",
+          "register a use case in the slice composition and the context barrel"
+        ],
+        "keywords": [
+          "use-case",
+          "application",
+          "hexagonal",
+          "quickpickle",
+          "steps"
+        ],
+        "path": "./schematics/hex-use-case",
+        "title": "Hexagonal use case"
       }
     }
   },
