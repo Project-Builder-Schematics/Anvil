@@ -32,23 +32,17 @@ type Route = Awaited<
   ReturnType<ReturnType<typeof angular.find>['getRoutes']>
 >[number];
 
-/**
- * Whether `routes` already holds `path` as the very same route; refuses when it holds another.
- * Read here because the dialect compares tokens, so a route spelled with other quotes counts as different.
- */
-const holds = (
+/** Refuses when `routes` holds `path` as another route; the dialect's add ops already skip the same one. */
+const refuseOther = (
   routes: Route[],
   path: string,
   same: (route: Route) => boolean,
   file: string,
-): boolean => {
+): void => {
   const held = routes.find((route) => route.path === path);
   if (held !== undefined && !same(held))
     throw new Error(`${file} already has a different route at "${path}"`);
-  return held !== undefined;
 };
-
-const squash = (code: string): string => code.replace(/["'`\s]/g, '');
 
 export default async (input: Input) => {
   const context = assertDashed(input.context, 'context');
@@ -93,8 +87,8 @@ export default async (input: Input) => {
     const same = (route: Route) =>
       route.loadComponent?.from === alias &&
       route.loadComponent.export === component;
-    if (!holds(appRoutes, path, same, APP_ROUTES))
-      await app.addLazyRoute({ path, loadComponent: alias, export: component });
+    refuseOther(appRoutes, path, same, APP_ROUTES);
+    await app.addLazyRoute({ path, loadComponent: alias, export: component });
     return;
   }
 
@@ -113,7 +107,7 @@ export default async (input: Input) => {
     throw new Error(
       `the routes of ${context} are not mounted in ${APP_ROUTES} — pass --mount`,
     );
-  const mounted = holds(
+  refuseOther(
     appRoutes,
     mount,
     (route) =>
@@ -140,35 +134,36 @@ export default async (input: Input) => {
       throw new Error(
         `"${path}" would never match: ${routesPath} lists "${blocker.path}" before it — add it by hand above that route`,
       );
-    if (
-      !holds(listed, path, (route) => route.component === component, routesPath)
-    )
-      await angular
-        .find(routesPath)
-        .addRoute({ path, component, from: `./${dir}/${dir}` });
-    const element = `['${url}', ${component}]`;
-    const table =
-      (await find(specPath).read()) === undefined
-        ? undefined
-        : await ts.find(specPath).inspect((ast) =>
+    refuseOther(
+      listed,
+      path,
+      (route) => route.component === component,
+      routesPath,
+    );
+    await angular
+      .find(routesPath)
+      .addRoute({ path, component, from: `./${dir}/${dir}` });
+    const hasTable =
+      (await find(specPath).read()) !== undefined &&
+      (await ts
+        .find(specPath)
+        .inspect(
+          (ast) =>
             ast
               .getVariableDeclaration('pages')
               ?.getInitializerIfKind(
                 astLibrary.SyntaxKind.ArrayLiteralExpression,
-              )
-              ?.getElements()
-              .map((e) => squash(e.getText())),
-          );
-    if (table !== undefined && !table.includes(squash(element)))
+              ) !== undefined,
+        ));
+    if (hasTable)
       await ts
         .find(specPath)
         .addArrayElement(
           { variable: 'pages', path: [] },
-          { expression: element },
+          { expression: `['${url}', ${component}]` },
         )
         .addImport(component, `./${dir}/${dir}`, { position: 'sorted' });
   }
   await ts.find(barrel).addExportAll(`./lib/${context}.routes`);
-  if (!mounted)
-    await app.addLazyRoute({ path: mount, loadChildren: alias, export: name });
+  await app.addLazyRoute({ path: mount, loadChildren: alias, export: name });
 };

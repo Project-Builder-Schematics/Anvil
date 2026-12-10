@@ -78,7 +78,7 @@ or pass `--manifest "$PWD"` and `--sdk-root "$PWD/node_modules/@pbuilder/sdk"` b
 
 Inputs, examples and the docs-first workflow are in the `schematics` skill (`.claude/skills/schematics/SKILL.md`); load it before running one.
 
-All schematics run on `@pbuilder/sdk` 0.36.1; the SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
+All schematics run on `@pbuilder/sdk` 0.37.2; the SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
 
 | Situation                                                                                | Schematic                 |
 | ---------------------------------------------------------------------------------------- | ------------------------- |

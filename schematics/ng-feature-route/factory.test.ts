@@ -217,6 +217,22 @@ export const orderingRoutes: Routes = [
       expect(tree.size).toBe(0);
     });
 
+    it('writes nothing on a re-run after a formatter switched to double quotes', async () => {
+      const { files } = await mounted();
+      const second = await go(PAGE, files);
+      const doubled = Object.fromEntries(
+        Object.entries(after(files, second.tree)).map(([path, text]) => [
+          path,
+          path.endsWith('.ts') ? text.replaceAll("'", '"') : text,
+        ]),
+      );
+
+      const { tree, error } = await go(PAGE, doubled);
+
+      expect(error).toBeUndefined();
+      expect(tree.size).toBe(0);
+    });
+
     it('writes nothing on a re-run of a page appended later', async () => {
       const { files } = await mounted();
       const second = await go(PAGE, files);
