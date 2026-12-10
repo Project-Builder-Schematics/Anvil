@@ -1,0 +1,6 @@
+import type { Routes } from '@angular/router';
+import { {= .component =} } from './{= .dir =}/{= .dir =}';
+
+export const {= .name =}: Routes = [
+  { path: '{= .path =}', component: {= .component =} },
+];

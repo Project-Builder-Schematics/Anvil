@@ -1,0 +1,38 @@
+{
+  "$schema": "../../node_modules/@pbuilder/sdk/schemas/schematic-input.schema.json",
+  "properties": {
+    "context": {
+      "type": "string",
+      "label": "Web context",
+      "description": "Existing web context, dash-case, whose feature lib holds the page, e.g. ordering. The page is read from libs/web/<context>/feature.",
+      "required": true
+    },
+    "component": {
+      "type": "string",
+      "label": "Page component",
+      "description": "PascalCase class of a component that already exists in the feature lib, in lib/<dash-case>/<dash-case>.ts, e.g. OrderPage.",
+      "required": true
+    },
+    "path": {
+      "type": "string",
+      "label": "Route path",
+      "description": "Path of the page. With registration=children it is relative to the context mount, e.g. :orderId; with registration=component it is the full path in app.routes.ts, e.g. stock/:productId.",
+      "required": true
+    },
+    "registration": {
+      "type": "enum",
+      "label": "How the page is registered",
+      "description": "children keeps the pages in the context routes file (lib/<context>.routes.ts, its spec and barrel export) and mounts that file lazily in app.routes.ts with loadChildren, e.g. ordering; component registers the page alone in app.routes.ts with loadComponent, e.g. inventory.",
+      "choices": ["children", "component"],
+      "required": false,
+      "default": "children"
+    },
+    "mount": {
+      "type": "string",
+      "label": "Mount path of the context routes",
+      "description": "Path under which app.routes.ts mounts the context routes, e.g. orders. Needed only when the context routes are not mounted yet (registration=children).",
+      "required": false,
+      "default": ""
+    }
+  }
+}

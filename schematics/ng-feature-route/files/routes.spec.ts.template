@@ -1,0 +1,29 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { Type } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { {= .component =} } from './{= .dir =}/{= .dir =}';
+import { {= .name =} } from './{= .context =}.routes';
+
+const pages: [string, Type<unknown>][] = [
+  ['{= .url =}', {= .component =}],
+];
+
+describe('{= .name =}', () => {
+  it.each(pages)('opens %s', async (url, page) => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '{= .mount =}', children: {= .name =} }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
+    });
+    const harness = await RouterTestingHarness.create();
+
+    const opened = await harness.navigateByUrl(url, page);
+
+    expect(opened).toBeInstanceOf(page);
+  });
+});
