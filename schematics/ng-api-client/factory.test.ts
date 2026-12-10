@@ -321,14 +321,28 @@ describe('ng-api-client', () => {
     ).toContain('PRODUCT_NOT_STOCKED');
   });
 
-  it('is idempotent: generating again over its own output refuses and writes nothing', async () => {
+  it('is idempotent: generating again over its own output succeeds and writes nothing', async () => {
     const first = await go();
     throwIfFailed(first);
 
-    const message = await refusal(after(seed, first.tree));
+    const again = await go({}, after(seed, first.tree));
 
-    expect(message).toContain(client);
-    expect(message).toContain('already exists');
+    expect(again.error).toBeUndefined();
+    expect([...again.tree.keys()]).toEqual([]);
+  });
+
+  it('leaves a client a human has edited alone', async () => {
+    const first = await go();
+    throwIfFailed(first);
+    const edited = {
+      ...after(seed, first.tree),
+      [client]: 'export class OrderingApi {}\n',
+    };
+
+    const again = await go({}, edited);
+
+    expect(again.error).toBeUndefined();
+    expect([...again.tree.keys()]).toEqual([]);
   });
 
   describe('refusals', () => {

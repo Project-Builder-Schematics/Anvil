@@ -128,7 +128,7 @@
         "title": "Hexagonal use case"
       },
       "ng-api-client": {
-        "description": "Reads the Use cases and Driving adapters tables of an API context's domain model and writes the data-access client \u003cContext\u003eApi: one method per routed use case with request and response types (fields unknown until narrowed), httpResource reads for GET routes, its spec, errorCodeOf when missing, and the barrel export. Refuses missing docs, a use case with no route and an existing client.",
+        "description": "Reads the Use cases and Driving adapters tables of an API context's domain model and writes the data-access client \u003cContext\u003eApi: one method per routed use case with request and response types (fields unknown until narrowed), httpResource reads for GET routes, its spec, errorCodeOf when missing, and the barrel export. Refuses missing docs and a use case with no route; a re-run leaves an existing client alone.",
         "jobs": [
           "generate the data-access API client of a web context from the API's domain model",
           "add typed HttpClient calls and an httpResource read for each routed use case",

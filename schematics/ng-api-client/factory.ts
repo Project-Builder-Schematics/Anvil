@@ -101,12 +101,8 @@ export default async (input: Input) => {
   const dir = `${lib}/src/lib/${context}-api`;
   const clientPath = `${dir}/${context}-api.ts`;
   const specPath = `${dir}/${context}-api.spec.ts`;
-  for (const path of [clientPath, specPath]) {
-    if ((await find(path).read()) !== undefined)
-      throw new Error(
-        `${path} already exists — the client is generated once; edit it by hand`,
-      );
-  }
+  // The client is generated once and then edited by hand, so a re-run leaves it alone.
+  if ((await find(clientPath).read()) !== undefined) return;
 
   const routed = new Map<string, Route>();
   const unreadable: string[] = [];
