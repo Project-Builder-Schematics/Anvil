@@ -63,14 +63,16 @@ const operation = ({ useCase, method, path, status, fields }: Operation) => {
       schema: `${name}${section}`,
     },
   ];
+  const carried = (fields ?? []).filter((f) => !params.includes(f));
   const schemas = [
     ...(params.length > 0
       ? [
           `const ${name}Params = z.object({ ${params.map((p) => `${p}: z.string().trim().min(1)`).join(', ')} });`,
         ]
       : []),
+    // The docs name the fields but not their types: unknown satisfies the command until a human narrows it.
     // Express leaves a body-less request's body undefined, and the pipe validates it as is.
-    `const ${name}${section} = z.object({})${section === 'Body' && fields?.every((f) => params.includes(f)) ? '.default({})' : ''};`,
+    `const ${name}${section} = z.object({${carried.length > 0 ? ` ${carried.map((f) => `${f}: z.unknown()`).join(', ')} ` : ''}})${section === 'Body' && carried.length === 0 ? '.default({})' : ''};`,
   ];
   const withCode = status !== defaultStatus(method);
   const decorators = [

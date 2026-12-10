@@ -88,7 +88,9 @@ describe('hex-route', () => {
     expect(source).toContain('ISSUE_INVOICE');
     expect(source).toContain('type IssueInvoice');
     expect(source).toContain('type IssueInvoiceResult');
-    expect(source).toContain('const issueInvoiceBody = z.object({});');
+    expect(source).toContain(
+      'const issueInvoiceBody = z.object({ customerId: z.unknown() });',
+    );
     expect(source).toContain("@Controller('invoices')");
     expect(source).toContain('export class InvoicesController');
     expect(source).toContain(
@@ -310,9 +312,9 @@ describe('hex-route', () => {
       );
     });
 
-    it('keeps the plain empty object when the command has fields the body will carry', async () => {
+    it('lists the command fields the path does not carry, typed unknown until a human narrows them', async () => {
       expect(flat((await go()).tree.get(controller) ?? '')).toContain(
-        'const issueInvoiceBody = z.object({});',
+        'const issueInvoiceBody = z.object({ customerId: z.unknown() });',
       );
     });
   });
