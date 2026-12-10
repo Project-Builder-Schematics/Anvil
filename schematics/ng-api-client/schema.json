@@ -1,0 +1,31 @@
+{
+  "$schema": "../../node_modules/@pbuilder/sdk/schemas/schematic-input.schema.json",
+  "properties": {
+    "context": {
+      "type": "string",
+      "label": "Web context",
+      "description": "Web context whose data-access lib gets the client, dash-case, e.g. ordering gives libs/web/ordering/data-access and the OrderingApi class. The lib must exist (web-context)",
+      "required": true
+    },
+    "api_context": {
+      "type": "string",
+      "label": "API bounded context",
+      "description": "API context whose docs describe the routes, dash-case; defaults to the web context, e.g. ordering",
+      "required": false,
+      "default": ""
+    },
+    "slice": {
+      "type": "string",
+      "label": "API subdomain slice",
+      "description": "Subdomain of the API context whose domain-model.md has the Use cases and Driving adapters tables, dash-case, e.g. ordering",
+      "required": true
+    },
+    "use_cases": {
+      "type": "string",
+      "label": "Use cases",
+      "description": "Comma-separated PascalCase use cases to expose, each with a Driving adapters route; empty exposes every use case that has a route, e.g. CreateOrder,GetOrder",
+      "required": false,
+      "default": ""
+    }
+  }
+}

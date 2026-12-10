@@ -1,0 +1,61 @@
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+{= range .coreImports =}{= . =}
+{= end =}import { TestBed } from '@angular/core/testing';
+import { {= .className =} } from './{= .file =}';
+
+describe('{= .className =}', () => {
+  let api: {= .className =};
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    api = TestBed.inject({= .className =});
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    http.verify();
+  });
+{= range .operations =}
+  it('{= .title =}', () => {
+    let result: unknown;
+    api.{= .name =}({= .args =}).subscribe((value) => (result = value));
+
+    const request = http.expectOne('{= .url =}');
+    expect(request.request.method).toBe('{= .method =}');
+    expect(request.request.body).{= .bodyMatcher =};
+    request.flush({= .reply =});
+
+    expect(result).toEqual({= .reply =});
+  });
+{= end =}{= range .encodings =}
+  it('encodes the path parameter of {= .name =}', () => {
+    api.{= .name =}({= .args =}).subscribe();
+
+    http.expectOne('{= .url =}').flush({});
+  });
+{= end =}{= range .reads =}
+  describe('{= .name =}', () => {
+    it('reads with a GET once it has an id', async () => {
+      const id = signal<string | undefined>(undefined);
+      const resource = TestBed.runInInjectionContext(() => api.{= .name =}(id));
+      TestBed.tick();
+
+      http.expectNone('{= .url =}');
+      expect(resource.value()).toBeUndefined();
+
+      id.set('{= .param =}');
+      TestBed.tick();
+      http.expectOne('{= .url =}').flush({= .reply =});
+      await TestBed.inject(ApplicationRef).whenStable();
+
+      expect(resource.value()).toEqual({= .reply =});
+    });
+  });
+{= end =}});

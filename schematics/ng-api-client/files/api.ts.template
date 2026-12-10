@@ -1,0 +1,21 @@
+{= range .imports =}{= . =}
+{= end =}
+{= range .types =}
+{= . =}
+{= end =}
+@Service()
+export class {= .className =} {
+{= range .members =}  {= . =}
+{= end =}{= range .operations =}
+  {= .name =}({= .params =}) {
+    return this.http.{= .verb =}<{= .response =}>({= .url =}{= .body =});
+  }
+{= end =}{= range .reads =}
+  /** Reads once `{= .param =}` returns an id; call it in an injection context. */
+  {= .name =}({= .param =}: () => string | undefined) {
+    return httpResource<{= .response =}>(() => {
+      const id = {= .param =}();
+      return id === undefined ? undefined : {= .url =};
+    });
+  }
+{= end =}}

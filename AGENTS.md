@@ -90,6 +90,7 @@ All schematics run on `@pbuilder/sdk` 0.36.1; the SDK 0.3.1 versions are at the 
 | New Nest controller operation for a use case                                          | `hex-route`           |
 | Generate a whole subdomain, or every subdomain of a context, from the domain model    | `hex-subdomain`       |
 | New web bounded context: its four libs (feature, ui, data-access, domain) and aliases | `web-context`         |
+| Data-access API client of a web context, from its API context's domain model          | `ng-api-client`       |
 | New Angular service with signal state (store, infrastructure)                         | `ng-service`          |
 | New Angular component: presentational in a ui lib, container page in a feature lib    | `ng-component`        |
 | New Angular attribute directive in a ui lib                                           | `ng-directive`        |

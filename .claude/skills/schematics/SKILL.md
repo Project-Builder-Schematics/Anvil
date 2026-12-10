@@ -35,6 +35,7 @@ All schematics run on `@pbuilder/sdk` 0.36.1; the SDK 0.3.1 versions are at the 
 | New Nest controller operation for a use case                                          | `hex-route`           |
 | Generate a whole subdomain, or every subdomain of a context, from the domain model    | `hex-subdomain`       |
 | New web bounded context: its four libs (feature, ui, data-access, domain) and aliases | `web-context`         |
+| Data-access API client of a web context, from its API context's domain model          | `ng-api-client`       |
 | New Angular service with signal state (store, infrastructure)                         | `ng-service`          |
 | New Angular component: presentational in a ui lib, container page in a feature lib    | `ng-component`        |
 | New Angular attribute directive in a ui lib                                           | `ng-directive`        |
@@ -131,6 +132,14 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-subdomai
 
 ```sh
 env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:web-context --context=billing
+```
+
+### `ng-api-client`
+
+`context` (web context), `slice` (API subdomain); _api_context_ (defaults to `context`), _use_cases_ (comma-separated PascalCase; empty means every routed use case). Writes `data-access/src/lib/<context>-api/<context>-api.ts` and its spec: a `@Service()` with one `HttpClient` method per routed use case (an `httpResource` for a GET), request and response types whose fields stay `unknown` until narrowed, path parameters encoded. Adds `error-code.ts` (`errorCodeOf`) when missing and the barrel export. Refuses missing docs, a missing data-access lib, a named use case with no route and an existing client.
+
+```sh
+env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:ng-api-client --context=billing --slice=invoicing
 ```
 
 ### `ng-service`
