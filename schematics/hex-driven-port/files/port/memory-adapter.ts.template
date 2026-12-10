@@ -1,5 +1,0 @@
-import { Injectable } from '@nestjs/common';
-import type { {= .name =} } from '../domain/driven-ports/{= .name =}';
-
-@Injectable()
-export class Memory{= .name =} implements {= .name =} {}

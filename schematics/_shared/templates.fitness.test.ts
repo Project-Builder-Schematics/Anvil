@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parse } from './render.ts';
 
-// Every new file is rendered from a template in the folder of the schematic that runs, since the
-// engine reads templates from that one package only. These tests keep the templates dumb, keep
-// every file a factory names there, and keep a schematic that runs other factories in step with
-// the template folders they use.
+// Every new file is rendered from a template in the folder of the schematic that writes it; a
+// schematic that composes others runs them with `invoke`, so each reads its own folder. These
+// tests keep the templates dumb and keep every file a factory names there.
 
 const root = resolve(import.meta.dir, '..');
 const read = (path: string): string => readFileSync(path, 'utf8');
@@ -27,26 +26,13 @@ const named = (schematic: string): string[] =>
     ...read(join(root, schematic, 'factory.ts')).matchAll(/'(files\/[^']+)'/g),
   ].map((match) => match[1] ?? '');
 
-/** The files a named path stands for: the path itself, or every file below it when it is a folder. */
-const expand = (schematic: string, path: string): string[] => {
-  const absolute = join(root, schematic, path);
-  return statSync(absolute).isDirectory()
-    ? filesUnder(absolute).map((file) => relative(join(root, schematic), file))
-    : [path];
-};
-
-/** Every schematic whose factory a schematic runs, directly or through another. */
-const callees = (schematic: string): string[] => {
-  const direct = [
-    ...read(join(root, schematic, 'factory.ts')).matchAll(
-      /from '\.\.\/([a-z-]+)\/factory\.ts'/g,
-    ),
-  ].map((match) => match[1] ?? '');
-  return [...new Set(direct.flatMap((name) => [name, ...callees(name)]))];
-};
-
 // A template that is created inline: `template: …`, a `template` shorthand or a quoted key.
 const INLINE_TEMPLATE = /(?<![.\w])template(?!\w)/;
+
+/** Schematics whose factory writes from a template; each one must have at least one. */
+const templating = schematics.filter((name) =>
+  /templateFile|scaffold\(/.test(read(join(root, name, 'factory.ts'))),
+);
 
 const sources = [
   ...schematics.map((name) => join(root, name, 'factory.ts')),
@@ -65,7 +51,7 @@ describe('templates', () => {
       return existsSync(dir) ? filesUnder(dir) : [];
     });
 
-    expect(templates.length).toBeGreaterThan(30);
+    expect(templates.length).toBeGreaterThanOrEqual(templating.length);
     for (const path of templates) {
       expect(path).toEndWith('.template');
       expect(() => parse(read(path))).not.toThrow();
@@ -90,33 +76,21 @@ describe('templates', () => {
       expect(existsSync(join(root, schematic, path))).toBe(true);
   });
 
-  it.each(schematics)(
-    'of every factory %s runs, directly or not, are in its own folder too',
-    (schematic) => {
-      for (const callee of callees(schematic)) {
-        for (const path of named(callee))
-          for (const file of expand(callee, path))
-            expect(existsSync(join(root, schematic, file))).toBe(true);
-      }
-    },
-  );
-
-  it('are never read through a symlink below a folder that scaffold walks, which it skips', () => {
+  it('are never symlinks: a composing schematic invokes the one that owns them', () => {
     for (const schematic of schematics) {
-      for (const path of named(schematic)) {
-        const absolute = join(root, schematic, path);
-        if (!statSync(absolute).isDirectory()) continue;
-        const links = readdirSync(absolute, {
-          recursive: true,
-          withFileTypes: true,
-        }).filter((entry) => entry.isSymbolicLink());
-        expect(links.map((entry) => entry.name)).toEqual([]);
-      }
+      const dir = join(root, schematic, 'files');
+      if (!existsSync(dir)) continue;
+      const links = readdirSync(dir, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isSymbolicLink())
+        .map((entry) => entry.name);
+      expect([schematic, links]).toEqual([schematic, []]);
     }
   });
 
   it('are named by a pattern that finds them, and an inline template by one that sees its forms', () => {
-    expect(schematics.flatMap(named).length).toBeGreaterThan(20);
+    expect(templating.flatMap(named).length).toBeGreaterThanOrEqual(
+      templating.length,
+    );
     for (const inline of [
       'create(p, { template: x })',
       'create(p, { template })',

@@ -1,4 +1,0 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- pending bindings keep their arguments until the scenarios are implemented */
-import { {= .imports =} } from 'quickpickle';
-
-{= .bindings =}
