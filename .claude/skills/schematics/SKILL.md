@@ -23,7 +23,7 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:<schematic> 
 
 ## Which schematic
 
-All schematics run on `@pbuilder/sdk` 0.37.2; the SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
+All schematics run on `@pbuilder/sdk` 0.38.0; the SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
 
 | Situation                                                                                | Schematic                 |
 | ---------------------------------------------------------------------------------------- | ------------------------- |

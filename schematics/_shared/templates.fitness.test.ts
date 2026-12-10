@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { parse } from './render.ts';
 
 // Every new file is rendered from a template in the folder of the schematic that writes it; a
 // schematic that composes others runs them with `invoke`, so each reads its own folder. These
@@ -9,6 +8,15 @@ import { parse } from './render.ts';
 
 const root = resolve(import.meta.dir, '..');
 const read = (path: string): string => readFileSync(path, 'utf8');
+
+// A template only prints a field, ranges over a list or writes a literal: no if, pipe or
+// arithmetic, so every decision stays in the factory where its tests can see it.
+const DUMB_ACTION =
+  /^(?:\.(?:[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)?|range \.[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*|end|"[^"\\]*")$/;
+const actions = (template: string): string[] =>
+  [...template.matchAll(/\{=-? ?([\s\S]*?) ?-?=\}/g)].map((m) =>
+    (m[1] ?? '').trim(),
+  );
 
 const schematics = readdirSync(root).filter(
   (name) => !name.startsWith('_') && existsSync(join(root, name, 'factory.ts')),
@@ -38,14 +46,13 @@ const sources = [
   ...schematics.map((name) => join(root, name, 'factory.ts')),
   ...readdirSync(join(root, '_shared'))
     .filter(
-      (name) =>
-        /\.ts$/.test(name) && !/\.test\.ts$|^(testing|render)\.ts$/.test(name),
+      (name) => /\.ts$/.test(name) && !/\.test\.ts$|^testing\.ts$/.test(name),
     )
     .map((name) => join(root, '_shared', name)),
 ];
 
 describe('templates', () => {
-  it('use only interpolation, range and literals, which is all the tests can render', () => {
+  it('use only interpolation, range and literals', () => {
     const templates = schematics.flatMap((name) => {
       const dir = join(root, name, 'files');
       return existsSync(dir) ? filesUnder(dir) : [];
@@ -54,7 +61,12 @@ describe('templates', () => {
     expect(templates.length).toBeGreaterThanOrEqual(templating.length);
     for (const path of templates) {
       expect(path).toEndWith('.template');
-      expect(() => parse(read(path))).not.toThrow();
+      for (const action of actions(read(path)))
+        expect([path, action, DUMB_ACTION.test(action)]).toEqual([
+          path,
+          action,
+          true,
+        ]);
     }
   });
 

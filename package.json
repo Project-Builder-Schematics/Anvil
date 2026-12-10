@@ -57,7 +57,7 @@
     "@nx/vitest": "23.2.1",
     "@nx/web": "23.2.1",
     "@oxc-project/runtime": "^0.115.0",
-    "@pbuilder/sdk": "0.37.2",
+    "@pbuilder/sdk": "0.38.0",
     "@rsbuild/core": "2.2.12",
     "@schematics/angular": "~22.1.0",
     "@stryker-mutator/core": "10.0.0",

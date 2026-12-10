@@ -3,13 +3,12 @@
 
 import { runFactoryForTest, type ChildSchematic } from '@pbuilder/sdk/testing';
 import { format } from 'prettier';
-import { render } from './render.ts';
 
 /**
  * Runs a factory in memory against `seed`, with its schema validated and its templates anchored
- * on the schematic's folder. `runFactoryForTest` keeps templates raw, so every created file is
- * rendered here as the engine renders it; a file a dialect edited comes back prettier-formatted,
- * as after the `prettier --write` step the skill asks for.
+ * on the schematic's folder. Created files come back rendered as the engine renders them; a file a
+ * dialect edited comes back prettier-formatted, as after the `prettier --write` step the skill
+ * asks for.
  */
 export const runSchematic = async (
   factory: (input: never) => unknown,
@@ -21,18 +20,17 @@ export const runSchematic = async (
   const result = await runFactoryForTest(
     factory as (input: Record<string, unknown>) => unknown,
     input,
-    { seed, packageDir: `${import.meta.dir}/../${schematic}`, children },
+    {
+      seed,
+      packageDir: `${import.meta.dir}/../${schematic}`,
+      children,
+      render: true,
+    },
   );
   const tree = new Map(result.tree);
   for (const batch of result.emitted) {
     for (const directive of batch.instructions) {
-      if (directive.op === 'create') {
-        const { pathTemplate, template, options } = directive.create;
-        const values = (options ?? {}) as Record<string, unknown>;
-        const path = render(pathTemplate, values);
-        if (path !== pathTemplate) tree.delete(pathTemplate);
-        tree.set(path, render(template, values));
-      } else if (
+      if (
         directive.op === 'modify' &&
         /\.(ts|mjs)$/.test(directive.modify.path)
       ) {

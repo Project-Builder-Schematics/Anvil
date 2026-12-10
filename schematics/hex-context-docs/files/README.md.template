@@ -19,6 +19,7 @@ The contexts this one depends on, each through its public barrel only. A depende
 | --- | --- |
 {= range .relations =}| {= .provider =} | {= .relationship =} |
 {= end =}
+
 ## Architecture level: {= .level =}
 
 {= .levelText =}
@@ -31,6 +32,7 @@ One slice of code per row; docs mirror the code, so a context with several subdo
 | --- | --- |
 {= range .subdomains =}| [{= .name =}]({= .link =}) | |
 {= end =}
+
 ## Ubiquitous language
 
 {= .language =}
