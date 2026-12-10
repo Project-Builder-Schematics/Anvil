@@ -2,8 +2,9 @@
 // runs Anvil's own lint and typecheck on it. runFactoryForTest neither renders a composed run nor
 // typechecks what it writes, so this is the only check that the generators' output compiles.
 // Usage: bun run schematics:e2e
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { cpSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { plantViolations, RULES } from './violations.ts';
 
 const repo = resolve(import.meta.dir, '..');
 const tree = resolve(repo, '../anvil-schematics-e2e');
@@ -126,27 +127,7 @@ try {
   ]);
   // The architecture evaluators pass the generated code, then catch one hand-made violation per rule.
   sh(['builder', 'validate']);
-  const plant = (path: string, content: string) => {
-    mkdirSync(dirname(`${tree}/${path}`), { recursive: true });
-    writeFileSync(`${tree}/${path}`, content);
-  };
-  const api = `libs/api/${context}/src`;
-  plant(
-    `${api}/domain/leak.ts`,
-    "import { Injectable } from '@nestjs/common';\nexport const leak = Injectable;\n",
-  );
-  plant(
-    `${api}/domain/driven-ports/Ledger.ts`,
-    'export interface Ledger { post(): void }\n',
-  );
-  plant(
-    `${api}/infrastructure/stray.ts`,
-    "import { makeChargePayment } from '../application/ChargePayment';\nexport const stray = makeChargePayment;\n",
-  );
-  plant(
-    `${web}/ui/src/lib/leak.ts`,
-    `import * as store from '@anvil/web-${context}-data-access';\nexport const leak = store;\n`,
-  );
+  plantViolations(tree, context);
   const red = Bun.spawnSync(['builder', '--output=json', 'validate'], {
     cwd: tree,
     env,
@@ -158,19 +139,13 @@ try {
       }
     ).result.findings.map((f) => f.rule),
   );
-  const expected = [
-    'composition-wiring',
-    'domain-purity',
-    'port-token',
-    'web-ui-deps',
-  ];
-  if (red.exitCode !== 6 || [...rules].sort().join() !== expected.join())
+  if (red.exitCode !== 6 || [...rules].sort().join() !== RULES.join())
     throw new Error(
       `validate on the planted violations: exit ${String(red.exitCode)}, rules ${[...rules].join(', ')}`,
     );
 
   console.log(
-    `generated ${context}, API and web: lint, typecheck and the web specs pass, re-runs write nothing, the evaluators pass it and catch ${expected.join(', ')}`,
+    `generated ${context}, API and web: lint, typecheck and the web specs pass, re-runs write nothing, the evaluators pass it and catch ${RULES.join(', ')}`,
   );
 } finally {
   sh(['git', 'worktree', 'remove', '--force', tree], repo);
