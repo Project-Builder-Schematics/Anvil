@@ -2,8 +2,28 @@
   "$schema": "./node_modules/@pbuilder/sdk/schemas/project-builder.schema.json",
   "collections": {
     "default": {
+      "arch-composition-wiring": {
+        "path": "./schematics/arch-composition-wiring",
+        "role": "evaluation",
+        "description": "Fails when an API context wires use cases outside composition.ts: a production file other than composition.ts that imports a make<UseCase> factory or Nest's Module."
+      },
+      "arch-domain-purity": {
+        "path": "./schematics/arch-domain-purity",
+        "role": "evaluation",
+        "description": "Fails when domain/ or application/ code of an API context imports a framework or an adapter: @nestjs/*, typeorm, pg, knex or infrastructure/."
+      },
+      "arch-port-tokens": {
+        "path": "./schematics/arch-port-tokens",
+        "role": "evaluation",
+        "description": "Fails when a driven port is wired by type instead of an explicit Symbol token: a port file without a Symbol token, a provider registered by class in composition.ts, or an infrastructure constructor parameter typed with a port or use case without @Inject."
+      },
+      "arch-web-ui-deps": {
+        "path": "./schematics/arch-web-ui-deps",
+        "role": "evaluation",
+        "description": "Fails when a web ui lib depends on its context's data-access or feature lib, through the @anvil alias or a relative path."
+      },
       "hex-bounded-context": {
-        "description": "Creates libs/api/\u003ccontext\u003e from docs/\u003ccontext\u003e/README.md: project, tsconfig, eslint, quickpickle vitest config, barrel and Nest module; registers the @anvil/api-\u003ccontext\u003e alias and the lint boundaries of its Context map. Run hex-context-docs first.",
+        "description": "Creates libs/api/<context> from docs/<context>/README.md: project, tsconfig, eslint, quickpickle vitest config, barrel and Nest module; registers the @anvil/api-<context> alias and the lint boundaries of its Context map. Run hex-context-docs first.",
         "jobs": [
           "create the Nx lib of a documented bounded context",
           "register a context alias and lint boundary",
@@ -22,7 +42,7 @@
         "title": "New API bounded context: Nx lib"
       },
       "hex-context-docs": {
-        "description": "Writes the docs of a new API bounded context before any code: docs/\u003ccontext\u003e/README.md (purpose, classification and derived architecture level, context map, subdomains), glossary, and per subdomain a domain-model.md with empty tables and flows.md. Never rewrites an existing file.",
+        "description": "Writes the docs of a new API bounded context before any code: docs/<context>/README.md (purpose, classification and derived architecture level, context map, subdomains), glossary, and per subdomain a domain-model.md with empty tables and flows.md. Never rewrites an existing file.",
         "jobs": [
           "document the strategic design of a new bounded context",
           "classify a context and derive its architecture level",
@@ -42,7 +62,7 @@
         "title": "New API bounded context: docs skeleton"
       },
       "hex-driven-port": {
-        "description": "Reads the port's Driven ports row: writes domain/driven-ports/\u003cName\u003e.ts (interface and Symbol token) and the Nest adapter (Memory\u003cName\u003e, or \u003cProvider\u003e\u003cName\u003e through the provider's barrel), binds the token in composition.ts and declares a provider relation in the lint boundaries. Idempotent.",
+        "description": "Reads the port's Driven ports row: writes domain/driven-ports/<Name>.ts (interface and Symbol token) and the Nest adapter (Memory<Name>, or <Provider><Name> through the provider's barrel), binds the token in composition.ts and declares a provider relation in the lint boundaries. Idempotent.",
         "jobs": [
           "add a driven port with its Symbol token to a slice from its domain model",
           "generate the Memory or provider-context adapter of a driven port",
@@ -59,7 +79,7 @@
         "title": "Driven port and its adapter"
       },
       "hex-route": {
-        "description": "Reads the Driving adapters row: writes or extends \u003cresource\u003e.controller.ts with Zod schema-first input and the use case injected by token, the slice error filter, and registers the controller and the context module. The use case must be in the barrel (hex-use-case).",
+        "description": "Reads the Driving adapters row: writes or extends <resource>.controller.ts with Zod schema-first input and the use case injected by token, the slice error filter, and registers the controller and the context module. The use case must be in the barrel (hex-use-case).",
         "jobs": [
           "expose a use case as an HTTP route",
           "add another operation to an existing resource controller",
@@ -111,7 +131,7 @@
         "title": "Whole backend skeleton of a documented subdomain"
       },
       "hex-use-case": {
-        "description": "New use case from its Use cases row and its .feature: command and result types, Symbol token and make\u003cName\u003e factory, pending quickpickle steps, the provider in the slice composition and the barrel re-exports. Refuses a missing row, feature or driven port.",
+        "description": "New use case from its Use cases row and its .feature: command and result types, Symbol token and make<Name> factory, pending quickpickle steps, the provider in the slice composition and the barrel re-exports. Refuses a missing row, feature or driven port.",
         "jobs": [
           "add a use case to a slice from its documented Use cases row",
           "scaffold the pending step definitions of a use case's feature",
@@ -128,7 +148,7 @@
         "title": "Hexagonal use case"
       },
       "ng-api-client": {
-        "description": "Reads the Use cases and Driving adapters tables of an API context's domain model and writes the data-access client \u003cContext\u003eApi: one method per routed use case with request and response types (fields unknown until narrowed), httpResource reads for GET routes, its spec, errorCodeOf when missing, and the barrel export. Refuses missing docs and a use case with no route; a re-run leaves an existing client alone.",
+        "description": "Reads the Use cases and Driving adapters tables of an API context's domain model and writes the data-access client <Context>Api: one method per routed use case with request and response types (fields unknown until narrowed), httpResource reads for GET routes, its spec, errorCodeOf when missing, and the barrel export. Refuses missing docs and a use case with no route; a re-run leaves an existing client alone.",
         "jobs": [
           "generate the data-access API client of a web context from the API's domain model",
           "add typed HttpClient calls and an httpResource read for each routed use case",
@@ -146,7 +166,7 @@
         "title": "Angular API client for a web context"
       },
       "ng-component": {
-        "description": "Standalone Angular component at \u003clib\u003e/src/lib/\u003cname\u003e/ (.ts, .html, .css, .spec.ts, no class suffix), exported from the lib barrel, selector from the lib's prefix. A ui lib takes readonly signal inputs (required, or optional with a default) and outputs; a feature lib gets a container with none.",
+        "description": "Standalone Angular component at <lib>/src/lib/<name>/ (.ts, .html, .css, .spec.ts, no class suffix), exported from the lib barrel, selector from the lib's prefix. A ui lib takes readonly signal inputs (required, or optional with a default) and outputs; a feature lib gets a container with none.",
         "jobs": [
           "add a presentational component with signal inputs and outputs to a ui lib",
           "add a container page component to a feature lib",
@@ -164,7 +184,7 @@
         "title": "New Angular component in a ui or feature lib"
       },
       "ng-directive": {
-        "description": "Standalone attribute directive at \u003clib\u003e/src/lib/\u003cname\u003e/\u003cname\u003e.ts plus a spec that applies it to a host element, exported from the lib barrel; selector [\u003cprefix\u003e\u003cName\u003e] and class \u003cPrefix\u003e\u003cName\u003e from the lib's prefix, as the lint rules require.",
+        "description": "Standalone attribute directive at <lib>/src/lib/<name>/<name>.ts plus a spec that applies it to a host element, exported from the lib barrel; selector [<prefix><Name>] and class <Prefix><Name> from the lib's prefix, as the lint rules require.",
         "jobs": [
           "add an attribute directive to a ui lib",
           "export a new directive from its lib barrel"
@@ -180,7 +200,7 @@
         "title": "New Angular attribute directive in a ui lib"
       },
       "ng-feature-route": {
-        "description": "Adds a page of a web feature lib to the router: the first run creates \u003ccontext\u003e.routes.ts, its data-driven spec and the barrel export and mounts it lazily under --mount; later runs append one route and one spec row. registration=component registers only a loadComponent route. A re-run writes nothing.",
+        "description": "Adds a page of a web feature lib to the router: the first run creates <context>.routes.ts, its data-driven spec and the barrel export and mounts it lazily under --mount; later runs append one route and one spec row. registration=component registers only a loadComponent route. A re-run writes nothing.",
         "jobs": [
           "add a page to a context's feature routes",
           "mount a context's routes lazily in app.routes.ts",
@@ -198,7 +218,7 @@
         "title": "New web page route with lazy registration"
       },
       "ng-service": {
-        "description": "Root-provided Angular service (@Service()) at \u003clib\u003e/src/lib/\u003cname\u003e/\u003cname\u003e.ts with its spec, exported from the lib barrel. Each name:type field becomes a private writable signal exposed readonly; methods that change state are written by hand. Refuses domain and non-Angular libs and an existing service.",
+        "description": "Root-provided Angular service (@Service()) at <lib>/src/lib/<name>/<name>.ts with its spec, exported from the lib barrel. Each name:type field becomes a private writable signal exposed readonly; methods that change state are written by hand. Refuses domain and non-Angular libs and an existing service.",
         "jobs": [
           "add a root-provided Angular service with signal state",
           "create a store for a data-access or feature lib",
@@ -216,7 +236,7 @@
         "title": "Angular service with signal state"
       },
       "web-context": {
-        "description": "Creates libs/web/\u003ccontext\u003e/{feature,ui,data-access,domain} with their project, tsconfig and eslint files and an empty barrel (domain is plain TypeScript with vitest), registers the four @anvil/web-\u003ccontext\u003e-\u003clayer\u003e aliases and adds the context to the lint boundary list unless an API context already did. Refuses a context that already has web libs.",
+        "description": "Creates libs/web/<context>/{feature,ui,data-access,domain} with their project, tsconfig and eslint files and an empty barrel (domain is plain TypeScript with vitest), registers the four @anvil/web-<context>-<layer> aliases and adds the context to the lint boundary list unless an API context already did. Refuses a context that already has web libs.",
         "jobs": [
           "scaffold the four frontend libs of a new bounded context",
           "register the web aliases of a context",

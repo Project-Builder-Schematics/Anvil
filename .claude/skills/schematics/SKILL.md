@@ -25,21 +25,25 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:<schematic> 
 
 All schematics run on `@pbuilder/sdk` 0.36.1; the SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
 
-| Situation                                                                                | Schematic             |
-| ---------------------------------------------------------------------------------------- | --------------------- |
-| New API bounded context: its docs first (classification, context map, subdomains)        | `hex-context-docs`    |
-| New API bounded context lib, once its docs exist (alias, tags, lint registration)        | `hex-bounded-context` |
-| Code skeleton of one subdomain slice (domain errors, module) once its docs exist         | `hex-slice`           |
-| New driven port and its in-memory or cross-context adapter                               | `hex-driven-port`     |
-| New use case from its `domain-model.md` row and `.feature`                               | `hex-use-case`        |
-| New Nest controller operation for a use case                                             | `hex-route`           |
-| Generate a whole subdomain, or every subdomain of a context, from the domain model       | `hex-subdomain`       |
-| New web bounded context: its four libs (feature, ui, data-access, domain) and aliases    | `web-context`         |
-| Data-access API client of a web context, from its API context's domain model             | `ng-api-client`       |
-| New Angular service with signal state (store, infrastructure)                            | `ng-service`          |
-| New Angular component: presentational in a ui lib, container page in a feature lib       | `ng-component`        |
-| New Angular attribute directive in a ui lib                                              | `ng-directive`        |
-| New page route of a web context (routes file and lazy mount, or one loadComponent route) | `ng-feature-route`    |
+| Situation                                                                                | Schematic                 |
+| ---------------------------------------------------------------------------------------- | ------------------------- |
+| New API bounded context: its docs first (classification, context map, subdomains)        | `hex-context-docs`        |
+| New API bounded context lib, once its docs exist (alias, tags, lint registration)        | `hex-bounded-context`     |
+| Code skeleton of one subdomain slice (domain errors, module) once its docs exist         | `hex-slice`               |
+| New driven port and its in-memory or cross-context adapter                               | `hex-driven-port`         |
+| New use case from its `domain-model.md` row and `.feature`                               | `hex-use-case`            |
+| New Nest controller operation for a use case                                             | `hex-route`               |
+| Generate a whole subdomain, or every subdomain of a context, from the domain model       | `hex-subdomain`           |
+| New web bounded context: its four libs (feature, ui, data-access, domain) and aliases    | `web-context`             |
+| Data-access API client of a web context, from its API context's domain model             | `ng-api-client`           |
+| New Angular service with signal state (store, infrastructure)                            | `ng-service`              |
+| New Angular component: presentational in a ui lib, container page in a feature lib       | `ng-component`            |
+| New Angular attribute directive in a ui lib                                              | `ng-directive`            |
+| New page route of a web context (routes file and lazy mount, or one loadComponent route) | `ng-feature-route`        |
+| Check that domain/ and application/ import no framework or adapter (`builder validate`)  | `arch-domain-purity`      |
+| Check that driven ports are injected by Symbol token, never by type (`builder validate`) | `arch-port-tokens`        |
+| Check that use cases are wired only in composition.ts (`builder validate`)               | `arch-composition-wiring` |
+| Check that web ui libs never depend on data-access or feature (`builder validate`)       | `arch-web-ui-deps`        |
 
 ## Backend workflow: docs first
 
@@ -174,6 +178,26 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:ng-directive
 ```sh
 env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:ng-feature-route --context=ordering --component=OrderNew --path=new --mount=orders
 ```
+
+## Architecture checks
+
+After generating or hand-writing code, run `env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder validate`: it runs the four `arch-*` evaluators, writes nothing, and exits 6 on any finding. Fix each finding by hand; `architecture-report` writes the same results as a page to read.
+
+### `arch-domain-purity`
+
+Evaluator. Reports every import of `@nestjs/*`, `typeorm`, `pg`, `knex` or an `infrastructure/` path in a `domain/` or `application/` file of `libs/api`, with its line.
+
+### `arch-port-tokens`
+
+Evaluator. Reports a `domain/driven-ports/*.ts` file that exports no `Symbol` token, a provider in `composition.ts` registered by class (`providers: [X]` or `provide: SomeClass`), and an `infrastructure/` constructor parameter typed with a port or use case and no `@Inject`.
+
+### `arch-composition-wiring`
+
+Evaluator. Reports a production file other than `composition.ts` that imports a `make<UseCase>` factory or Nest's `Module`. Steps and specs may build use cases with fakes.
+
+### `arch-web-ui-deps`
+
+Evaluator. Reports an import in `libs/web/*/ui` of a `data-access` or `feature` lib, through the `@anvil/web-*` alias or a relative path.
 
 ## No schematic fits
 

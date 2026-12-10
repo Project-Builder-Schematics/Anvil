@@ -49,6 +49,36 @@ export const runSchematic = async (
   return { tree, error: result.error };
 };
 
+/** Runs an evaluation against `seed` and returns its findings, or throws when the run failed. */
+export const evaluate = async (
+  factory: (input: never) => unknown,
+  schematic: string,
+  seed: Record<string, string>,
+  input: Record<string, unknown> = {},
+) => {
+  const result = await runFactoryForTest(
+    factory as (input: Record<string, unknown>) => unknown,
+    input,
+    {
+      seed,
+      packageDir: `${import.meta.dir}/../${schematic}`,
+      role: 'evaluation',
+      name: `default:${schematic}`,
+    },
+  );
+  throwIfFailed(result);
+  return (result.result as { items: Finding[] }).items;
+};
+
+export type Finding = {
+  rule: string;
+  message: string;
+  severity: 'error' | 'warning';
+  path?: string;
+  range?: { start: { line: number; column: number } };
+  source?: string;
+};
+
 export const throwIfFailed = (result: { error?: unknown }): void => {
   if (result.error)
     throw result.error instanceof Error

@@ -80,21 +80,25 @@ Inputs, examples and the docs-first workflow are in the `schematics` skill (`.cl
 
 All schematics run on `@pbuilder/sdk` 0.36.1; the SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
 
-| Situation                                                                                | Schematic             |
-| ---------------------------------------------------------------------------------------- | --------------------- |
-| New API bounded context: its docs first (classification, context map, subdomains)        | `hex-context-docs`    |
-| New API bounded context lib, once its docs exist (alias, tags, lint registration)        | `hex-bounded-context` |
-| Code skeleton of one subdomain slice (domain errors, module) once its docs exist         | `hex-slice`           |
-| New driven port and its in-memory or cross-context adapter                               | `hex-driven-port`     |
-| New use case from its `domain-model.md` row and `.feature`                               | `hex-use-case`        |
-| New Nest controller operation for a use case                                             | `hex-route`           |
-| Generate a whole subdomain, or every subdomain of a context, from the domain model       | `hex-subdomain`       |
-| New web bounded context: its four libs (feature, ui, data-access, domain) and aliases    | `web-context`         |
-| Data-access API client of a web context, from its API context's domain model             | `ng-api-client`       |
-| New Angular service with signal state (store, infrastructure)                            | `ng-service`          |
-| New Angular component: presentational in a ui lib, container page in a feature lib       | `ng-component`        |
-| New Angular attribute directive in a ui lib                                              | `ng-directive`        |
-| New page route of a web context (routes file and lazy mount, or one loadComponent route) | `ng-feature-route`    |
+| Situation                                                                                | Schematic                 |
+| ---------------------------------------------------------------------------------------- | ------------------------- |
+| New API bounded context: its docs first (classification, context map, subdomains)        | `hex-context-docs`        |
+| New API bounded context lib, once its docs exist (alias, tags, lint registration)        | `hex-bounded-context`     |
+| Code skeleton of one subdomain slice (domain errors, module) once its docs exist         | `hex-slice`               |
+| New driven port and its in-memory or cross-context adapter                               | `hex-driven-port`         |
+| New use case from its `domain-model.md` row and `.feature`                               | `hex-use-case`            |
+| New Nest controller operation for a use case                                             | `hex-route`               |
+| Generate a whole subdomain, or every subdomain of a context, from the domain model       | `hex-subdomain`           |
+| New web bounded context: its four libs (feature, ui, data-access, domain) and aliases    | `web-context`             |
+| Data-access API client of a web context, from its API context's domain model             | `ng-api-client`           |
+| New Angular service with signal state (store, infrastructure)                            | `ng-service`              |
+| New Angular component: presentational in a ui lib, container page in a feature lib       | `ng-component`            |
+| New Angular attribute directive in a ui lib                                              | `ng-directive`            |
+| New page route of a web context (routes file and lazy mount, or one loadComponent route) | `ng-feature-route`        |
+| Check that domain/ and application/ import no framework or adapter (`builder validate`)  | `arch-domain-purity`      |
+| Check that driven ports are injected by Symbol token, never by type (`builder validate`) | `arch-port-tokens`        |
+| Check that use cases are wired only in composition.ts (`builder validate`)               | `arch-composition-wiring` |
+| Check that web ui libs never depend on data-access or feature (`builder validate`)       | `arch-web-ui-deps`        |
 
 ### Working rules
 
@@ -102,6 +106,7 @@ All schematics run on `@pbuilder/sdk` 0.36.1; the SDK 0.3.1 versions are at the 
 - Existing files are edited through the SDK dialects: `@pbuilder/sdk/nestjs` for Nest modules, `@pbuilder/sdk/typescript` for other TypeScript and JavaScript (named ops, then `.modify` with `astLibrary`), `@pbuilder/sdk/json` for JSON; never with string or regex edits. The engine applies several edits to one path in a run in order. New files are rendered from templates in the schematic's own `files/` folder (`create` with `templateFile`, `scaffold` for a lib folder): the factory computes names and lists, the template only interpolates them or ranges over a list, with no `if`, arithmetic or pipes. A schematic that composes others runs them with `invoke`, so each child reads its own templates.
 - Contexts depend on each other only through a barrel and a declared Context map relation (see the skill).
 - External ground truth, in the docs phase: a driven port to a system we do not own cites that system's official docs in its row of the `Driven ports` table, written before the code. The fake copies those semantics, not our guess of them; `schematics/_shared/docs.fitness.test.ts` refuses an adapter that is neither `Memory` nor `@<context>` without a source link.
+- After generating or writing API or web code, run `builder validate` (with the `env -u` prefix): the `arch-*` evaluators check the architecture rules and exit 6 on a finding.
 - Tests are written first, with an observed RED: `bun run schematics:test`. A change to a backend generator also runs `bun run schematics:e2e`, which generates a whole context through the real engine in a throwaway worktree and runs lint and typecheck on it.
 - Ledger: every use of a schematic, and every time one was skipped or did not fit, gets a row in `schematics/IMPACT.md` in the same session.
 - Adding or changing a schematic updates this table, the skill and `schematics/IMPACT.md` in the same commit; `schematics/_shared/catalog.test.ts` enforces the first two.
