@@ -1,1 +1,9 @@
-{"properties":{"name":{"type":"string","label":"name","description":"Variable name, e.g. ids"}}}
+{
+  "properties": {
+    "name": {
+      "type": "string",
+      "label": "name",
+      "description": "Variable name, e.g. ids"
+    }
+  }
+}

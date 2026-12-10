@@ -1,21 +1,68 @@
 {
   "$schema": "./node_modules/@pbuilder/sdk/schemas/project-builder.schema.json",
-  "version": "1",
   "collections": {
-    "default": {}
+    "default": {
+      "hex-bounded-context": {
+        "description": "Creates libs/api/<context> from docs/<context>/README.md: project, tsconfig, eslint, quickpickle vitest config, barrel and Nest module; registers the @anvil/api-<context> alias and the lint boundaries of its Context map. Run hex-context-docs first.",
+        "jobs": [
+          "create the Nx lib of a documented bounded context",
+          "register a context alias and lint boundary",
+          "wire a context Nest module and quickpickle config"
+        ],
+        "keywords": [
+          "ddd",
+          "bounded-context",
+          "nx",
+          "lib",
+          "nest",
+          "module",
+          "boundaries"
+        ],
+        "path": "./schematics/hex-bounded-context",
+        "title": "New API bounded context: Nx lib"
+      },
+      "hex-context-docs": {
+        "description": "Writes the docs of a new API bounded context before any code: docs/<context>/README.md (purpose, classification and derived architecture level, context map, subdomains), glossary, and per subdomain a domain-model.md with empty tables and flows.md. Never rewrites an existing file.",
+        "jobs": [
+          "document the strategic design of a new bounded context",
+          "classify a context and derive its architecture level",
+          "declare the context map of a context",
+          "start the domain model and glossary of a subdomain"
+        ],
+        "keywords": [
+          "ddd",
+          "bounded-context",
+          "docs",
+          "classification",
+          "context-map",
+          "glossary",
+          "domain-model"
+        ],
+        "path": "./schematics/hex-context-docs",
+        "title": "New API bounded context: docs skeleton"
+      }
+    }
   },
   "externals": {},
   "glob": {
-    "exclude": [".git/**", "node_modules/**", "dist/**", ".nx/**"]
+    "exclude": [
+      ".git/**",
+      "node_modules/**",
+      "dist/**",
+      ".nx/**"
+    ]
   },
   "settings": {
     "autoInstall": true,
     "conflictPolicy": "child-wins",
     "depValidation": "dev",
-    "schematicCollections": ["default"]
+    "schematicCollections": [
+      "default"
+    ]
   },
   "skill": {
     "enabled": true,
     "path": ".claude/skills/pbuilder/SKILL.md"
-  }
+  },
+  "version": "1"
 }

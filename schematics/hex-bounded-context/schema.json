@@ -1,0 +1,11 @@
+{
+  "properties": {
+    "context": {
+      "type": "string",
+      "label": "Bounded context, dash-case",
+      "description": "Name of a context whose docs already exist (docs/<context>/README.md), dash-case, e.g. billing. Becomes the lib libs/api/<context> and the alias @anvil/api-<context>.",
+      "required": true
+    }
+  },
+  "description": "Nx lib of a new API bounded context, built from the docs hex-context-docs wrote. Refuses when docs/<context>/README.md is missing. Creates libs/api/<context> (project.json with tags scope:api, context:<context>, type:domain; eslint and tsconfig files; vitest config running the docs features through quickpickle; COD100.md from the README purpose; src/index.ts barrel; src/composition.ts Nest module <Context>Module; src/steps/index.ts; the empty ring folders when the context has a single subdomain), registers the alias @anvil/api-<context> in tsconfig.base.json, adds the context to the lint boundary list in eslint.config.mjs and each README Context map provider as an allowed dependency edge. Providers must already be registered contexts. Fails if the lib already exists. Run after hex-context-docs and before hex-slice."
+}

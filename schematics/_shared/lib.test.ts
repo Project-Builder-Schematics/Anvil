@@ -133,7 +133,7 @@ describe('resolveSlice', () => {
 
   it('refuses a slice with no domain model, pointing at the docs generator', async () => {
     expect(String((await run({})).error)).toContain(
-      'write the docs first: hex-bounded-context',
+      'write the docs first: hex-context-docs',
     );
   });
 });

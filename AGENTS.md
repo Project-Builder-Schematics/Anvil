@@ -78,14 +78,16 @@ or pass `--manifest "$PWD"` and `--sdk-root "$PWD/node_modules/@pbuilder/sdk"` b
 
 Inputs, examples and the docs-first workflow are in the `schematics` skill (`.claude/skills/schematics/SKILL.md`); load it before running one.
 
-Being rebuilt on `@pbuilder/sdk` 0.36.1 (branch `demo/modern-schematics`); each schematic returns to this table as it lands. The SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
+The frontend schematics are being rebuilt on `@pbuilder/sdk` 0.36.1 (branch `demo/modern-schematics`) and return to this table as they land; the SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
 
-| Situation | Schematic |
-| --------- | --------- |
+| Situation                                                                         | Schematic             |
+| --------------------------------------------------------------------------------- | --------------------- |
+| New API bounded context: its docs first (classification, context map, subdomains) | `hex-context-docs`    |
+| New API bounded context lib, once its docs exist (alias, tags, lint registration) | `hex-bounded-context` |
 
 ### Working rules
 
-- Docs first: the backend generators read `docs/<ctx>/[<sub>/]domain-model.md` and the use case's `.feature`, and never write docs, except `hex-bounded-context`.
+- Docs first: the backend generators read `docs/<ctx>/[<sub>/]domain-model.md` and the use case's `.feature`, and never write docs, except `hex-context-docs`.
 - Existing files are edited through the SDK dialects: `@pbuilder/sdk/nestjs` for Nest modules, `@pbuilder/sdk/typescript` for other TypeScript and JavaScript (named ops, then `.modify` with `astLibrary`), `@pbuilder/sdk/json` for JSON; never with string or regex edits. The engine applies several edits to one path in a run in order. New files are rendered from templates in the schematic's own `files/` folder (`create` with `templateFile`, `scaffold` for a lib folder): the factory computes names and lists, the template only interpolates them or ranges over a list, with no `if`, arithmetic or pipes. A schematic that composes others runs them with `invoke`, so each child reads its own templates.
 - Contexts depend on each other only through a barrel and a declared Context map relation (see the skill).
 - External ground truth, in the docs phase: a driven port to a system we do not own cites that system's official docs in its row of the `Driven ports` table, written before the code. The fake copies those semantics, not our guess of them; `schematics/_shared/docs.fitness.test.ts` refuses an adapter that is neither `Memory` nor `@<context>` without a source link.

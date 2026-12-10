@@ -1,0 +1,57 @@
+{
+  "properties": {
+    "context": {
+      "type": "string",
+      "label": "Bounded context, dash-case",
+      "description": "Name of the new API bounded context, dash-case, e.g. billing. Becomes the docs folder docs/<context>.",
+      "required": true
+    },
+    "purpose": {
+      "type": "string",
+      "label": "What the context is responsible for",
+      "description": "One sentence in business words, e.g. Issues invoices and tracks their payment. A text that reads as a JSON list or object is refused.",
+      "required": true
+    },
+    "subdomain_class": {
+      "type": "enum",
+      "label": "Subdomain class",
+      "description": "Decides design investment. core: differentiates the product; supporting: needed, not differentiating, cannot be bought; generic: a vendor could provide it. E.g. supporting.",
+      "choices": ["core", "supporting", "generic"],
+      "required": true
+    },
+    "criticality": {
+      "type": "enum",
+      "label": "Criticality",
+      "description": "Decides verification rigor. high: a bug is a financial error, a confidentiality breach or data loss. E.g. high.",
+      "choices": ["low", "medium", "high"],
+      "required": true
+    },
+    "volatility": {
+      "type": "enum",
+      "label": "Volatility",
+      "description": "How often the rules change; decides how much cleanup is worth. E.g. low.",
+      "choices": ["low", "medium", "high"],
+      "required": true
+    },
+    "classification_status": {
+      "type": "enum",
+      "label": "Classification status",
+      "description": "Omitted means confirmed. assumed: the classification values are annotated as assumptions and the strict level applies until the person confirms them. E.g. assumed.",
+      "choices": ["confirmed", "assumed"],
+      "required": false
+    },
+    "context_map": {
+      "type": "string",
+      "label": "Contexts this one depends on",
+      "description": "Comma-separated <context>:<relationship>, relationship customer-supplier, conformist or acl, e.g. ledger:conformist,catalog:acl. Each context must already be registered in tsconfig.base.json paths. Written to the README Context map.",
+      "required": false
+    },
+    "subdomains": {
+      "type": "string",
+      "label": "Subdomains of the context",
+      "description": "Comma-separated, dash-case, e.g. invoicing,payouts. Empty or a single one: the context is its own subdomain and its docs stay inline; several: one docs folder per subdomain, each with its own glossary.",
+      "required": false
+    }
+  },
+  "description": "Docs skeleton of a new API bounded context, the strategic design that comes before any code. Writes docs/<context>/README.md (purpose, Classification with the derived architecture level strict or standard, Context map, Subdomains), glossary.md and per subdomain a domain-model.md (empty tables Business rules, Use cases, Driven ports, Driving adapters) and flows.md; several subdomains also get a glossary.md each. Re-running only creates the files that are missing: an existing README.md, glossary.md or domain model is never touched, so a re-run with the same inputs writes nothing. Run before hex-bounded-context."
+}

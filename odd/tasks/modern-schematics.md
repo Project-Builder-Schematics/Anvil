@@ -11,17 +11,17 @@ Branch: `demo/modern-schematics`. Delivery: local commits only; push and PR are 
 - S4. Exit: "backend generators green in `bun run check:schematics`, a dry run producing a clean bounded context."
 - S5. Step 0: "manifest migration, SDK bump, thin _shared". Approved target: split `hex-bounded-context` into `hex-context-docs` + `hex-bounded-context` (lib only); keep `hex-slice`, `hex-driven-port`, `hex-use-case`, `hex-route`; merge `hex-context` into `hex-subdomain` (`--slice` optional); drop `web-shared-lib` for the demo. Order: 0) manifest/SDK/_shared 1) hex-context-docs 2) hex-bounded-context 3) hex-slice 4) hex-driven-port 5) hex-use-case 6) hex-route 7) hex-subdomain.
 - S6. "Check the path-collision behavior on engine v0.26.0" and "Record the content-render-failed repro (command + output) in the log".
-- S7. Frontend schematics (`web-context`, `ng-*`) are iteration 3: they keep working as they are until then, or are removed from the manifest if the SDK bump breaks them (assumption, logged).
+- S7. Frontend schematics (`web-context`, `ng-*`) are iteration 3. Assumption, applied in T0: their 0.3.1 versions are removed with the SDK bump (their tests import SDK internals that 0.36.1 no longer has) and rebuilt from the tag in iteration 3.
 
 ## Tasks
 
-- [ ] T0 (S5, S7): SDK 0.36.1 pin, manifest migration (`externals`, `glob.exclude`, metadata), thin `_shared` (dialect helpers, test harness), drop `web-shared-lib` and `hex-context`. Route: inline.
-- [ ] T1 (S1-S3): `hex-context-docs`. Route: inline.
-- [ ] T2 (S1-S3): `hex-bounded-context` (lib only). Route: inline.
-- [ ] T3 (S1-S3): `hex-slice`. Route: inline.
-- [ ] T4 (S1-S3): `hex-driven-port`. Route: decided after T3.
-- [ ] T5 (S1-S3): `hex-use-case`. Route: decided after T3.
-- [ ] T6 (S1-S3): `hex-route`. Route: decided after T3.
+- [x] T0 (S5, S7): SDK 0.36.1 pin, manifest migration (`externals`, `glob.exclude`), the 12 old schematics removed (tag `schematics-sdk-0.3.1`), test harness. Route: inline. Commits 0006d6c, b8cd6a7; `check:schematics` 98 pass.
+- [ ] T1 (S1-S3): `hex-context-docs`. Route: delegated writer W1 (with T2).
+- [ ] T2 (S1-S3): `hex-bounded-context` (lib only). Route: delegated writer W1.
+- [ ] T3 (S1-S3): `hex-slice`. Route: delegated writer W2.
+- [ ] T4 (S1-S3): `hex-driven-port`. Route: delegated writer W3.
+- [ ] T5 (S1-S3): `hex-use-case`. Route: delegated writer W4.
+- [ ] T6 (S1-S3): `hex-route`. Route: delegated writer W5.
 - [ ] T7 (S1-S4): `hex-subdomain` composing T3-T6 with `invoke`, plus an engine integration test. Route: inline.
 - [ ] T8 (S4, S6): clean bounded context dry run, AGENTS.md table, schematics skill, IMPACT.md, log. Route: inline.
 
@@ -33,3 +33,5 @@ Branch: `demo/modern-schematics`. Delivery: local commits only; push and PR are 
   - Engine v0.26.0 nets writes: `create` then `replaceContent` on one path keeps the last; two `replaceContent` on a seeded file keep the last; two `nestjs.find(f)` edit chains on one path, even with a read between them, both apply. `startRun`'s queue is no longer needed.
   - A file created from a template and edited by a dialect later in the same run is rendered before the edit in the engine. `runFactoryForTest` stores templates raw, so composition is proven with an engine integration test.
   - `@pbuilder/sdk/nestjs` registers classes by name only (`addProvider/addController/addModuleImport/addExport(name, from)`); token providers (`{ provide, useClass | useFactory, inject }`) need `.modify()`.
+- L3 Route: five parallel writers (Writer trigger (a)): T1+T2, T3, T4, T5 and T6 are independent units with disjoint folders, each several hundred lines with tests and templates, seeded from the shared fixtures in `_shared/testing.ts`. The parent owns git and the shared files (`project-builder.json`, AGENTS.md, the schematics skill, `_shared/*`), registers each schematic, runs it through the real engine and writes T7.
+- L4 `addArrayElement({ call: 'Module', argument: 0, path: ['providers'] }, { expression })` creates the missing key and skips an identical element, so token providers need no custom AST code (verified on engine v0.26.0).

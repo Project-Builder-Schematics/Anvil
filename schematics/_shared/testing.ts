@@ -1,7 +1,7 @@
 // The schematic test harness and the fixtures the schematic tests share: a miniature workspace,
 // a hand-written domain model, and the billing lib as the backend schematics leave it.
 
-import { runFactoryForTest } from '@pbuilder/sdk/testing';
+import { runFactoryForTest, type ChildSchematic } from '@pbuilder/sdk/testing';
 import { format } from 'prettier';
 import { render } from './render.ts';
 
@@ -16,11 +16,12 @@ export const runSchematic = async (
   schematic: string,
   input: Record<string, unknown>,
   seed: Record<string, string> = {},
+  children: Record<string, ChildSchematic> = {},
 ) => {
   const result = await runFactoryForTest(
     factory as (input: Record<string, unknown>) => unknown,
     input,
-    { seed, packageDir: `${import.meta.dir}/../${schematic}` },
+    { seed, packageDir: `${import.meta.dir}/../${schematic}`, children },
   );
   const tree = new Map(result.tree);
   for (const batch of result.emitted) {

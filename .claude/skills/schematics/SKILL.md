@@ -17,35 +17,54 @@ For how pbuilder itself works (router, hazards, `builder` commands), read [the p
 env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:<schematic> --<input>=<value>
 ```
 
-- One `execute` per shell call, never chained. There is no working dry-run: it writes for real.
+- One `execute` per shell call, never chained. Add `--dry-run` before `default:<schematic>` to see the plan without writing.
 - Afterwards run `bunx prettier --write` on the files it lists and read them before moving on.
 - Inputs below are `required` or _optional_. `builder info default:<schematic>` shows the full labels.
 
 ## Which schematic
 
-Being rebuilt on `@pbuilder/sdk` 0.36.1 (branch `demo/modern-schematics`); each schematic returns to this table as it lands. The SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
+The frontend schematics are being rebuilt on `@pbuilder/sdk` 0.36.1 (branch `demo/modern-schematics`) and return to this table as they land; the SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
 
-| Situation | Schematic |
-| --------- | --------- |
+| Situation                                                                         | Schematic             |
+| --------------------------------------------------------------------------------- | --------------------- |
+| New API bounded context: its docs first (classification, context map, subdomains) | `hex-context-docs`    |
+| New API bounded context lib, once its docs exist (alias, tags, lint registration) | `hex-bounded-context` |
 
 ## Backend workflow: docs first
 
-1. `hex-bounded-context` writes `docs/<ctx>/` (README, glossary, a `domain-model.md` and `flows.md` per subdomain) and the lib. It is the only schematic that writes docs.
+1. `hex-context-docs` writes `docs/<ctx>/` (README with classification, context map and subdomains, glossary, a `domain-model.md` and `flows.md` per subdomain). It is the only schematic that writes docs.
 2. A human fills `domain-model.md` (tables `Business rules`, `Use cases`, `Driven ports`, `Driving adapters`) and writes each use case's `.feature` next to it. A missing `.feature` is an error: write the contract by hand.
    - A driven port to a system we do not own (a payment gateway, say) cites that system's official docs in its `Driven ports` row, written with the table and before any code. The fake copies those documented semantics, not our guess of them. `schematics/_shared/docs.fitness.test.ts` refuses an adapter cell that is neither `Memory` nor `@<context>` when its row has no source link, and `Source` edits are checked there too: a rule edited after its Source was recorded must update the Source (`amended <date>`).
-3. `hex-subdomain` (one subdomain) or `hex-context` (all of them) generates slice, ports, use cases and routes from those tables. It is idempotent: after a doc change, run it again and only new rows appear. Use the leaves (`hex-slice`, `hex-driven-port`, `hex-use-case`, `hex-route`) to add a single piece.
-4. Implement the generated step definitions and the use case bodies; the scenarios fail until you do.
+3. `hex-bounded-context` creates the lib from the README.
+4. `hex-subdomain` generates slice, ports, use cases and routes from those tables, for one subdomain (`--slice`) or all of them. It is idempotent: after a doc change, run it again and only new rows appear. Use the leaves (`hex-slice`, `hex-driven-port`, `hex-use-case`, `hex-route`) to add a single piece.
+5. Implement the generated step definitions and the use case bodies; the scenarios fail until you do.
 
 ## Context map
 
 A context depends on another only through its public barrel `@anvil/api-<ctx>`, and only along a relation declared in two places the schematics keep in step: the `## Context map` table of `docs/<ctx>/README.md` and `contextRelations` in `eslint.config.mjs`. Undeclared relations and deep imports are rejected by lint.
 
 - Declare it in the docs first: a row `| <provider> | customer-supplier / conformist / acl |`.
-- `hex-driven-port --kind=context --provider=<ctx>` refuses a provider that is not in the table and adds the lint edge. Never hand-edit `contextRelations`.
-- A new context declares its relations at creation with `--context_map=<ctx>:<relationship>,…`, each context once. When its README already declares a map, the README decides: its providers are declared in the lint boundaries and a relation it does not list is refused.
+- `hex-driven-port` builds a provider adapter from an `@<ctx>` cell, refuses a provider that is not in the table and adds the lint edge. Never hand-edit `contextRelations`.
+- A new context declares its relations in `hex-context-docs --context_map=<ctx>:<relationship>,…`, each context once; `hex-bounded-context` turns the README's map into lint edges.
 - `schematics/_shared/context-map.fitness.test.ts` fails when the docs tables and the lint edges disagree, or a row uses an unknown relationship.
 
 ## Schematics
+
+### `hex-context-docs`
+
+`context`, `purpose`, `subdomain_class` (core|supporting|generic), `criticality` (low|medium|high), `volatility` (low|medium|high); _classification_status_ (confirmed|assumed), _context_map_ (`<ctx>:<relationship>,…`; providers must be registered contexts), _subdomains_ (comma-separated; empty or one means inline). The README derives the architecture level (strict when core, high criticality or assumed). Existing files are never rewritten: a re-run only creates what is missing, and a new subdomain's row in the README is added by hand.
+
+```sh
+env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-context-docs --context=billing --purpose="Bills customers." --subdomain_class=supporting --criticality=high --volatility=low --subdomains=invoicing,payouts --context_map=ledger:conformist
+```
+
+### `hex-bounded-context`
+
+`context`. Refuses without `docs/<ctx>/README.md`. Creates `libs/api/<ctx>` (project, tsconfigs, eslint, the quickpickle vitest config, `COD100.md`, barrel, Nest module, steps index; the ring folders for a single-subdomain context), the `@anvil/api-<ctx>` alias, the context in the lint list and one lint edge per README Context map row. Fails if the lib exists.
+
+```sh
+env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-bounded-context --context=billing
+```
 
 ## No schematic fits
 
@@ -54,5 +73,5 @@ Do not fall back to a generator. If the situation is a repeatable pattern, write
 ## Duties
 
 - Every use of a schematic, and every time one was skipped or did not fit, gets a row in `schematics/IMPACT.md` in the same session.
-- A schematic writes every new file from a template in its own `files/` folder, never from an inline string: `{= .name =}` interpolation and `{= range .list =}` over lists the factory prepared, nothing else (`schematics/_shared/templates.fitness.test.ts`). `hex-subdomain`, `hex-context` and `web-shared-lib` reach the templates of the schematics they run through symlinks in their own `files/`; a string option that reads as a JSON list or object is decoded by the engine, so the factory never passes one.
+- A schematic writes every new file from a template in its own `files/` folder, never from an inline string: `{= .name =}` interpolation and `{= range .list =}` over lists the factory prepared, nothing else (`schematics/_shared/templates.fitness.test.ts`). A schematic that composes others runs them with `invoke`, so each reads its own `files/`.
 - Adding or changing a schematic updates the routing table in `AGENTS.md`, this skill and `schematics/IMPACT.md` in the same commit. `schematics/_shared/catalog.test.ts` fails when the table or this skill drift from `project-builder.json`.

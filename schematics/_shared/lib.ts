@@ -100,7 +100,7 @@ export const resolveSlice = async (
   if (inline && readme !== undefined && subdomainNames(readme).includes(slice))
     return { code: src, docs, segment: '' };
   throw new Error(
-    `${slice} has no domain model under ${docs}${inline ? ` (${docs}/README.md does not list ${slice} under "## Subdomains")` : ''} — write the docs first: hex-bounded-context --context=${context} --subdomains=…,${slice}`,
+    `${slice} has no domain model under ${docs}${inline ? ` (${docs}/README.md does not list ${slice} under "## Subdomains")` : ''} — write the docs first: hex-context-docs --context=${context} --subdomains=…,${slice}`,
   );
 };
 
