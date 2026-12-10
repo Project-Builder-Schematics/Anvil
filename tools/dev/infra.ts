@@ -87,8 +87,9 @@ export function sharedPorts(infra: Record<string, string>): number[] {
 export function databaseUrl(
   infra: Record<string, string>,
   dbName: string,
+  host = `127.0.0.1:${infraValue(infra, 'DB_PORT')}`,
 ): string {
   const user = encodeURIComponent(infraValue(infra, 'DB_USER'));
   const password = encodeURIComponent(infraValue(infra, 'DB_PASSWORD'));
-  return `postgres://${user}:${password}@127.0.0.1:${infraValue(infra, 'DB_PORT')}/${dbName}`;
+  return `postgres://${user}:${password}@${host}/${dbName}`;
 }

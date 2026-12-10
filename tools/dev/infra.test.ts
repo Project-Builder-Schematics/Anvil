@@ -119,6 +119,12 @@ describe('what the dev scripts take from the infra env', () => {
       'postgres://dev%20user:p%40ss%2Fword@127.0.0.1:5433/anvil_x',
     );
   });
+
+  it('connects to another host, as the api container reaches the database', () => {
+    expect(databaseUrl(infra, 'anvil_x', 'db:5432')).toBe(
+      'postgres://dev%20user:p%40ss%2Fword@db:5432/anvil_x',
+    );
+  });
 });
 
 describe('.env.example and docker-compose.yml', () => {

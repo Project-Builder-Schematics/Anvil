@@ -56,6 +56,8 @@ services:
       DB_USER: ${DB_USER:-anvil}
       DB_PASSWORD: ${DB_PASSWORD:-demo}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:4200}
+      # Passed through only by `bun run dev`; unset, the API keeps every repository in memory.
+      DATABASE_URL:
     networks: [shared]
 
   web:

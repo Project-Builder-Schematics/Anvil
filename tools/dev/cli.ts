@@ -1,4 +1,5 @@
 import { constants } from 'node:os';
+import { databaseUrl } from './infra';
 import type { Identity } from './worktree';
 
 export const COMMANDS = ['up', 'stop', 'status', 'logs'] as const;
@@ -60,6 +61,8 @@ export function composeEnv(
     DEBUG_PORT: String(id.debugPort),
     DB_NAME: id.dbName,
     CORS_ORIGIN: `http://localhost:${id.webPort}`,
+    // The api container reaches the database by its compose service name.
+    DATABASE_URL: databaseUrl(infra, id.dbName, 'db:5432'),
   };
 }
 

@@ -95,7 +95,7 @@ describe('composeEnv', () => {
   it('layers the worktree identity over the infra env over the shell', () => {
     const env = composeEnv(
       id,
-      { DB_USER: 'infra', WEB_PORT: 'no' },
+      { DB_USER: 'infra', DB_PASSWORD: 'demo', WEB_PORT: 'no' },
       {
         DB_USER: 'shell',
         PATH: '/bin',
@@ -111,6 +111,20 @@ describe('composeEnv', () => {
       DB_NAME: 'anvil_x_abc123',
       CORS_ORIGIN: 'http://localhost:4207',
     });
+  });
+});
+
+describe('composeEnv DATABASE_URL', () => {
+  it('points the api container at its worktree database on the compose network', () => {
+    const env = composeEnv(
+      id,
+      { DB_USER: 'dev user', DB_PASSWORD: 'p@ss', DB_PORT: '5433' },
+      {},
+    );
+
+    expect(env['DATABASE_URL']).toBe(
+      'postgres://dev%20user:p%40ss@db:5432/anvil_x_abc123',
+    );
   });
 });
 
