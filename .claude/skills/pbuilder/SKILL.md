@@ -11,24 +11,24 @@ registers collections of schematics — prefer running one over hand-writing.
 
 | If you are about to… | Load | Not for |
 |---|---|---|
-| write code, unsure a generator exists | [choose.md](choose.md) | running one |
-| run a schematic you picked, or recover a failed `execute` | [use.md](use.md) | picking one |
+| write code, unsure a generator exists: find, Dry Run and pick the schematics that do the task | [choose.md](choose.md) | running one |
+| run a schematic you picked, recover a failed `execute`, report a Project Builder bug, or check finished code with `builder validate` | [use.md](use.md) | picking one |
 | author a schematic, or nothing fitted a repeated pattern | [create.md](create.md) | one-off code |
 
 If no row matches, you do not need this skill.
 
 ## Guardrails — read before running anything
 
-Five commands work today: `builder init`, `builder new schematic <name>`,
-`builder new collection <name>`, `builder execute <collection>:<schematic>
---<input>=<value>`, `builder info [<collection>[:<schematic>]]`. Everything
-else in `--help` (`add`, `sync`, `validate`, `remove`, `skill update`) is a
-stub that exits not-implemented.
-Run `builder execute` STANDALONE, one per shell call — never in a for-loop,
-pipe or `&&` chain, or the native engine dies with a system fault. There is no
-working dry-run: every `builder execute` writes for real.
+These commands work today: `builder init`, `builder new schematic <name>`, `builder new collection <name>`,
+`builder execute <collection>:<schematic> --<input>=<value>`, `builder info [<collection>[:<schematic>]]`,
+`builder describe <collection>:<schematic>` (create.md), `builder selection shortlist --job <job>` and `builder selection dry-run <collection>:<schematic>` (choose.md),
+`builder validate [<collection>:<schematic> | <name>:]`, which Dry-Runs a schematic, or every evaluator of the Manifest and of its installed libraries, and exits 6 on an evaluation's
+`error` finding or a generator's drift, `builder add <library>` and `builder remove <library>`, which edit the Manifest's `externals` and then run `builder sync`,
+and `builder sync [--frozen]`, which resolves the Manifest's libraries and dialects, writes the Lock and runs the pending `setup` schematics of the libraries.
+A library's schematic runs as `builder execute <lib>:<schematic>` once the library is declared and synced, or without declaring it through `execute --fetch` (use.md).
+Run `builder execute` STANDALONE, one per shell call, never in a for-loop, pipe or `&&` chain (use.md says why). `--dry-run` prints the plan and writes nothing; without it, every execute writes for real.
 
-These four files are written by `builder init` — do not hand-edit them; put
-project-specific guidance in AGENTS.md instead. `builder init --force`
-re-applies them and upgrades `project-builder.json` in place, preserving
-registered collections, dependencies and settings.
+These four files are installed by `builder init` or `npx skills add`: do not hand-edit them,
+a reinstall replaces them; put project-specific guidance in AGENTS.md instead.
+In a Claude Code workspace `builder init --force` refreshes them, and it always upgrades
+`project-builder.json` in place, preserving registered collections, externals and settings.

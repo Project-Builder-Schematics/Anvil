@@ -101,7 +101,6 @@ The frontend schematics are being rebuilt on `@pbuilder/sdk` 0.36.1 (branch `dem
 - Adding or changing a schematic updates this table, the skill and `schematics/IMPACT.md` in the same commit; `schematics/_shared/catalog.test.ts` enforces the first two.
 
 <!-- pbuilder:skill:begin -->
-
 ## Project Builder
 
 This project generates code with [Project Builder](https://github.com/Project-Builder-Schematics/project-builder-cli):
