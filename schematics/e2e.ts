@@ -58,13 +58,46 @@ try {
   if (!builder('hex-subdomain', `--context=${context}`).includes('no changes'))
     throw new Error('a second hex-subdomain run wrote changes');
 
-  sh([
-    'bunx',
-    'prettier',
-    '--write',
-    `libs/api/${context}`,
-    'apps/api/src/app/app.module.ts',
-  ]);
+  // The web side of the same context, read from the API docs the backend chain used.
+  const web = `libs/web/${context}`;
+  builder('web-context', `--context=${context}`);
+  builder('ng-api-client', `--context=${context}`, `--slice=${context}`);
+  builder(
+    'ng-service',
+    `--lib=${web}/data-access`,
+    '--name=charge-store',
+    '--fields=count:number',
+  );
+  builder(
+    'ng-component',
+    `--lib=${web}/ui`,
+    '--name=charge-summary',
+    '--inputs=amount:number,disabled:boolean=false',
+    '--outputs=refund',
+  );
+  builder('ng-directive', `--lib=${web}/ui`, '--name=highlight');
+  builder('ng-component', `--lib=${web}/feature`, '--name=charge-page');
+  builder(
+    'ng-feature-route',
+    `--context=${context}`,
+    '--component=ChargePage',
+    '--path=charges',
+    `--mount=${context}`,
+  );
+  if (
+    !builder(
+      'ng-feature-route',
+      `--context=${context}`,
+      '--component=ChargePage',
+      '--path=charges',
+    ).includes('no changes')
+  )
+    throw new Error('a second ng-feature-route run wrote changes');
+
+  sh(['bunx', 'prettier', '--write', `libs/api/${context}`, web, 'apps']);
+  const layers = ['feature', 'ui', 'data-access', 'domain'].map(
+    (layer) => `web-${context}-${layer}`,
+  );
   sh([
     'bunx',
     'nx',
@@ -75,10 +108,24 @@ try {
     '-p',
     `api-${context}`,
     '@anvil/api',
+    ...layers,
+    'web',
+    '--skip-nx-cache',
+  ]);
+  // The generated API scenarios fail until their steps are written; the generated web specs pass as they are.
+  sh([
+    'bunx',
+    'nx',
+    'run-many',
+    '-t',
+    'test',
+    '-p',
+    ...layers,
+    'web',
     '--skip-nx-cache',
   ]);
   console.log(
-    `generated ${context}: lint and typecheck pass, a re-run writes nothing`,
+    `generated ${context}, API and web: lint, typecheck and the web specs pass, re-runs write nothing`,
   );
 } finally {
   sh(['git', 'worktree', 'remove', '--force', tree], repo);
