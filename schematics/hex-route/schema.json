@@ -1,0 +1,37 @@
+{
+  "$schema": "../../node_modules/@pbuilder/sdk/schemas/schematic-input.schema.json",
+  "properties": {
+    "context": {
+      "type": "string",
+      "label": "Bounded context",
+      "description": "Existing bounded context, dash-case, e.g. billing",
+      "required": true
+    },
+    "slice": {
+      "type": "string",
+      "label": "Subdomain slice",
+      "description": "Slice whose domain-model.md has the Driving adapters row, dash-case, e.g. invoicing",
+      "required": true
+    },
+    "resource": {
+      "type": "string",
+      "label": "REST resource",
+      "description": "Resource the route hangs from, dash-case; becomes the controller path and file base, e.g. invoices gives invoices.controller.ts under /invoices",
+      "required": true
+    },
+    "method": {
+      "type": "enum",
+      "label": "HTTP method",
+      "description": "Method of the Driving adapters row to generate, e.g. POST",
+      "choices": ["GET", "POST", "PATCH", "PUT", "DELETE"],
+      "required": true
+    },
+    "path": {
+      "type": "string",
+      "label": "Path under the resource",
+      "description": "Path of the row under the resource, needed only when the resource has several rows for the method, e.g. /:invoiceId/lines",
+      "required": false,
+      "default": ""
+    }
+  }
+}

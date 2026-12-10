@@ -80,13 +80,15 @@ Inputs, examples and the docs-first workflow are in the `schematics` skill (`.cl
 
 The frontend schematics are being rebuilt on `@pbuilder/sdk` 0.36.1 (branch `demo/modern-schematics`) and return to this table as they land; the SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
 
-| Situation                                                                         | Schematic             |
-| --------------------------------------------------------------------------------- | --------------------- |
-| New API bounded context: its docs first (classification, context map, subdomains) | `hex-context-docs`    |
-| New API bounded context lib, once its docs exist (alias, tags, lint registration) | `hex-bounded-context` |
-| Code skeleton of one subdomain slice (domain errors, module) once its docs exist  | `hex-slice`           |
-| New driven port and its in-memory or cross-context adapter                        | `hex-driven-port`     |
-| New use case from its `domain-model.md` row and `.feature`                        | `hex-use-case`        |
+| Situation                                                                          | Schematic             |
+| ---------------------------------------------------------------------------------- | --------------------- |
+| New API bounded context: its docs first (classification, context map, subdomains)  | `hex-context-docs`    |
+| New API bounded context lib, once its docs exist (alias, tags, lint registration)  | `hex-bounded-context` |
+| Code skeleton of one subdomain slice (domain errors, module) once its docs exist   | `hex-slice`           |
+| New driven port and its in-memory or cross-context adapter                         | `hex-driven-port`     |
+| New use case from its `domain-model.md` row and `.feature`                         | `hex-use-case`        |
+| New Nest controller operation for a use case                                       | `hex-route`           |
+| Generate a whole subdomain, or every subdomain of a context, from the domain model | `hex-subdomain`       |
 
 ### Working rules
 

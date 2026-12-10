@@ -3,7 +3,7 @@
   "collections": {
     "default": {
       "hex-bounded-context": {
-        "description": "Creates libs/api/<context> from docs/<context>/README.md: project, tsconfig, eslint, quickpickle vitest config, barrel and Nest module; registers the @anvil/api-<context> alias and the lint boundaries of its Context map. Run hex-context-docs first.",
+        "description": "Creates libs/api/\u003ccontext\u003e from docs/\u003ccontext\u003e/README.md: project, tsconfig, eslint, quickpickle vitest config, barrel and Nest module; registers the @anvil/api-\u003ccontext\u003e alias and the lint boundaries of its Context map. Run hex-context-docs first.",
         "jobs": [
           "create the Nx lib of a documented bounded context",
           "register a context alias and lint boundary",
@@ -22,7 +22,7 @@
         "title": "New API bounded context: Nx lib"
       },
       "hex-context-docs": {
-        "description": "Writes the docs of a new API bounded context before any code: docs/<context>/README.md (purpose, classification and derived architecture level, context map, subdomains), glossary, and per subdomain a domain-model.md with empty tables and flows.md. Never rewrites an existing file.",
+        "description": "Writes the docs of a new API bounded context before any code: docs/\u003ccontext\u003e/README.md (purpose, classification and derived architecture level, context map, subdomains), glossary, and per subdomain a domain-model.md with empty tables and flows.md. Never rewrites an existing file.",
         "jobs": [
           "document the strategic design of a new bounded context",
           "classify a context and derive its architecture level",
@@ -42,7 +42,7 @@
         "title": "New API bounded context: docs skeleton"
       },
       "hex-driven-port": {
-        "description": "Reads the port's Driven ports row: writes domain/driven-ports/<Name>.ts (interface and Symbol token) and the Nest adapter (Memory<Name>, or <Provider><Name> through the provider's barrel), binds the token in composition.ts and declares a provider relation in the lint boundaries. Idempotent.",
+        "description": "Reads the port's Driven ports row: writes domain/driven-ports/\u003cName\u003e.ts (interface and Symbol token) and the Nest adapter (Memory\u003cName\u003e, or \u003cProvider\u003e\u003cName\u003e through the provider's barrel), binds the token in composition.ts and declares a provider relation in the lint boundaries. Idempotent.",
         "jobs": [
           "add a driven port with its Symbol token to a slice from its domain model",
           "generate the Memory or provider-context adapter of a driven port",
@@ -57,6 +57,24 @@
         ],
         "path": "./schematics/hex-driven-port",
         "title": "Driven port and its adapter"
+      },
+      "hex-route": {
+        "description": "Reads the Driving adapters row: writes or extends \u003cresource\u003e.controller.ts with Zod schema-first input and the use case injected by token, the slice error filter, and registers the controller and the context module. The use case must be in the barrel (hex-use-case).",
+        "jobs": [
+          "expose a use case as an HTTP route",
+          "add another operation to an existing resource controller",
+          "map a slice's error codes to HTTP statuses"
+        ],
+        "keywords": [
+          "route",
+          "controller",
+          "endpoint",
+          "http",
+          "zod",
+          "error-filter"
+        ],
+        "path": "./schematics/hex-route",
+        "title": "Nest controller operation for a use case"
       },
       "hex-slice": {
         "description": "Writes domain/errors.ts from the error codes the Business rules name; a context with several subdomains also gets the slice's Nest module and ring folders, registered in the context module. Re-running on an existing slice writes nothing.",
@@ -75,8 +93,25 @@
         "path": "./schematics/hex-slice",
         "title": "Slice skeleton inside a bounded context"
       },
+      "hex-subdomain": {
+        "description": "Runs hex-slice, then hex-driven-port, hex-use-case and hex-route for every row of the subdomain's domain model; without --slice, for every subdomain of the README. Idempotent; stops at the first row it cannot generate, naming it.",
+        "jobs": [
+          "generate a subdomain from its domain model",
+          "generate every subdomain of a bounded context",
+          "regenerate the new rows after a domain model change"
+        ],
+        "keywords": [
+          "subdomain",
+          "context",
+          "hexagonal",
+          "scaffold",
+          "domain-model"
+        ],
+        "path": "./schematics/hex-subdomain",
+        "title": "Whole backend skeleton of a documented subdomain"
+      },
       "hex-use-case": {
-        "description": "New use case from its Use cases row and its .feature: command and result types, Symbol token and make<Name> factory, pending quickpickle steps, the provider in the slice composition and the barrel re-exports. Refuses a missing row, feature or driven port.",
+        "description": "New use case from its Use cases row and its .feature: command and result types, Symbol token and make\u003cName\u003e factory, pending quickpickle steps, the provider in the slice composition and the barrel re-exports. Refuses a missing row, feature or driven port.",
         "jobs": [
           "add a use case to a slice from its documented Use cases row",
           "scaffold the pending step definitions of a use case's feature",

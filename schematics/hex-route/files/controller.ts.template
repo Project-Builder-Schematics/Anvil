@@ -1,0 +1,13 @@
+{= range .imports =}{= . =}
+{= end =}
+{= .schemas =}
+
+@Controller('{= .resource =}')
+{= range .classDecorators =}@{= . =}
+{= end =}export class {= .className =} {
+  constructor(
+    @Inject({= .token =}) private readonly {= .param =}: {= .useCase =},
+  ) {}
+
+  {= .method =}
+}

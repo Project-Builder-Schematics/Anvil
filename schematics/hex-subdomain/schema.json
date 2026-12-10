@@ -1,0 +1,17 @@
+{
+  "properties": {
+    "context": {
+      "type": "string",
+      "label": "Bounded context, dash-case (e.g. billing)",
+      "description": "Dash-case name of an existing API bounded context whose docs and lib exist, for example billing.",
+      "required": true
+    },
+    "slice": {
+      "type": "string",
+      "label": "Subdomain to generate, dash-case; omit for every subdomain of the context (e.g. invoicing)",
+      "description": "Dash-case subdomain listed under ## Subdomains in docs/<context>/README.md, for example invoicing. Leave it empty to generate every subdomain of the context.",
+      "required": false,
+      "default": ""
+    }
+  }
+}
