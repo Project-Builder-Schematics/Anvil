@@ -99,6 +99,7 @@ All schematics run on `@pbuilder/sdk` 0.36.1; the SDK 0.3.1 versions are at the 
 | Check that driven ports are injected by Symbol token, never by type (`builder validate`) | `arch-port-tokens`        |
 | Check that use cases are wired only in composition.ts (`builder validate`)               | `arch-composition-wiring` |
 | Check that web ui libs never depend on data-access or feature (`builder validate`)       | `arch-web-ui-deps`        |
+| Readable report (Markdown and HTML) of which architecture rules pass                     | `architecture-report`     |
 
 ### Working rules
 

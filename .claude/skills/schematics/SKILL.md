@@ -44,6 +44,7 @@ All schematics run on `@pbuilder/sdk` 0.36.1; the SDK 0.3.1 versions are at the 
 | Check that driven ports are injected by Symbol token, never by type (`builder validate`) | `arch-port-tokens`        |
 | Check that use cases are wired only in composition.ts (`builder validate`)               | `arch-composition-wiring` |
 | Check that web ui libs never depend on data-access or feature (`builder validate`)       | `arch-web-ui-deps`        |
+| Readable report (Markdown and HTML) of which architecture rules pass                     | `architecture-report`     |
 
 ## Backend workflow: docs first
 
@@ -198,6 +199,14 @@ Evaluator. Reports a production file other than `composition.ts` that imports a 
 ### `arch-web-ui-deps`
 
 Evaluator. Reports an import in `libs/web/*/ui` of a `data-access` or `feature` lib, through the `@anvil/web-*` alias or a relative path.
+
+### `architecture-report`
+
+Runs the four `arch-*` evaluators and writes `reports/architecture/architecture.md` and `architecture.html`: one row per rule with passed or failed, then each finding with its file, line and message. It overwrites the previous report and reads nothing from the network.
+
+```sh
+env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:architecture-report
+```
 
 ## No schematic fits
 

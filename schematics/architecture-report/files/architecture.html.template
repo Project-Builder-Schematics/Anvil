@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Architecture report</title>
+    <style>
+      body { font: 15px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 60rem; padding: 0 1rem; color: #1a1a1a; }
+      table { border-collapse: collapse; width: 100%; }
+      th, td { border-bottom: 1px solid #ddd; padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+      .passed { color: #11663a; font-weight: 600; }
+      .failed { color: #a4161a; font-weight: 600; }
+      code { font: 13px ui-monospace, monospace; background: #f3f3f3; padding: 0 0.2rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Architecture report</h1>
+    <p>{= .summary =}</p>
+    <table>
+      <thead><tr><th>Status</th><th>Evaluator</th><th>Rule</th><th>Findings</th></tr></thead>
+      <tbody>
+{= range .rules =}        <tr><td class="{= .status =}">{= .status =}</td><td><code>{= .name =}</code></td><td>{= .statement =}</td><td>{= .count =}</td></tr>
+{= end =}      </tbody>
+    </table>
+    <h2>Findings</h2>
+    {= .none =}
+{= range .failed =}    <h3><code>{= .name =}</code></h3>
+    <ul>
+{= range .findings =}      <li><code>{= .location =}</code> {= .message =}</li>
+{= end =}    </ul>
+{= end =}  </body>
+</html>

@@ -1,0 +1,15 @@
+# Architecture report
+
+{= .summary =}
+
+| Status | Evaluator | Rule | Findings |
+| ------ | --------- | ---- | -------- |
+{= range .rules =}| {= .status =} | `{= .name =}` | {= .statement =} | {= .count =} |
+{= end =}
+## Findings
+
+{= .none =}{= range .failed =}{= .heading =}
+
+{= range .findings =}- `{= .location =}` {= .message =}
+{= end =}
+{= end =}
