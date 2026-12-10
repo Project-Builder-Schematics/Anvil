@@ -35,6 +35,8 @@ All schematics run on `@pbuilder/sdk` 0.36.1; the SDK 0.3.1 versions are at the 
 | New Nest controller operation for a use case                                          | `hex-route`           |
 | Generate a whole subdomain, or every subdomain of a context, from the domain model    | `hex-subdomain`       |
 | New web bounded context: its four libs (feature, ui, data-access, domain) and aliases | `web-context`         |
+| New Angular component: presentational in a ui lib, container page in a feature lib    | `ng-component`        |
+| New Angular attribute directive in a ui lib                                           | `ng-directive`        |
 
 ## Backend workflow: docs first
 
@@ -128,6 +130,22 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-subdomai
 
 ```sh
 env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:web-context --context=billing
+```
+
+### `ng-component`
+
+`lib`, `name`; _inputs_ (`name:type` required, `name:type=default` optional; string|number|boolean|PascalCase, each also `T[]`; a PascalCase type needs `type_import`), _outputs_ (`name` or `name:type`), _type_import_, _folder_. Writes `.ts`, `.html`, `.css`, `.spec.ts` and the barrel export, selector from the lib's prefix. A feature lib gets a container with no inputs or outputs.
+
+```sh
+env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:ng-component --lib=libs/web/ordering/ui --name=order-badge --inputs="status:OrderStatus,disabled:boolean=false" --type_import=@anvil/web-ordering-domain
+```
+
+### `ng-directive`
+
+`lib` (a ui lib), `name`; _folder_. Selector `[<prefix><Name>]`, class `<Prefix><Name>`, a spec that applies it to a host element, and the barrel export.
+
+```sh
+env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:ng-directive --lib=libs/web/ordering/ui --name=highlight
 ```
 
 ## No schematic fits

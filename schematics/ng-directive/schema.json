@@ -1,0 +1,24 @@
+{
+  "$schema": "../../node_modules/@pbuilder/sdk/schemas/schematic-input.schema.json",
+  "properties": {
+    "lib": {
+      "type": "string",
+      "label": "Angular ui lib",
+      "description": "Repo-relative directory of an existing ui lib that gets the directive, e.g. libs/web/ordering/ui",
+      "required": true
+    },
+    "name": {
+      "type": "string",
+      "label": "Directive name",
+      "description": "Dash-case; the selector is [<prefix><Name>] and the class <Prefix><Name>, e.g. highlight in a lib with prefix ordering gives [orderingHighlight] and OrderingHighlight",
+      "required": true
+    },
+    "folder": {
+      "type": "string",
+      "label": "Folder under src/lib",
+      "description": "Dash-case folder that holds the files; defaults to the name. Set it to group related artifacts, e.g. experiments",
+      "required": false,
+      "default": ""
+    }
+  }
+}

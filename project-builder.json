@@ -127,6 +127,40 @@
         "path": "./schematics/hex-use-case",
         "title": "Hexagonal use case"
       },
+      "ng-component": {
+        "description": "Standalone Angular component at <lib>/src/lib/<name>/ (.ts, .html, .css, .spec.ts, no class suffix), exported from the lib barrel, selector from the lib's prefix. A ui lib takes readonly signal inputs (required, or optional with a default) and outputs; a feature lib gets a container with none.",
+        "jobs": [
+          "add a presentational component with signal inputs and outputs to a ui lib",
+          "add a container page component to a feature lib",
+          "export a new component from its lib barrel"
+        ],
+        "keywords": [
+          "angular",
+          "component",
+          "standalone",
+          "signals",
+          "ui",
+          "page"
+        ],
+        "path": "./schematics/ng-component",
+        "title": "New Angular component in a ui or feature lib"
+      },
+      "ng-directive": {
+        "description": "Standalone attribute directive at <lib>/src/lib/<name>/<name>.ts plus a spec that applies it to a host element, exported from the lib barrel; selector [<prefix><Name>] and class <Prefix><Name> from the lib's prefix, as the lint rules require.",
+        "jobs": [
+          "add an attribute directive to a ui lib",
+          "export a new directive from its lib barrel"
+        ],
+        "keywords": [
+          "angular",
+          "directive",
+          "attribute",
+          "selector",
+          "ui"
+        ],
+        "path": "./schematics/ng-directive",
+        "title": "New Angular attribute directive in a ui lib"
+      },
       "web-context": {
         "description": "Creates libs/web/<context>/{feature,ui,data-access,domain} with their project, tsconfig and eslint files and an empty barrel (domain is plain TypeScript with vitest), registers the four @anvil/web-<context>-<layer> aliases and adds the context to the lint boundary list unless an API context already did. Refuses a context that already has web libs.",
         "jobs": [

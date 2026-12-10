@@ -1,0 +1,45 @@
+{
+  "$schema": "../../node_modules/@pbuilder/sdk/schemas/schematic-input.schema.json",
+  "properties": {
+    "lib": {
+      "type": "string",
+      "label": "Angular lib",
+      "description": "Repo-relative directory of an existing ui or feature lib that gets the component, e.g. libs/web/ordering/ui",
+      "required": true
+    },
+    "name": {
+      "type": "string",
+      "label": "Component name",
+      "description": "Dash-case; the class is its PascalCase and the selector <prefix>-<name>, e.g. order-card",
+      "required": true
+    },
+    "inputs": {
+      "type": "string",
+      "label": "Signal inputs",
+      "description": "Ui libs only. Comma-separated name:type is a required input, name:type=default an optional one. Types are string, number, boolean or a PascalCase type (a PascalCase type needs type_import), each also as T[]; a default is true|false, a number or a 'quoted string' without commas, and only for string, number and boolean, e.g. label:string,lines:OrderLine[],disabled:boolean=false",
+      "required": false,
+      "default": ""
+    },
+    "outputs": {
+      "type": "string",
+      "label": "Signal outputs",
+      "description": "Ui libs only. Comma-separated camelCase names, optionally name:type with the same types as inputs; without a type the output has no payload, e.g. dismissed,lineAdded:AddLine",
+      "required": false,
+      "default": ""
+    },
+    "type_import": {
+      "type": "string",
+      "label": "Module of the PascalCase types",
+      "description": "Package or relative path the PascalCase input and output types are imported from with import type; required when any uses one, e.g. @anvil/web-ordering-domain",
+      "required": false,
+      "default": ""
+    },
+    "folder": {
+      "type": "string",
+      "label": "Folder under src/lib",
+      "description": "Dash-case folder that holds the files; defaults to the name. Set it to group related artifacts, e.g. experiments",
+      "required": false,
+      "default": ""
+    }
+  }
+}
