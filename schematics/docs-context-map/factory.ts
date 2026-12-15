@@ -30,8 +30,9 @@ const lintedRelations = (config: string) => {
     /const contexts = \[([^\]]*)\]/.exec(config)?.[1] ?? '',
   );
   const edges = [
-    ...(/const contextRelations = \[([\s\S]*?)\n\];/.exec(config)?.[1] ?? '')
-      .matchAll(/\[([^\]]*)\]/g),
+    ...(
+      /const contextRelations = \[([\s\S]*?)\n\];/.exec(config)?.[1] ?? ''
+    ).matchAll(/\[([^\]]*)\]/g),
   ].map((m) => quoted(m[1] ?? ''));
   return { contexts, edges };
 };

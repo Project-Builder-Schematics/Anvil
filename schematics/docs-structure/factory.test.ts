@@ -95,7 +95,9 @@ const fix = (inputs: Record<string, string>) => ({
   inputs,
 });
 
-const finding = (f: { rule: string; message: string } & Record<string, unknown>) => ({
+const finding = (
+  f: { rule: string; message: string } & Record<string, unknown>,
+) => ({
   severity: 'error' as const,
   source: 'default:docs-structure',
   ...f,
