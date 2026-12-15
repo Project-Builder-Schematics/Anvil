@@ -27,6 +27,21 @@
         "role": "evaluation",
         "description": "Fails when a web ui lib depends on its context's data-access or feature lib, through the @anvil alias or a relative path."
       },
+      "docs-structure": {
+        "path": "./schematics/docs-structure",
+        "role": "evaluation",
+        "description": "Fails when the docs of a context lack the structure hex-context-docs writes: README.md with Classification, Context map and Subdomains, glossary.md, and per subdomain a domain-model.md with its sections and table columns. A missing file names hex-context-docs as the fix."
+      },
+      "docs-consistency": {
+        "path": "./schematics/docs-consistency",
+        "role": "evaluation",
+        "description": "Fails when the domain model docs disagree with themselves: a rule changed after its Source was recorded, an assumed rule without its @draft scenario or the reverse, a confirmation sentence that contradicts the Source column, or an external driven port that cites no source."
+      },
+      "docs-context-map": {
+        "path": "./schematics/docs-context-map",
+        "role": "evaluation",
+        "description": "Fails when a README Context map row uses an unknown relationship, or the context map and the lint boundaries declare different relations."
+      },
       "architecture-report": {
         "path": "./schematics/architecture-report",
         "title": "Architecture report: which of Anvil's rules pass",

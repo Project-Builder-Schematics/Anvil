@@ -41,6 +41,9 @@ All schematics run on `@pbuilder/sdk` 0.38.0; the SDK 0.3.1 versions are at the 
 | New Angular component: presentational in a ui lib, container page in a feature lib           | `ng-component`            |
 | New Angular attribute directive in a ui lib                                                  | `ng-directive`            |
 | New page route of a web context (routes file and lazy mount, or one loadComponent route)     | `ng-feature-route`        |
+| Check that a context's docs have the structure hex-context-docs writes (`builder validate`)  | `docs-structure`          |
+| Check that the domain model docs agree with their Sources and scenarios (`builder validate`) | `docs-consistency`        |
+| Check that the README Context map matches the lint boundaries (`builder validate`)           | `docs-context-map`        |
 | Check that domain/ and application/ import no framework or adapter (`builder validate`)      | `arch-domain-purity`      |
 | Check that every Driven ports row of the docs has its port and provider (`builder validate`) | `arch-driven-ports`       |
 | Check that driven ports are injected by Symbol token, never by type (`builder validate`)     | `arch-port-tokens`        |
@@ -194,6 +197,18 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:ng-feature-r
 ## Architecture checks
 
 After generating or hand-writing code, run `env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder validate`: it runs the four `arch-*` evaluators, writes nothing, and exits 6 on any finding. Fix each finding by hand; `architecture-report` writes the same results as a page to read.
+
+### `docs-structure`
+
+Evaluator. Reports a context under `docs/` whose docs lack the structure `hex-context-docs` writes: a missing `README.md`, `glossary.md` or subdomain `domain-model.md` (with `fix`: `hex-context-docs` and the context's inputs, since a re-run only creates missing files), a missing section, or a table without one of its columns, on the heading or header row.
+
+### `docs-consistency`
+
+Evaluator. Reports, with file and line, what `_shared/docs-consistency.ts` finds: a business rule whose text changed after its Source was recorded (read from git history), an assumed rule without its `@draft` scenario or a `@draft` scenario without an assumed rule, a sentence about confirmations that contradicts the Source column, and an external driven port that cites no source.
+
+### `docs-context-map`
+
+Evaluator. Reports a README Context map row with a relationship other than `customer-supplier`, `conformist` or `acl`, and a relation declared in the docs but not in `eslint.config.mjs` (or the reverse), read statically from the `contexts` and `contextRelations` literals.
 
 ### `arch-domain-purity`
 

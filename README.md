@@ -55,7 +55,7 @@ Backend rules: use cases are plain TypeScript factories wired only in `compositi
 Libs, components, services, directives, controllers and providers come from Project Builder schematics, not from Nx, Angular or Nest generators; see "Schematics" in `AGENTS.md` for the schematic per situation and the `BUILDER_*` environment gotcha.
 
 1. `hex-bounded-context` creates the API lib (`libs/api/<ctx>`, alias, tags, lint registration, Nest module) and the docs skeleton (`docs/<ctx>/`).
-2. Fill in `docs/<ctx>/domain-model.md` and write a `.feature` per use case; the generators read them and never invent contracts.
+2. Fill in `docs/<ctx>/domain-model.md` and write a `.feature` per use case; the generators read them and never invent contracts. Review them with a person, then run `builder validate`: the `docs-structure`, `docs-consistency` and `docs-context-map` evaluators check that the docs follow the standard before any code is generated.
 3. `hex-subdomain` (or `hex-context`) generates the slice, driven ports, use cases and Nest controllers from those tables.
 4. `web-context` creates `libs/web/<ctx>/{feature,ui,data-access,domain}`; `ng-component`, `ng-service` and `ng-directive` fill them.
 5. Run `bunx prettier --write` on the files an `execute` lists, and log the use in `schematics/IMPACT.md`.
