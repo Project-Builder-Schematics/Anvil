@@ -74,6 +74,7 @@ export type Finding = {
   severity: 'error' | 'warning';
   path?: string;
   range?: { start: { line: number; column: number } };
+  fix?: { schematic: string; inputs?: Record<string, unknown> };
   source?: string;
 };
 

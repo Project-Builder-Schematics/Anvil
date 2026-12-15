@@ -80,27 +80,28 @@ Inputs, examples and the docs-first workflow are in the `schematics` skill (`.cl
 
 All schematics run on `@pbuilder/sdk` 0.38.0; the SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
 
-| Situation                                                                                | Schematic                 |
-| ---------------------------------------------------------------------------------------- | ------------------------- |
-| New API bounded context: its docs first (classification, context map, subdomains)        | `hex-context-docs`        |
-| New API bounded context lib, once its docs exist (alias, tags, lint registration)        | `hex-bounded-context`     |
-| Code skeleton of one subdomain slice (domain errors, module) once its docs exist         | `hex-slice`               |
-| New driven port and its in-memory or cross-context adapter                               | `hex-driven-port`         |
-| Postgres adapter, table file and contract spec for a Memory driven port                  | `hex-postgres-adapter`    |
-| New use case from its `domain-model.md` row and `.feature`                               | `hex-use-case`            |
-| New Nest controller operation for a use case                                             | `hex-route`               |
-| Generate a whole subdomain, or every subdomain of a context, from the domain model       | `hex-subdomain`           |
-| New web bounded context: its four libs (feature, ui, data-access, domain) and aliases    | `web-context`             |
-| Data-access API client of a web context, from its API context's domain model             | `ng-api-client`           |
-| New Angular service with signal state (store, infrastructure)                            | `ng-service`              |
-| New Angular component: presentational in a ui lib, container page in a feature lib       | `ng-component`            |
-| New Angular attribute directive in a ui lib                                              | `ng-directive`            |
-| New page route of a web context (routes file and lazy mount, or one loadComponent route) | `ng-feature-route`        |
-| Check that domain/ and application/ import no framework or adapter (`builder validate`)  | `arch-domain-purity`      |
-| Check that driven ports are injected by Symbol token, never by type (`builder validate`) | `arch-port-tokens`        |
-| Check that use cases are wired only in composition.ts (`builder validate`)               | `arch-composition-wiring` |
-| Check that web ui libs never depend on data-access or feature (`builder validate`)       | `arch-web-ui-deps`        |
-| Readable report (Markdown and HTML) of which architecture rules pass                     | `architecture-report`     |
+| Situation                                                                                    | Schematic                 |
+| -------------------------------------------------------------------------------------------- | ------------------------- |
+| New API bounded context: its docs first (classification, context map, subdomains)            | `hex-context-docs`        |
+| New API bounded context lib, once its docs exist (alias, tags, lint registration)            | `hex-bounded-context`     |
+| Code skeleton of one subdomain slice (domain errors, module) once its docs exist             | `hex-slice`               |
+| New driven port and its in-memory or cross-context adapter                                   | `hex-driven-port`         |
+| Postgres adapter, table file and contract spec for a Memory driven port                      | `hex-postgres-adapter`    |
+| New use case from its `domain-model.md` row and `.feature`                                   | `hex-use-case`            |
+| New Nest controller operation for a use case                                                 | `hex-route`               |
+| Generate a whole subdomain, or every subdomain of a context, from the domain model           | `hex-subdomain`           |
+| New web bounded context: its four libs (feature, ui, data-access, domain) and aliases        | `web-context`             |
+| Data-access API client of a web context, from its API context's domain model                 | `ng-api-client`           |
+| New Angular service with signal state (store, infrastructure)                                | `ng-service`              |
+| New Angular component: presentational in a ui lib, container page in a feature lib           | `ng-component`            |
+| New Angular attribute directive in a ui lib                                                  | `ng-directive`            |
+| New page route of a web context (routes file and lazy mount, or one loadComponent route)     | `ng-feature-route`        |
+| Check that domain/ and application/ import no framework or adapter (`builder validate`)      | `arch-domain-purity`      |
+| Check that every Driven ports row of the docs has its port and provider (`builder validate`) | `arch-driven-ports`       |
+| Check that driven ports are injected by Symbol token, never by type (`builder validate`)     | `arch-port-tokens`        |
+| Check that use cases are wired only in composition.ts (`builder validate`)                   | `arch-composition-wiring` |
+| Check that web ui libs never depend on data-access or feature (`builder validate`)           | `arch-web-ui-deps`        |
+| Readable report (Markdown and HTML) of which architecture rules pass                         | `architecture-report`     |
 
 ### Working rules
 

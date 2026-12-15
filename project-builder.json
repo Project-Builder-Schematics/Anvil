@@ -12,6 +12,11 @@
         "role": "evaluation",
         "description": "Fails when domain/ or application/ code of an API context imports a framework or an adapter: @nestjs/*, typeorm, pg, knex or infrastructure/."
       },
+      "arch-driven-ports": {
+        "path": "./schematics/arch-driven-ports",
+        "role": "evaluation",
+        "description": "Fails when a row of the Driven ports table in a domain-model.md has no port file in domain/driven-ports/ or no provider for its token in the slice composition.ts. Each finding names hex-driven-port, with its inputs, as the fix."
+      },
       "arch-port-tokens": {
         "path": "./schematics/arch-port-tokens",
         "role": "evaluation",
