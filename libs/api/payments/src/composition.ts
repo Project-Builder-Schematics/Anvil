@@ -5,6 +5,8 @@ import { PAYMENT_GATEWAY } from './domain/driven-ports/PaymentGateway';
 import { MemoryPaymentGateway } from './infrastructure/MemoryPaymentGateway';
 import { CHARGE_PAYMENT, makeChargePayment } from './application/ChargePayment';
 import { REFUND_PAYMENT, makeRefundPayment } from './application/RefundPayment';
+import { REFUND_LEDGER } from './domain/driven-ports/RefundLedger';
+import { MemoryRefundLedger } from './infrastructure/MemoryRefundLedger';
 
 @Module({
   providers: [
@@ -20,6 +22,7 @@ import { REFUND_PAYMENT, makeRefundPayment } from './application/RefundPayment';
       useFactory: makeRefundPayment,
       inject: [PAYMENTS],
     },
+    { provide: REFUND_LEDGER, useClass: MemoryRefundLedger },
   ],
   exports: [CHARGE_PAYMENT, REFUND_PAYMENT],
 })
