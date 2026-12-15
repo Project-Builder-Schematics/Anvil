@@ -1,0 +1,47 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    env:
+      BUILDER_VERSION: 0.58.7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile
+
+      - name: Install builder
+        run: |
+          base="https://github.com/Project-Builder-Schematics/homebrew-tap/releases/download/v${BUILDER_VERSION}"
+          asset="pbuilder_${BUILDER_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL -O "$base/$asset" -O "$base/checksums.txt"
+          grep " ${asset}\$" checksums.txt | sha256sum -c -
+          tar -xzf "$asset" builder
+          sudo install builder /usr/local/bin/builder
+
+      - name: Run the evaluation schematics
+        run: |
+          set +e
+          builder validate --output=json > validate.json
+          code=$?
+          set -e
+          # Each finding becomes an annotation on the line it points at, with the command that fixes it.
+          jq -r '
+            .result.findings[]? |
+            (.fix // null) as $fix |
+            ($fix | if . then " Fix: builder execute \(.schematic)\((.inputs // {}) | to_entries | map(" --\(.key)=\(.value)") | join(""))" else "" end) as $hint |
+            "::\(if .severity == "error" then "error" else "warning" end) file=\(.path // ""),line=\(.range.start.line // 1),title=\(.rule)::\(.message).\($hint)"
+          ' validate.json
+          jq -r 'if .error then "::error title=validate could not run::\(.error.code): \(.error.runner_note // .error.message)" else empty end' validate.json
+          exit $code
