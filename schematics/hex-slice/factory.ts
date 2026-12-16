@@ -2,6 +2,7 @@ import type { Input } from './schema.generated.ts';
 import { create, find, scaffold } from '@pbuilder/sdk/commons';
 import * as nestjs from '@pbuilder/sdk/nestjs';
 import {
+  DOMAIN_MODEL,
   apiLibDir,
   assertDashed,
   constant,
@@ -23,7 +24,7 @@ export default async (input: Input) => {
   );
   const { code, docs, segment } = await resolveSlice(context, slice);
   const model = await readRequired(
-    `${docs}/domain-model.md`,
+    `${docs}/${DOMAIN_MODEL}`,
     'the slice is generated from its domain model',
   );
 

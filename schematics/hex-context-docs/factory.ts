@@ -134,7 +134,7 @@ export default async (input: Input) => {
     subdomains: models.map(({ name, link }) => ({ name, link })),
     language: inline
       ? 'See [glossary.md](glossary.md). Every name in `domain/` and every export of the context barrel is a term defined there.'
-      : 'See [glossary.md](glossary.md) for the terms two or more subdomains share and the table of contents; each subdomain owns the rest of its vocabulary next to its own `domain-model.md`. Every name in `domain/` and every export of the context barrel is a term defined in exactly one of them.',
+      : 'See [glossary.md](glossary.md) for the terms two or more subdomains share and the table of contents; each subdomain owns the rest of its vocabulary in its own `glossary.md`. Every name in `domain/` and every export of the context barrel is a term defined in exactly one of them.',
   });
   await createMissing(
     `${docs}/glossary.md`,
@@ -151,11 +151,11 @@ export default async (input: Input) => {
       {
         title: title(name),
         intro: inline
-          ? `The single subdomain of [${title(context)}](README.md). Terms are in the [glossary](glossary.md)`
-          : `Subdomain of [${title(context)}](../README.md). Terms are in the [glossary](glossary.md), or the [context root's](../glossary.md) for a term shared with another subdomain`,
+          ? `The single subdomain of [${title(context)}](../README.md). Terms are in the [glossary](../glossary.md)`
+          : `Subdomain of [${title(context)}](../../README.md). Terms are in the [glossary](../glossary.md), or the [context root's](../../glossary.md) for a term shared with another subdomain`,
       },
     );
-    await createMissing(`${dir}/flows.md`, 'files/flows.md.template', {
+    await createMissing(`${dir}/design/flows.md`, 'files/flows.md.template', {
       title: title(name),
       subdomain: name,
     });

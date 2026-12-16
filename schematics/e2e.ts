@@ -2,7 +2,7 @@
 // runs Anvil's own lint and typecheck on it. runFactoryForTest neither renders a composed run nor
 // typechecks what it writes, so this is the only check that the generators' output compiles.
 // Usage: bun run schematics:e2e
-import { cpSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { plantViolations, RULES } from './violations.ts';
 
@@ -46,13 +46,19 @@ try {
     recursive: true,
     filter: (path) => !/(README|glossary)\.md$/.test(path),
   });
-  const model = readFileSync(`${docs}/domain-model.md`, 'utf8').replace(
+  // Rule IDs are unique in the repo, so the borrowed docs take this context's prefix.
+  for (const dir of ['design', 'rules'])
+    for (const file of readdirSync(`${docs}/${dir}`)) {
+      const path = `${docs}/${dir}/${file}`;
+      writeFileSync(path, readFileSync(path, 'utf8').replaceAll('PA-', 'LO-'));
+    }
+  const model = readFileSync(`${docs}/design/domain-model.md`, 'utf8').replace(
     '| Route | Use case | Answers | Caller |\n| ----- | -------- | ------- | ------ |\n',
     (header) =>
-      `${header}| \`POST /charges\` | \`ChargePayment\` | 201 · 422 PA-1, PA-6 · 402 PA-3 | public |\n` +
-      `| \`POST /charges/:orderId/refund\` | \`RefundPayment\` | 200 · 409 PA-4 | public |\n`,
+      `${header}| \`POST /charges\` | \`ChargePayment\` | 201 · 422 LO-1, LO-6 · 402 LO-3 | public |\n` +
+      `| \`POST /charges/:orderId/refund\` | \`RefundPayment\` | 200 · 409 LO-4 | public |\n`,
   );
-  writeFileSync(`${docs}/domain-model.md`, model);
+  writeFileSync(`${docs}/design/domain-model.md`, model);
 
   builder('hex-bounded-context', `--context=${context}`);
   builder('hex-subdomain', `--context=${context}`);

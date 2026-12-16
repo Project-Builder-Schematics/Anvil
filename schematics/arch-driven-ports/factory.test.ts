@@ -27,7 +27,10 @@ const port = (name: string, token: string) =>
   `export interface ${name} { run(): void }\nexport const ${token} = Symbol('${name}');\n`;
 
 const nested = {
-  'docs/billing/invoicing/domain-model.md': model('InvoiceRepository', 'Clock'),
+  'docs/billing/invoicing/design/domain-model.md': model(
+    'InvoiceRepository',
+    'Clock',
+  ),
   'libs/api/billing/src/invoicing/domain/driven-ports/InvoiceRepository.ts':
     port('InvoiceRepository', 'INVOICE_REPOSITORY'),
   'libs/api/billing/src/invoicing/domain/driven-ports/Clock.ts': port(
@@ -55,7 +58,7 @@ describe('arch-driven-ports', () => {
   it('reports a row whose port file or provider is missing, on the row, with the generator that writes them', async () => {
     const findings = await run({
       ...nested,
-      'docs/billing/invoicing/domain-model.md': model(
+      'docs/billing/invoicing/design/domain-model.md': model(
         'InvoiceRepository',
         'Clock',
         'TaxRates',
@@ -73,7 +76,7 @@ describe('arch-driven-ports', () => {
         rule: 'driven-port-matches-docs',
         severity: 'error',
         source: 'default:arch-driven-ports',
-        path: 'docs/billing/invoicing/domain-model.md',
+        path: 'docs/billing/invoicing/design/domain-model.md',
         range: { start: { line: 8, column: 1 } },
         message:
           'Clock is in the Driven ports table, but CLOCK is not provided in libs/api/billing/src/invoicing/composition.ts',
@@ -86,7 +89,7 @@ describe('arch-driven-ports', () => {
         rule: 'driven-port-matches-docs',
         severity: 'error',
         source: 'default:arch-driven-ports',
-        path: 'docs/billing/invoicing/domain-model.md',
+        path: 'docs/billing/invoicing/design/domain-model.md',
         range: { start: { line: 9, column: 1 } },
         message:
           'TaxRates is in the Driven ports table, but libs/api/billing/src/invoicing/domain/driven-ports/TaxRates.ts does not exist and TAX_RATES is not provided in libs/api/billing/src/invoicing/composition.ts',
@@ -101,15 +104,15 @@ describe('arch-driven-ports', () => {
   it('reads an inline context, whose slice is the one subdomain of its README', async () => {
     const findings = await run({
       'docs/ledger/README.md':
-        '# Ledger\n\n## Subdomains\n\n| Subdomain | Responsibility |\n| --- | --- |\n| [entries](domain-model.md) | r |\n',
-      'docs/ledger/domain-model.md': model('Entries'),
+        '# Ledger\n\n## Subdomains\n\n| Subdomain | Responsibility |\n| --- | --- |\n| [entries](design/domain-model.md) | r |\n',
+      'docs/ledger/design/domain-model.md': model('Entries'),
       'libs/api/ledger/src/composition.ts':
         "import { Module } from '@nestjs/common';\n@Module({ providers: [] })\nexport class LedgerModule {}\n",
     });
 
     expect(findings.map((f) => [f.path, f.fix?.inputs])).toEqual([
       [
-        'docs/ledger/domain-model.md',
+        'docs/ledger/design/domain-model.md',
         { context: 'ledger', slice: 'entries', name: 'Entries' },
       ],
     ]);
@@ -118,7 +121,7 @@ describe('arch-driven-ports', () => {
   it('leaves a slice without composition.ts to the slice generator', async () => {
     expect(
       await run({
-        'docs/billing/invoicing/domain-model.md': model('Clock'),
+        'docs/billing/invoicing/design/domain-model.md': model('Clock'),
       }),
     ).toEqual([]);
   });

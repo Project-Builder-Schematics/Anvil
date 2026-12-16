@@ -15,7 +15,7 @@ One slice of code per row; docs mirror the code, so a context with several subdo
 
 | Subdomain                   | Responsibility                                        |
 | --------------------------- | ----------------------------------------------------- |
-| [payments](domain-model.md) | Authorizes, captures and refunds payments for orders. |
+| [payments](design/domain-model.md) | Authorizes, captures and refunds payments for orders. |
 
 ## Context map
 

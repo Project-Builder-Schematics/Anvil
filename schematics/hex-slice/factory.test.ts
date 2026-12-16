@@ -96,7 +96,7 @@ describe('hex-slice', () => {
 
   it('writes an empty error table when the rules name no code', async () => {
     const seed = freshSeed();
-    seed['docs/billing/invoicing/domain-model.md'] =
+    seed['docs/billing/invoicing/design/domain-model.md'] =
       '# Invoicing\n\n## Business rules\n\n| # | Rule | Source |\n| --- | --- | --- |\n| BI-1 | Plain rule. | decided |\n';
     const { tree, error } = await go(seed);
 
@@ -114,8 +114,8 @@ describe('hex-slice', () => {
         ),
       ),
       'docs/billing/README.md':
-        '# Billing\n\n## Subdomains\n\n| Subdomain | R |\n| --- | --- |\n| [billing](domain-model.md) | x |\n',
-      'docs/billing/domain-model.md':
+        '# Billing\n\n## Subdomains\n\n| Subdomain | R |\n| --- | --- |\n| [billing](design/domain-model.md) | x |\n',
+      'docs/billing/design/domain-model.md':
         '# Billing — domain model\n\n## Business rules\n\n| # | Rule | Source |\n| --- | --- | --- |\n| BI-1 | Rejected with `BILL_CLOSED`. | decided |\n',
     };
     const { tree, error } = await go(seed, { slice: 'billing' });

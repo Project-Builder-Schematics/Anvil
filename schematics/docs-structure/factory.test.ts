@@ -27,7 +27,7 @@ const readme = (...subdomains: string[]) =>
     ...subdomains.map((s, i) =>
       subdomains.length > 1
         ? `| [${s}](${s}/domain-model.md) | r${i} |`
-        : `| [${s}](domain-model.md) | r |`,
+        : `| [${s}](design/domain-model.md) | r |`,
     ),
     '',
   ].join('\n');
@@ -83,15 +83,15 @@ const nestedGlossary =
 const inline = {
   'docs/billing/README.md': readme('invoicing'),
   'docs/billing/glossary.md': '# Billing: glossary\n',
-  'docs/billing/domain-model.md': model,
+  'docs/billing/design/domain-model.md': model,
 };
 
 const nested = {
   'docs/billing/README.md': readme('invoicing', 'payouts'),
   'docs/billing/glossary.md': nestedGlossary,
-  'docs/billing/invoicing/domain-model.md': model,
+  'docs/billing/invoicing/design/domain-model.md': model,
   'docs/billing/invoicing/glossary.md': '# g\n',
-  'docs/billing/payouts/domain-model.md': model,
+  'docs/billing/payouts/design/domain-model.md': model,
   'docs/billing/payouts/glossary.md': '# g\n',
 };
 
@@ -131,14 +131,16 @@ describe('docs-structure', () => {
 
     it('reports a listed subdomain without its domain model on its Subdomains row', async () => {
       expect(
-        await run(without(nested, 'docs/billing/payouts/domain-model.md')),
+        await run(
+          without(nested, 'docs/billing/payouts/design/domain-model.md'),
+        ),
       ).toEqual([
         finding({
           rule: 'docs-file-missing',
           path: 'docs/billing/README.md',
           range: { start: { line: 19, column: 1 } },
           message:
-            'docs/billing/payouts/domain-model.md does not exist; hex-context-docs writes it',
+            'docs/billing/payouts/design/domain-model.md does not exist; hex-context-docs writes it',
           fix: fix({ context: 'billing', subdomains: 'invoicing,payouts' }),
         }),
       ]);
@@ -163,7 +165,7 @@ describe('docs-structure', () => {
       expect(await run(without(inline, 'docs/billing/README.md'))).toEqual([
         finding({
           rule: 'docs-file-missing',
-          path: 'docs/billing/domain-model.md',
+          path: 'docs/billing/design/domain-model.md',
           range: { start: { line: 1, column: 1 } },
           message:
             'docs/billing/README.md does not exist; hex-context-docs writes it',
@@ -192,14 +194,14 @@ describe('docs-structure', () => {
     it('reports a domain model without its Driven ports section', async () => {
       const text = model.replace('## Driven ports', '## Ports');
       expect(
-        await run({ ...inline, 'docs/billing/domain-model.md': text }),
+        await run({ ...inline, 'docs/billing/design/domain-model.md': text }),
       ).toEqual([
         finding({
           rule: 'docs-section-missing',
-          path: 'docs/billing/domain-model.md',
+          path: 'docs/billing/design/domain-model.md',
           range: { start: { line: 1, column: 1 } },
           message:
-            'docs/billing/domain-model.md has no "## Driven ports" section',
+            'docs/billing/design/domain-model.md has no "## Driven ports" section',
         }),
       ]);
     });
@@ -207,14 +209,14 @@ describe('docs-structure', () => {
     it('reports a domain model without its Domain events section', async () => {
       const text = model.replace('## Domain events', '## Events');
       expect(
-        await run({ ...inline, 'docs/billing/domain-model.md': text }),
+        await run({ ...inline, 'docs/billing/design/domain-model.md': text }),
       ).toEqual([
         finding({
           rule: 'docs-section-missing',
-          path: 'docs/billing/domain-model.md',
+          path: 'docs/billing/design/domain-model.md',
           range: { start: { line: 1, column: 1 } },
           message:
-            'docs/billing/domain-model.md has no "## Domain events" section',
+            'docs/billing/design/domain-model.md has no "## Domain events" section',
         }),
       ]);
     });
@@ -238,14 +240,14 @@ describe('docs-structure', () => {
     it('reports a table without one of its columns, on the header row', async () => {
       const text = model.replace('| # | Rule | Source |', '| # | Rule |');
       expect(
-        await run({ ...inline, 'docs/billing/domain-model.md': text }),
+        await run({ ...inline, 'docs/billing/design/domain-model.md': text }),
       ).toEqual([
         finding({
           rule: 'docs-column-missing',
-          path: 'docs/billing/domain-model.md',
+          path: 'docs/billing/design/domain-model.md',
           range: { start: { line: 20, column: 1 } },
           message:
-            'The Business rules table in docs/billing/domain-model.md lacks the column "Source"',
+            'The Business rules table in docs/billing/design/domain-model.md lacks the column "Source"',
         }),
       ]);
     });
@@ -256,14 +258,14 @@ describe('docs-structure', () => {
         '| Event | Published when | Payload |',
       );
       expect(
-        await run({ ...inline, 'docs/billing/domain-model.md': text }),
+        await run({ ...inline, 'docs/billing/design/domain-model.md': text }),
       ).toEqual([
         finding({
           rule: 'docs-column-missing',
-          path: 'docs/billing/domain-model.md',
+          path: 'docs/billing/design/domain-model.md',
           range: { start: { line: 30, column: 1 } },
           message:
-            'The Domain events table in docs/billing/domain-model.md lacks the column "Consumers"',
+            'The Domain events table in docs/billing/design/domain-model.md lacks the column "Consumers"',
         }),
       ]);
     });
@@ -291,7 +293,7 @@ describe('docs-structure', () => {
       );
       const findings = await run({
         ...inline,
-        'docs/billing/domain-model.md': text,
+        'docs/billing/design/domain-model.md': text,
       });
       expect(
         findings.map((f) => [f.rule, f.range?.start.line, f.message]),
@@ -299,7 +301,7 @@ describe('docs-structure', () => {
         [
           'docs-column-missing',
           33,
-          'The Driven ports table in docs/billing/domain-model.md lacks the columns "Port", "Answers", "Adapter today", "Contract"',
+          'The Driven ports table in docs/billing/design/domain-model.md lacks the columns "Port", "Answers", "Adapter today", "Contract"',
         ],
       ]);
     });

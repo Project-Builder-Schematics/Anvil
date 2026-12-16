@@ -5,6 +5,7 @@ import * as ts from '@pbuilder/sdk/typescript';
 import { astLibrary } from '@pbuilder/sdk/typescript';
 import { posix } from 'node:path';
 import {
+  DOMAIN_MODEL,
   apiLibDir,
   assertDashed,
   assertPascal,
@@ -108,7 +109,7 @@ export default async (input: Input) => {
     );
 
   const { code, docs } = await resolveSlice(context, slice);
-  const modelPath = `${docs}/domain-model.md`;
+  const modelPath = `${docs}/${DOMAIN_MODEL}`;
   const model = await readRequired(
     modelPath,
     'the port is read from its domain model',

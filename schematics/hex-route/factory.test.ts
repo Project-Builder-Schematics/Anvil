@@ -56,7 +56,7 @@ const nestCommon = (source: string): string[] =>
 
 const withModel = (model: string): Record<string, string> => ({
   ...prepared(),
-  [`${DOCS}/domain-model.md`]: model,
+  [`${DOCS}/design/domain-model.md`]: model,
 });
 
 const NO_CODES = 'export const INVOICING_ERROR = {} as const;\n';
@@ -65,7 +65,7 @@ const NO_CODES = 'export const INVOICING_ERROR = {} as const;\n';
 const withoutCodes = (): Record<string, string> => ({
   ...prepared(),
   [errors]: NO_CODES,
-  [`${DOCS}/domain-model.md`]: invoicingModel
+  [`${DOCS}/design/domain-model.md`]: invoicingModel
     .replace(/\| BI-1 \|.*\n\| BI-2 \|.*\n/, '')
     .replace('201 · 422 BI-1', '201'),
 });
@@ -151,13 +151,13 @@ describe('hex-route', () => {
     const inline = {
       ...without(
         seed,
-        `${DOCS}/domain-model.md`,
+        `${DOCS}/design/domain-model.md`,
         `${slice}/composition.ts`,
         errors,
       ),
       'docs/billing/README.md':
-        '# Billing\n\n## Subdomains\n\n| Subdomain | Responsibility |\n| --- | --- |\n| [invoicing](domain-model.md) | invoices |\n',
-      'docs/billing/domain-model.md': invoicingModel,
+        '# Billing\n\n## Subdomains\n\n| Subdomain | Responsibility |\n| --- | --- |\n| [invoicing](design/domain-model.md) | invoices |\n',
+      'docs/billing/design/domain-model.md': invoicingModel,
       [`${LIB}/src/composition.ts`]:
         "import { Module } from '@nestjs/common';\n\n@Module({})\nexport class BillingModule {}\n",
       [`${LIB}/src/domain/errors.ts`]: seed[errors] ?? '',
@@ -223,7 +223,7 @@ describe('hex-route', () => {
 
     const { tree, error } = await go(
       { path: '/bulk' },
-      { ...after(seed, first.tree), [`${DOCS}/domain-model.md`]: model },
+      { ...after(seed, first.tree), [`${DOCS}/design/domain-model.md`]: model },
     );
 
     expect(String(error)).toContain(
@@ -242,7 +242,7 @@ describe('hex-route', () => {
 
     const { tree, error } = await go(
       {},
-      { ...after(seed, first.tree), [`${DOCS}/domain-model.md`]: model },
+      { ...after(seed, first.tree), [`${DOCS}/design/domain-model.md`]: model },
     );
 
     expect(String(error)).toContain('POST /invoices is already answered by');
@@ -402,7 +402,7 @@ describe('hex-route', () => {
         {},
         {
           ...after(seed, first.tree),
-          [`${DOCS}/domain-model.md`]: rules(
+          [`${DOCS}/design/domain-model.md`]: rules(
             '201 · 409 BI-1 · 404 BI-2',
             '204',
           ),
@@ -425,7 +425,7 @@ describe('hex-route', () => {
         {},
         {
           ...after(seed, first.tree),
-          [`${DOCS}/domain-model.md`]: rules('201 · 409 BI-1', '204'),
+          [`${DOCS}/design/domain-model.md`]: rules('201 · 409 BI-1', '204'),
         },
       );
 
@@ -445,7 +445,10 @@ describe('hex-route', () => {
 
       const second = await go(
         { resource: 'voids', method: 'DELETE', path: '/:invoiceId' },
-        { ...after(seed, first.tree), [`${DOCS}/domain-model.md`]: model },
+        {
+          ...after(seed, first.tree),
+          [`${DOCS}/design/domain-model.md`]: model,
+        },
       );
 
       expect(second.error).toBeUndefined();
@@ -470,7 +473,7 @@ describe('hex-route', () => {
       const second = await go(REMOVE, {
         ...after(bare, first.tree),
         [errors]: prepared()[errors] ?? '',
-        [`${DOCS}/domain-model.md`]: invoicingModel,
+        [`${DOCS}/design/domain-model.md`]: invoicingModel,
       });
 
       expect(second.error).toBeUndefined();
@@ -507,10 +510,7 @@ describe('hex-route', () => {
     });
 
     it('refuses an Answers cell that cites a rule the model does not have', async () => {
-      const { error } = await go(
-        {},
-        withModel(rules('201 · 422 BI-9', '204')),
-      );
+      const { error } = await go({}, withModel(rules('201 · 422 BI-9', '204')));
 
       expect(String(error)).toContain('BI-9');
     });

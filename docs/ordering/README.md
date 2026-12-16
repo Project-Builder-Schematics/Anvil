@@ -15,7 +15,7 @@ One slice of code per row; docs mirror the code, so a context with several subdo
 
 | Subdomain                   | Responsibility                                                   |
 | --------------------------- | ---------------------------------------------------------------- |
-| [ordering](domain-model.md) | The order lifecycle: lines with frozen prices, place and cancel. |
+| [ordering](design/domain-model.md) | The order lifecycle: lines with frozen prices, place and cancel. |
 
 ## Context map
 

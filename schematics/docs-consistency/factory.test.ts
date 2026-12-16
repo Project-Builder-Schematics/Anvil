@@ -6,8 +6,8 @@ import { evaluate } from '../_shared/testing.ts';
 const run = (seed: Record<string, string>) =>
   evaluate(factory, 'docs-consistency', seed);
 
-const MODEL = 'docs/billing/invoicing/domain-model.md';
-const FEATURE = 'docs/billing/invoicing/pay.feature';
+const MODEL = 'docs/billing/invoicing/design/domain-model.md';
+const FEATURE = 'docs/billing/invoicing/rules/pay.feature';
 
 const model = (
   rules: [number, string, string][],
@@ -37,7 +37,7 @@ const feature = (...blocks: string[]) =>
 
 describe('docs-source-stale', () => {
   // The real payments model has git history, which the factory reads from the repo holding the schematic.
-  const real = 'docs/payments/domain-model.md';
+  const real = 'docs/payments/design/domain-model.md';
   const committed = readFileSync(real, 'utf8');
   const ruleOne = /^\| PA-1 +\| (.*?) +\|/m;
 

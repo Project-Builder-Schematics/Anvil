@@ -15,7 +15,7 @@ One slice of code per row; docs mirror the code, so a context with several subdo
 
 | Subdomain                    | Responsibility                                          |
 | ---------------------------- | ------------------------------------------------------- |
-| [inventory](domain-model.md) | Tracks stock levels and reservations for catalog items. |
+| [inventory](design/domain-model.md) | Tracks stock levels and reservations for catalog items. |
 
 ## Context map
 

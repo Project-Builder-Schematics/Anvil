@@ -1,6 +1,6 @@
 # Inventory — domain model
 
-The single subdomain of [Inventory](README.md). Terms are in the [glossary](glossary.md); sequence diagrams are in [flows.md](flows.md). Each business rule becomes a `Rule:` in a feature next to this file.
+The single subdomain of [Inventory](../README.md). Terms are in the [glossary](../glossary.md); sequence diagrams are in [flows.md](flows.md). Each business rule becomes a `Rule:` in a feature under `../rules/`.
 
 ## Aggregates
 
@@ -44,15 +44,15 @@ IN-1 to IN-6 were approved by the user on 2026-10-08. IN-7 to IN-11 fill gaps th
 
 ## Use cases
 
-One row per use case; `Feature` links the `.feature` written next to this file before the code is generated.
+One row per use case; `Feature` links the `.feature` written under `../rules/` before the code is generated.
 
 | Use case        | Command                                         | Result                                          | Driven ports                 | Feature                                            |
 | --------------- | ----------------------------------------------- | ----------------------------------------------- | ---------------------------- | -------------------------------------------------- |
-| `ReserveStock`  | `{ orderId, lines: { productId, quantity }[] }` | `{ orderId, lines: { productId, quantity }[] }` | `StockItems`, `Reservations` | [reserve-stock.feature](reserve-stock.feature)     |
-| `ReleaseStock`  | `{ orderId }`                                   | `{}`                                            | `StockItems`, `Reservations` | [release-stock.feature](release-stock.feature)     |
-| `CommitStock`   | `{ orderId }`                                   | `{}`                                            | `StockItems`, `Reservations` | [commit-stock.feature](commit-stock.feature)       |
-| `SetStockLevel` | `{ productId, onHand }`                         | `{ productId, onHand, reserved }`               | `StockItems`                 | [set-stock-level.feature](set-stock-level.feature) |
-| `GetStockLevel` | `{ productId }`                                 | `{ productId, onHand, reserved }`               | `StockItems`                 | [get-stock-level.feature](get-stock-level.feature) |
+| `ReserveStock`  | `{ orderId, lines: { productId, quantity }[] }` | `{ orderId, lines: { productId, quantity }[] }` | `StockItems`, `Reservations` | [reserve-stock.feature](../rules/reserve-stock.feature)     |
+| `ReleaseStock`  | `{ orderId }`                                   | `{}`                                            | `StockItems`, `Reservations` | [release-stock.feature](../rules/release-stock.feature)     |
+| `CommitStock`   | `{ orderId }`                                   | `{}`                                            | `StockItems`, `Reservations` | [commit-stock.feature](../rules/commit-stock.feature)       |
+| `SetStockLevel` | `{ productId, onHand }`                         | `{ productId, onHand, reserved }`               | `StockItems`                 | [set-stock-level.feature](../rules/set-stock-level.feature) |
+| `GetStockLevel` | `{ productId }`                                 | `{ productId, onHand, reserved }`               | `StockItems`                 | [get-stock-level.feature](../rules/get-stock-level.feature) |
 
 `ReserveStock`, `ReleaseStock` and `CommitStock` have no route: ordering calls them through this context's barrel.
 

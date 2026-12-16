@@ -1,6 +1,6 @@
 # {= .title =} — domain model
 
-{= .intro =}; sequence diagrams are in [flows.md](flows.md). Each business rule becomes a `Rule:` in a feature next to this file.
+{= .intro =}; sequence diagrams are in [flows.md](flows.md). Each business rule becomes a `Rule:` in a feature under `../rules/`.
 
 ## Aggregates
 
@@ -26,7 +26,7 @@
 
 ## Use cases
 
-One row per use case; `Feature` links the `.feature` written next to this file before the code is generated.
+One row per use case; `Feature` links the `.feature` written under `../rules/` before the code is generated.
 
 | Use case | Command | Result | Driven ports | Feature |
 | --- | --- | --- | --- | --- |

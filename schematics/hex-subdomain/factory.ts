@@ -1,6 +1,7 @@
 import type { Input } from './schema.generated.ts';
 import { invoke } from '@pbuilder/sdk/commons';
 import {
+  DOMAIN_MODEL,
   assertDashed,
   docsDir,
   parseRoute,
@@ -26,7 +27,7 @@ const step = async (
 const generate = async (context: string, slice: string): Promise<void> => {
   const { docs } = await resolveSlice(context, slice);
   const model = await readRequired(
-    `${docs}/domain-model.md`,
+    `${docs}/${DOMAIN_MODEL}`,
     'the subdomain is generated from its domain model',
   );
   const common = { context, slice };

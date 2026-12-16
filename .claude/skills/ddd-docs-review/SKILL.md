@@ -1,6 +1,6 @@
 ---
 name: ddd-docs-review
-description: Review a change to the design docs under docs/<ctx>/ (README, glossary, domain-model.md, flows, features) before the generators run - mechanical checks first, then the strategic pass, the product-owner pass and the peer pass. Load when asked to review or audit design docs, or before running hex-subdomain on docs nobody reviewed. Not for code (the arch-* evaluators and a normal code review cover it).
+description: Review a change to the design docs under docs/<ctx>/ (README, glossary, design/domain-model.md, design/flows.md, rules/ features) before the generators run - mechanical checks first, then the strategic pass, the product-owner pass and the peer pass. Load when asked to review or audit design docs, or before running hex-subdomain on docs nobody reviewed. Not for code (the arch-* evaluators and a normal code review cover it).
 ---
 
 # ddd-docs-review: do the docs say what the business wants, and may the code do what they say

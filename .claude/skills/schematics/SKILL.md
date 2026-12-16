@@ -32,7 +32,7 @@ All schematics run on `@pbuilder/sdk` 0.38.0; the SDK 0.3.1 versions are at the 
 | Code skeleton of one subdomain slice (domain errors, module) once its docs exist             | `hex-slice`               |
 | New driven port and its in-memory or cross-context adapter                                   | `hex-driven-port`         |
 | Postgres adapter, table file and contract spec for a Memory driven port                      | `hex-postgres-adapter`    |
-| New use case from its `domain-model.md` row and `.feature`                                   | `hex-use-case`            |
+| New use case from its `design/domain-model.md` row and `rules/*.feature`                     | `hex-use-case`            |
 | New Nest controller operation for a use case                                                 | `hex-route`               |
 | Generate a whole subdomain, or every subdomain of a context, from the domain model           | `hex-subdomain`           |
 | New web bounded context: its four libs (feature, ui, data-access, domain) and aliases        | `web-context`             |
@@ -53,8 +53,8 @@ All schematics run on `@pbuilder/sdk` 0.38.0; the SDK 0.3.1 versions are at the 
 
 ## Backend workflow: docs first
 
-1. `hex-context-docs` writes `docs/<ctx>/` (README with classification, context map and subdomains, glossary, a `domain-model.md` and `flows.md` per subdomain). It is the only schematic that writes docs.
-2. The `ddd-design` skill runs the discovery with the person and fills `domain-model.md` (tables `Business rules`, `Use cases`, `Domain events`, `Driven ports`, `Driving adapters`) and each use case's `.feature` next to it; the `ddd-docs-review` skill reviews them before step 3. A missing `.feature` is an error: write the contract by hand.
+1. `hex-context-docs` writes `docs/<ctx>/` (README with classification, context map and subdomains, glossary, a `design/domain-model.md` and `design/flows.md` per subdomain; the rules go in `rules/`). It is the only schematic that writes docs.
+2. The `ddd-design` skill runs the discovery with the person and fills `design/domain-model.md` (level 2: tables `Business rules`, `Use cases`, `Domain events`, `Driven ports`, `Driving adapters`) and each use case's `rules/<use-case>.feature` (level 1) beside `design/`; the `ddd-docs-review` skill reviews them before step 3. A missing `.feature` is an error: write the contract by hand.
    - A driven port to a system we do not own (a payment gateway, say) cites that system's official docs in its `Driven ports` row, written with the table and before any code. The fake copies those documented semantics, not our guess of them. `schematics/_shared/docs.fitness.test.ts` refuses an adapter cell that is neither `Memory` nor `@<context>` when its row has no source link, and `Source` edits are checked there too: a rule edited after its Source was recorded must update the Source (`amended <date>`).
 3. `hex-bounded-context` creates the lib from the README.
 4. `hex-subdomain` generates slice, ports, use cases and routes from those tables, for one subdomain (`--slice`) or all of them. It is idempotent: after a doc change, run it again and only new rows appear. Use the leaves (`hex-slice`, `hex-driven-port`, `hex-use-case`, `hex-route`) to add a single piece.
@@ -124,7 +124,7 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-postgres
 
 ### `hex-use-case`
 
-`context`, `slice`, `name` (PascalCase). Reads the `Use cases` row (its driven ports must exist) and the `.feature`. Writes `application/<Name>.ts` (command and result types, token, a `make<Name>` factory that rejects "not implemented") and `steps/<Name>.steps.ts`, whose steps throw `step not implemented: <phrase>` so the scenarios fail until you implement them; a Scenario Outline step is bound from its Examples values, never its `<placeholder>`. Registers the provider and export in the slice composition and re-exports the token and types from the barrel. A re-run writes nothing.
+`context`, `slice`, `name` (PascalCase). Reads the `Use cases` row (its driven ports must exist) and the `.feature` its `Feature` cell links (`../rules/<use-case>.feature`, resolved from the model's folder; no link means `rules/<use-case>.feature`). Writes `application/<Name>.ts` (command and result types, token, a `make<Name>` factory that rejects "not implemented") and `steps/<Name>.steps.ts`, whose steps throw `step not implemented: <phrase>` so the scenarios fail until you implement them; a Scenario Outline step is bound from its Examples values, never its `<placeholder>`. Registers the provider and export in the slice composition and re-exports the token and types from the barrel. A re-run writes nothing.
 
 ```sh
 env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-use-case --context=billing --slice=invoicing --name=IssueInvoice
@@ -200,7 +200,7 @@ After generating or hand-writing code, run `env -u BUILDER_MANIFEST -u BUILDER_S
 
 ### `docs-structure`
 
-Evaluator. Reports a context under `docs/` whose docs lack the structure `hex-context-docs` writes: a missing `README.md`, `glossary.md` or subdomain `domain-model.md` (with `fix`: `hex-context-docs` and the context's inputs, since a re-run only creates missing files), a missing section, or a table without one of its columns, on the heading or header row.
+Evaluator. Reports a context under `docs/` whose docs lack the structure `hex-context-docs` writes: a missing `README.md`, `glossary.md` or subdomain `design/domain-model.md` (with `fix`: `hex-context-docs` and the context's inputs, since a re-run only creates missing files), a missing section, or a table without one of its columns, on the heading or header row.
 
 ### `docs-consistency`
 

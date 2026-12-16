@@ -78,7 +78,7 @@
         "title": "New API bounded context: Nx lib"
       },
       "hex-context-docs": {
-        "description": "Writes the docs of a new API bounded context before any code: docs/\u003ccontext\u003e/README.md (purpose, classification and derived architecture level, context map, subdomains), glossary, and per subdomain a domain-model.md with empty tables and flows.md. Never rewrites an existing file.",
+        "description": "Writes the docs of a new API bounded context before any code: docs/\u003ccontext\u003e/README.md (purpose, classification and derived architecture level, context map, subdomains), glossary, and per subdomain design/domain-model.md with empty tables and design/flows.md (the rules go in rules/). Never rewrites an existing file.",
         "jobs": [
           "document the strategic design of a new bounded context",
           "classify a context and derive its architecture level",

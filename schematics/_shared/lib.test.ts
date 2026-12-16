@@ -78,7 +78,9 @@ describe('resolveSlice', () => {
 
   it('is nested when the subdomain has its own domain model', async () => {
     expect(
-      await resolved({ 'docs/growth/marketing/domain-model.md': '# m\n' }),
+      await resolved({
+        'docs/growth/marketing/design/domain-model.md': '# m\n',
+      }),
     ).toEqual({
       code: 'libs/api/growth/src/marketing',
       docs: 'docs/growth/marketing',
@@ -88,9 +90,9 @@ describe('resolveSlice', () => {
 
   it('is inline when the context keeps one domain model and its README lists the slice', async () => {
     const seed = {
-      'docs/growth/domain-model.md': '# m\n',
+      'docs/growth/design/domain-model.md': '# m\n',
       'docs/growth/README.md':
-        '## Subdomains\n\n| Subdomain | R |\n| --- | --- |\n| [marketing](domain-model.md) | x |\n',
+        '## Subdomains\n\n| Subdomain | R |\n| --- | --- |\n| [marketing](design/domain-model.md) | x |\n',
     };
 
     expect(await resolved(seed)).toEqual({
@@ -102,9 +104,9 @@ describe('resolveSlice', () => {
 
   it('does not take a longer slice name for the one asked for', async () => {
     const seed = {
-      'docs/growth/domain-model.md': '# m\n',
+      'docs/growth/design/domain-model.md': '# m\n',
       'docs/growth/README.md':
-        '## Subdomains\n\n| Subdomain | R |\n| --- | --- |\n| [marketing-ops](domain-model.md) | x |\n',
+        '## Subdomains\n\n| Subdomain | R |\n| --- | --- |\n| [marketing-ops](design/domain-model.md) | x |\n',
     };
 
     expect(String((await run(seed)).error)).toContain('no domain model');
@@ -112,7 +114,7 @@ describe('resolveSlice', () => {
 
   it('says the README does not list the slice when only an inline domain model exists', async () => {
     const seed = {
-      'docs/growth/domain-model.md': '# m\n',
+      'docs/growth/design/domain-model.md': '# m\n',
       'docs/growth/README.md': '# Growth\n',
     };
 
@@ -123,7 +125,7 @@ describe('resolveSlice', () => {
 
   it('reads an unlinked subdomain name from the README table', async () => {
     const seed = {
-      'docs/growth/domain-model.md': '# m\n',
+      'docs/growth/design/domain-model.md': '# m\n',
       'docs/growth/README.md':
         '## Subdomains\n\n| Subdomain | R |\n| --- | --- |\n| marketing | x |\n',
     };
@@ -231,7 +233,7 @@ describe('domain model tables', () => {
   it('reads the subdomain names of a README, linked or bare', () => {
     expect(
       subdomainNames(
-        '## Subdomains\n\n| Subdomain | R |\n| --- | --- |\n| [marketing](domain-model.md) | x |\n| sales | y |\n',
+        '## Subdomains\n\n| Subdomain | R |\n| --- | --- |\n| [marketing](design/domain-model.md) | x |\n| sales | y |\n',
       ),
     ).toEqual(['marketing', 'sales']);
   });

@@ -304,12 +304,16 @@ const git = (...args: string[]): string => {
 /** The file's versions, newest first, working tree included; a version equal to the next one is dropped. */
 const history = (path: string): { model: string }[] => {
   const rel = path.slice(root.length + 1);
-  const commits = git('log', '--format=%H', '--', rel)
+  const log = git('log', '--follow', '--name-only', '--format=%H', '--', rel)
     .split('\n')
     .filter(Boolean);
   const versions = [
     readFileSync(path, 'utf8'),
-    ...commits.map((sha) => git('show', `${sha}:${rel}`)),
+    ...log.flatMap((line, i) =>
+      /^[0-9a-f]{40}$/.test(line)
+        ? [git('show', `${line}:${log[i + 1] ?? rel}`)]
+        : [],
+    ),
   ];
   return versions
     .filter((text, i) => text !== versions[i - 1])
@@ -317,7 +321,7 @@ const history = (path: string): { model: string }[] => {
 };
 
 const featuresNextTo = (modelPath: string): Feature[] => {
-  const dir = join(modelPath, '..');
+  const dir = join(modelPath, '../../rules');
   return readdirSync(dir)
     .filter((name) => name.endsWith('.feature'))
     .map((name) => ({
@@ -379,7 +383,7 @@ describe('the docs of this repo', () => {
 
   it('cites the Stripe docs the fake payment gateway copies', () => {
     const payments = models.find(
-      ({ path }) => path === 'docs/payments/domain-model.md',
+      ({ path }) => path === 'docs/payments/design/domain-model.md',
     );
     const gateway = table(payments?.text ?? '', 'Driven ports').find(
       ([port]) => port === 'PaymentGateway',

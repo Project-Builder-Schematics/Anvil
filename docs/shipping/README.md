@@ -15,7 +15,7 @@ One slice of code per row; docs mirror the code, so a context with several subdo
 
 | Subdomain                   | Responsibility                                      |
 | --------------------------- | --------------------------------------------------- |
-| [shipping](domain-model.md) | Plans and tracks fulfilment and delivery of orders. |
+| [shipping](design/domain-model.md) | Plans and tracks fulfilment and delivery of orders. |
 
 ## Context map
 

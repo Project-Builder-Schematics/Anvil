@@ -1,6 +1,6 @@
 # Payments — domain model
 
-The single subdomain of [Payments](README.md). Terms are in the [glossary](glossary.md); sequence diagrams are in [flows.md](flows.md). Each business rule becomes a `Rule:` in a feature next to this file.
+The single subdomain of [Payments](../README.md). Terms are in the [glossary](../glossary.md); sequence diagrams are in [flows.md](flows.md). Each business rule becomes a `Rule:` in a feature under `../rules/`.
 
 ## Aggregates
 
@@ -46,12 +46,12 @@ PA-1 to PA-5 were approved by the user on 2026-10-08. PA-6 to PA-11 fill gaps th
 
 ## Use cases
 
-One row per use case; `Feature` links the `.feature` written next to this file before the code is generated.
+One row per use case; `Feature` links the `.feature` written under `../rules/` before the code is generated.
 
 | Use case        | Command                                             | Result                                  | Driven ports                 | Feature                                          |
 | --------------- | --------------------------------------------------- | --------------------------------------- | ---------------------------- | ------------------------------------------------ |
-| `ChargePayment` | `{ orderId, amount, currency, paymentMethodToken }` | `{ orderId, status, amount, currency }` | `Payments`, `PaymentGateway` | [charge-payment.feature](charge-payment.feature) |
-| `RefundPayment` | `{ orderId }`                                       | `{ orderId, status, amount, currency }` | `Payments`                   | [refund-payment.feature](refund-payment.feature) |
+| `ChargePayment` | `{ orderId, amount, currency, paymentMethodToken }` | `{ orderId, status, amount, currency }` | `Payments`, `PaymentGateway` | [charge-payment.feature](../rules/charge-payment.feature) |
+| `RefundPayment` | `{ orderId }`                                       | `{ orderId, status, amount, currency }` | `Payments`                   | [refund-payment.feature](../rules/refund-payment.feature) |
 
 ## Domain events
 

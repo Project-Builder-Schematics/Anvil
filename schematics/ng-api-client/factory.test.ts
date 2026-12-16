@@ -55,12 +55,12 @@ const readme = `# Ordering
 
 | Subdomain | Responsibility |
 | --- | --- |
-| [ordering](domain-model.md) | orders |
+| [ordering](design/domain-model.md) | orders |
 `;
 
 const seed: Record<string, string> = {
   'docs/ordering/README.md': readme,
-  'docs/ordering/domain-model.md': model,
+  'docs/ordering/design/domain-model.md': model,
   [barrel]: '',
 };
 
@@ -86,7 +86,7 @@ const refusal = async (
 
 const withModel = (text: string): Record<string, string> => ({
   ...seed,
-  'docs/ordering/domain-model.md': text,
+  'docs/ordering/design/domain-model.md': text,
 });
 
 describe('ng-api-client', () => {
@@ -278,7 +278,7 @@ describe('ng-api-client', () => {
   it('reads the routes from another API context when asked', async () => {
     const stock: Record<string, string> = {
       'docs/inventory/README.md': readme.replace('ordering', 'stock'),
-      'docs/inventory/domain-model.md': `## Business rules
+      'docs/inventory/design/domain-model.md': `## Business rules
 
 | # | Rule | Source |
 | --- | --- | --- |

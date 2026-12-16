@@ -1,6 +1,6 @@
 ---
 name: ddd-design
-description: Design a new API bounded context or subdomain docs-first, with the person - a discovery loop over the problem, the boundaries and the model, before README, glossary, domain-model.md, flows and features are written and before any code. Load when asked to add, model or "start" a context or subdomain, or to fill a domain-model.md that hex-context-docs wrote. A change to an existing subdomain's rules follows the same Stage 3, on the rows it touches.
+description: Design a new API bounded context or subdomain docs-first, with the person - a discovery loop over the problem, the boundaries and the model, before README, glossary, design/domain-model.md, design/flows.md and rules/ features are written and before any code. Load when asked to add, model or "start" a context or subdomain, or to fill a domain-model.md that hex-context-docs wrote. A change to an existing subdomain's rules follows the same Stage 3, on the rows it touches.
 ---
 
 # ddd-design: a context, docs first
@@ -65,7 +65,9 @@ Propose the model, and ask the person to correct it, before any table is written
 - what **must change together and stay consistent** (aggregates). Size them with the heuristics in [references/tactical-checklist.md](references/tactical-checklist.md);
 - **what other parts must hear about** (domain events). This is only a fact that this slice publishes today; no event is written for a consumer nobody has asked for.
 
-Only after the person confirms, fill `domain-model.md`. The generators (`hex-subdomain`) read its *Use cases*, *Driven ports* and *Driving adapters* tables, and the `docs-*` and `arch-*` evaluators check every table, so keep the headings and columns exactly as `hex-context-docs` wrote them.
+The docs have two levels. Level 1 says how the system behaves: `README.md`, `glossary.md` and `rules/*.feature` at the subdomain root. Level 2 says how it is built and lives in `design/`: `domain-model.md` (the tactical model), `flows.md` and, when the context persists data, `schema.dbml`. Level 2 cites level 1 by rule ID, never the reverse.
+
+Only after the person confirms, fill `design/domain-model.md`. The generators (`hex-subdomain`) read its *Use cases*, *Driven ports* and *Driving adapters* tables, and the `docs-*` and `arch-*` evaluators check every table, so keep the headings and columns exactly as `hex-context-docs` wrote them.
 
 - **Aggregates**: the invariant each one protects and the use cases that change it.
 - **Entities** and **Value objects**: attributes, validation (each validation cites a numbered rule), lifecycle. Every name is a glossary term first.
@@ -78,15 +80,15 @@ Only after the person confirms, fill `domain-model.md`. The generators (`hex-sub
     - `assumed`: nobody has decided it yet. An `assumed` rule may only back `@draft` scenarios.
     - Changing the text of a recorded rule appends `amended <date>` to its Source. `docs-consistency` compares the rule text with git history.
   - A sentence elsewhere that says a rule is confirmed or pending must agree with this column.
-- **Use cases**: command, result, driven ports in the order `make<UseCase>` takes them, and a link to the feature. A use case that writes in more than one place states its consistency stance in a rule: what is saved first, and what a failure leaves behind.
+- **Use cases**: command, result, driven ports in the order `make<UseCase>` takes them, and a link to the feature (`../rules/<use-case>.feature`). A use case that writes in more than one place states its consistency stance in a rule: what is saved first, and what a failure leaves behind.
 - **Domain events**: one row per event the slice publishes. `Published when` names the rule, `Payload` lists the fields, and `Consumers` names the contexts that subscribe, or `none yet`. A subdomain that publishes nothing writes "None." under the table.
 - **Driven ports**: what each port answers. `Adapter today` starts with `Memory` or `` `@<context>` ``. A port to a system we do not own cites that system's official docs in its row, and the fake copies those semantics. `Contract` is a promise a test can run against the fake and against the real adapter ("never throws; a failure is returned"), not a description.
 - **Driving adapters**: `METHOD /<resource>[/path]`, the use case, every status it can answer (the first 2xx is the success), and `Caller` (who may call, and where the identity comes from). Request bodies never carry `userId`, `accountId` or `actorId`.
-- **flows.md**: one Mermaid `sequenceDiagram` per use case that crosses more than one component. It runs from the caller, through the use case and its ports, to whatever happens after the response, including the publish of an event.
+- **design/flows.md**: one Mermaid `sequenceDiagram` per use case that crosses more than one component. It runs from the caller, through the use case and its ports, to whatever happens after the response, including the publish of an event.
 
 Then read [references/tactical-checklist.md](references/tactical-checklist.md) against the doc, line by line. A miss is a hole to fill in the doc, never in code.
 
-Write one `.feature` per use case next to the model, with one `Rule: <ID> <rule>` per business rule (`Rule: OR-15 Ordering publishes OrderPaid`). A rule several use cases cover repeats in each of their features with the same ID and the same title:
+Write one `.feature` per use case in `rules/`, beside `design/` (level 1), with one `Rule: <ID> <rule>` per business rule (`Rule: OR-15 Ordering publishes OrderPaid`). A rule several use cases cover repeats in each of their features with the same ID and the same title:
 
 - Scenarios use the glossary's words and concrete values.
 - Cover the boundary of every count or time rule, and every precedence rule.

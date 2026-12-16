@@ -1,6 +1,6 @@
 # Ordering — domain model
 
-The single subdomain of [Ordering](README.md). Terms are in the [glossary](glossary.md); sequence diagrams are in [flows.md](flows.md). Each business rule becomes a `Rule:` in a feature next to this file.
+The single subdomain of [Ordering](../README.md). Terms are in the [glossary](../glossary.md); sequence diagrams are in [flows.md](flows.md). Each business rule becomes a `Rule:` in a feature under `../rules/`.
 
 ## Aggregates
 
@@ -56,15 +56,15 @@ OR-1 to OR-8 were approved by the user on 2026-10-08; OR-9 to OR-11 and the stat
 
 ## Use cases
 
-One row per use case; `Feature` links the `.feature` written next to this file before the code is generated.
+One row per use case; `Feature` links the `.feature` written under `../rules/` before the code is generated.
 
 | Use case       | Command                            | Result                       | Driven ports                                                     | Feature                                          |
 | -------------- | ---------------------------------- | ---------------------------- | ---------------------------------------------------------------- | ------------------------------------------------ |
-| `CreateOrder`  | `{}`                               | `{ orderId }`                | `OrderRepository`                                                | [create-order.feature](create-order.feature)     |
-| `AddOrderLine` | `{ orderId, productId, quantity }` | `{ orderId, status, lines }` | `OrderRepository`, `ProductPrices`                               | [add-order-line.feature](add-order-line.feature) |
-| `PlaceOrder`   | `{ orderId, paymentMethodToken }`  | `{ orderId, status }`        | `OrderRepository`, `StockReservation`, `Charges`, `DomainEvents` | [place-order.feature](place-order.feature)       |
-| `CancelOrder`  | `{ orderId }`                      | `{ orderId, status }`        | `OrderRepository`, `DomainEvents`                                | [cancel-order.feature](cancel-order.feature)     |
-| `GetOrder`     | `{ orderId }`                      | `{ orderId, status, lines }` | `OrderRepository`                                                | [get-order.feature](get-order.feature)           |
+| `CreateOrder`  | `{}`                               | `{ orderId }`                | `OrderRepository`                                                | [create-order.feature](../rules/create-order.feature)     |
+| `AddOrderLine` | `{ orderId, productId, quantity }` | `{ orderId, status, lines }` | `OrderRepository`, `ProductPrices`                               | [add-order-line.feature](../rules/add-order-line.feature) |
+| `PlaceOrder`   | `{ orderId, paymentMethodToken }`  | `{ orderId, status }`        | `OrderRepository`, `StockReservation`, `Charges`, `DomainEvents` | [place-order.feature](../rules/place-order.feature)       |
+| `CancelOrder`  | `{ orderId }`                      | `{ orderId, status }`        | `OrderRepository`, `DomainEvents`                                | [cancel-order.feature](../rules/cancel-order.feature)     |
+| `GetOrder`     | `{ orderId }`                      | `{ orderId, status, lines }` | `OrderRepository`                                                | [get-order.feature](../rules/get-order.feature)           |
 
 ## Domain events
 

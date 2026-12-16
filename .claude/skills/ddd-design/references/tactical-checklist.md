@@ -1,4 +1,4 @@
-# Tactical checklist: what `domain-model.md` must not leave to the implementer
+# Tactical checklist: what `design/domain-model.md` must not leave to the implementer
 
 A finished model lets someone who never took part in the discovery implement it without deciding anything. Read the doc against each line below. A miss is a hole to fill in the doc, never in code.
 

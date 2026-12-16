@@ -184,19 +184,19 @@ export const makeIssueInvoice = (invoiceRepository: InvoiceRepository, clock: Cl
 
     const changed = await go({
       ...done,
-      [`${DOCS}/domain-model.md`]: 'no longer a model',
+      [`${DOCS}/design/domain-model.md`]: 'no longer a model',
     });
     expect(changed.error).toBeUndefined();
     expect([...changed.tree.keys()]).toEqual([]);
   });
 
   it('writes an empty command and result as Record<string, never> and a factory without ports', async () => {
-    const model = (seed()[`${DOCS}/domain-model.md`] ?? '').replace(
+    const model = (seed()[`${DOCS}/design/domain-model.md`] ?? '').replace(
       '| `VoidInvoice` | `{ invoiceId }` | `{ voided }` | `InvoiceRepository` |',
       '| `VoidInvoice` | `{}` | `{}` | |',
     );
     const { tree, error } = await go(
-      seed({ [`${DOCS}/domain-model.md`]: model }),
+      seed({ [`${DOCS}/design/domain-model.md`]: model }),
       {
         name: 'VoidInvoice',
       },
@@ -219,6 +219,19 @@ export const makeIssueInvoice = (invoiceRepository: InvoiceRepository, clock: Cl
     );
   });
 
+  it('looks under rules/ for the feature of a row that links none', async () => {
+    const model = (seed()[`${DOCS}/design/domain-model.md`] ?? '').replace(
+      '[issue-invoice.feature](../rules/issue-invoice.feature)',
+      '',
+    );
+    const { tree, error } = await go(
+      seed({ [`${DOCS}/design/domain-model.md`]: model }),
+    );
+
+    throwIfFailed({ error });
+    expect(tree.has(`${SLICE}/steps/IssueInvoice.steps.ts`)).toBe(true);
+  });
+
   it('keeps everything in the lib src for a single-subdomain context', async () => {
     const inline = {
       ...without(
@@ -230,10 +243,11 @@ export const makeIssueInvoice = (invoiceRepository: InvoiceRepository, clock: Cl
         ),
       ),
       'docs/billing/README.md':
-        '# Billing\n\n## Subdomains\n\n| Subdomain | R |\n| --- | --- |\n| [billing](domain-model.md) | x |\n',
-      'docs/billing/domain-model.md': seed()[`${DOCS}/domain-model.md`] ?? '',
-      'docs/billing/issue-invoice.feature':
-        seed()[`${DOCS}/issue-invoice.feature`] ?? '',
+        '# Billing\n\n## Subdomains\n\n| Subdomain | R |\n| --- | --- |\n| [billing](design/domain-model.md) | x |\n',
+      'docs/billing/design/domain-model.md':
+        seed()[`${DOCS}/design/domain-model.md`] ?? '',
+      'docs/billing/rules/issue-invoice.feature':
+        seed()[`${DOCS}/rules/issue-invoice.feature`] ?? '',
       [`${LIB}/src/composition.ts`]: `import { Module } from '@nestjs/common';\n\n@Module({})\nexport class BillingModule {}\n`,
       [`${LIB}/src/domain/driven-ports/InvoiceRepository.ts`]: port(
         'InvoiceRepository',
@@ -261,14 +275,14 @@ export const makeIssueInvoice = (invoiceRepository: InvoiceRepository, clock: Cl
   describe('refuses', () => {
     it('a use case without a row in the Use cases table', async () => {
       expect(await refusal(seed(), { name: 'CancelInvoice' })).toContain(
-        `CancelInvoice is not in the Use cases table of ${DOCS}/domain-model.md`,
+        `CancelInvoice is not in the Use cases table of ${DOCS}/design/domain-model.md`,
       );
     });
 
     it('a row whose feature does not exist, as generators never invent contracts', async () => {
       expect(
-        await refusal(without(seed(), `${DOCS}/issue-invoice.feature`)),
-      ).toContain(`${DOCS}/issue-invoice.feature does not exist`);
+        await refusal(without(seed(), `${DOCS}/rules/issue-invoice.feature`)),
+      ).toContain(`${DOCS}/rules/issue-invoice.feature does not exist`);
     });
 
     it('a driven port without a file, naming the generator that writes it', async () => {

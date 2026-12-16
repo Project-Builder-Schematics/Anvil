@@ -39,7 +39,7 @@ const edited = (
 
 const withModel = (...rows: string[]) =>
   billingSeed({
-    [`${DOCS}/domain-model.md`]: invoicingModel.replace(
+    [`${DOCS}/design/domain-model.md`]: invoicingModel.replace(
       '| `Clock` |',
       `${rows.join('\n')}\n| \`Clock\` |`,
     ),
@@ -116,7 +116,7 @@ describe('hex-driven-port: a Memory port', () => {
     const inline = {
       'docs/billing/README.md':
         '# Billing\n\n## Subdomains\n\n| Subdomain | Responsibility |\n| --- | --- |\n| invoicing | invoices |\n\n## Context map\n\n| Depends on | Relationship |\n| --- | --- |\n| ledger | conformist |\n',
-      'docs/billing/domain-model.md': invoicingModel,
+      'docs/billing/design/domain-model.md': invoicingModel,
       [`${LIB}/src/composition.ts`]:
         "import { Module } from '@nestjs/common';\n\n@Module({})\nexport class BillingModule {}\n",
     };
@@ -211,7 +211,7 @@ describe('hex-driven-port: a port answered by another context', () => {
     for (const file of [
       'tsconfig.base.json',
       'docs/billing/README.md',
-      `${DOCS}/domain-model.md`,
+      `${DOCS}/design/domain-model.md`,
     ])
       seed = edited(seed, file, dashedLedger);
 
@@ -254,7 +254,7 @@ describe('hex-driven-port: a port answered by another context', () => {
   });
 
   it('refuses the context as its own provider', async () => {
-    const seed = edited(billingSeed(), `${DOCS}/domain-model.md`, (c) =>
+    const seed = edited(billingSeed(), `${DOCS}/design/domain-model.md`, (c) =>
       c.replace('| @ledger |', '| @billing |'),
     );
 
@@ -277,7 +277,7 @@ describe('hex-driven-port: refusals', () => {
     const { tree, error } = await go({ name: 'Mailer' });
 
     expect(String(error)).toContain(
-      'Mailer has no row in the Driven ports table of docs/billing/invoicing/domain-model.md',
+      'Mailer has no row in the Driven ports table of docs/billing/invoicing/design/domain-model.md',
     );
     expect([...tree.keys()]).toEqual([]);
   });
@@ -301,7 +301,7 @@ describe('hex-driven-port: refusals', () => {
   });
 
   it('refuses a slice with no domain model', async () => {
-    const seed = without(billingSeed(), `${DOCS}/domain-model.md`);
+    const seed = without(billingSeed(), `${DOCS}/design/domain-model.md`);
 
     expect(String((await go({}, seed)).error)).toContain('has no domain model');
   });
@@ -351,7 +351,7 @@ describe('hex-driven-port: refusals', () => {
     const first = await go();
     const seed = edited(
       after(billingSeed(), first.tree),
-      `${DOCS}/domain-model.md`,
+      `${DOCS}/design/domain-model.md`,
       (c) => c.replace('| Memory | stores', '| @ledger | stores'),
     );
 

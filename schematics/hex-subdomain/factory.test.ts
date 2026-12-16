@@ -25,7 +25,7 @@ const recorder = (failOn?: string) => {
 };
 
 const twoSubdomains = billingSeed({
-  'docs/billing/payouts/domain-model.md': `# Payouts — domain model
+  'docs/billing/payouts/design/domain-model.md': `# Payouts — domain model
 
 ## Driven ports
 
@@ -94,13 +94,13 @@ describe('hex-subdomain', () => {
 
   it('refuses a route cell that is not METHOD /<resource>[/path]', async () => {
     const { children } = recorder();
-    const model = billingSeed()[`${DOCS}/domain-model.md`] ?? '';
+    const model = billingSeed()[`${DOCS}/design/domain-model.md`] ?? '';
     const { error } = await runSchematic(
       hexSubdomain,
       'hex-subdomain',
       { context: 'billing', slice: 'invoicing' },
       billingSeed({
-        [`${DOCS}/domain-model.md`]: model.replace(
+        [`${DOCS}/design/domain-model.md`]: model.replace(
           '`POST /invoices`',
           '`SEND invoices`',
         ),

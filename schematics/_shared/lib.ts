@@ -62,7 +62,9 @@ export const RELATIONSHIPS = ['customer-supplier', 'conformist', 'acl'];
 export const SCOPE = '@anvil';
 export const TSCONFIG_BASE = 'tsconfig.base.json';
 export const ESLINT_CONFIG = 'eslint.config.mjs';
-export const DOMAIN_MODEL = 'domain-model.md';
+/** Level 2 (how it is built) and level 1 (the rules) folders of a subdomain's docs; the model path is relative to the subdomain root. */
+export const DOMAIN_MODEL = 'design/domain-model.md';
+export const RULES = 'rules';
 
 export const apiLibDir = (context: string): string => `libs/api/${context}`;
 export const apiAlias = (context: string): string => `${SCOPE}/api-${context}`;
@@ -71,7 +73,7 @@ export const docsDir = (context: string): string => `docs/${context}`;
 interface SlicePaths {
   /** Where the slice's code lives. */
   code: string;
-  /** Where its domain model and features live. */
+  /** The subdomain's docs root: its `design/` and `rules/` folders are under it. */
   docs: string;
   /** Path segment between the lib's src and the slice: "" when inline, "<slice>/" when nested. */
   segment: string;

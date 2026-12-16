@@ -21,7 +21,7 @@ const go = (
 ) => runSchematic(factory, 'hex-context-docs', { ...input, ...over }, seed);
 
 const README = 'docs/tenancy/README.md';
-const MODEL = 'docs/tenancy/domain-model.md';
+const MODEL = 'docs/tenancy/design/domain-model.md';
 
 describe('hex-context-docs: files', () => {
   it('writes the inline docs of a context with no subdomains list, and nothing else', async () => {
@@ -30,8 +30,8 @@ describe('hex-context-docs: files', () => {
     expect(error).toBeUndefined();
     expect([...tree.keys()].sort()).toEqual([
       'docs/tenancy/README.md',
-      'docs/tenancy/domain-model.md',
-      'docs/tenancy/flows.md',
+      'docs/tenancy/design/domain-model.md',
+      'docs/tenancy/design/flows.md',
       'docs/tenancy/glossary.md',
     ]);
   });
@@ -41,8 +41,8 @@ describe('hex-context-docs: files', () => {
 
     expect([...tree.keys()].sort()).toEqual([
       'docs/tenancy/README.md',
-      'docs/tenancy/domain-model.md',
-      'docs/tenancy/flows.md',
+      'docs/tenancy/design/domain-model.md',
+      'docs/tenancy/design/flows.md',
       'docs/tenancy/glossary.md',
     ]);
     expect(tree.get(MODEL)).toStartWith('# Billing — domain model\n');
@@ -55,11 +55,11 @@ describe('hex-context-docs: files', () => {
     expect([...tree.keys()].sort()).toEqual([
       'docs/tenancy/README.md',
       'docs/tenancy/glossary.md',
-      'docs/tenancy/invoicing/domain-model.md',
-      'docs/tenancy/invoicing/flows.md',
+      'docs/tenancy/invoicing/design/domain-model.md',
+      'docs/tenancy/invoicing/design/flows.md',
       'docs/tenancy/invoicing/glossary.md',
-      'docs/tenancy/payouts/domain-model.md',
-      'docs/tenancy/payouts/flows.md',
+      'docs/tenancy/payouts/design/domain-model.md',
+      'docs/tenancy/payouts/design/flows.md',
       'docs/tenancy/payouts/glossary.md',
     ]);
     expect(subdomainNames(tree.get(README) ?? '')).toEqual([
@@ -67,18 +67,18 @@ describe('hex-context-docs: files', () => {
       'payouts',
     ]);
     expect(tree.get(README)).toContain(
-      '| [invoicing](invoicing/domain-model.md) | |',
+      '| [invoicing](invoicing/design/domain-model.md) | |',
     );
     expect(tree.get('docs/tenancy/glossary.md')).toContain(
       '## Subdomains\n\n- [invoicing](invoicing/glossary.md)\n- [payouts](payouts/glossary.md)\n',
     );
-    expect(tree.get('docs/tenancy/payouts/domain-model.md')).toContain(
-      '# Payouts — domain model\n\nSubdomain of [Tenancy](../README.md).',
+    expect(tree.get('docs/tenancy/payouts/design/domain-model.md')).toContain(
+      '# Payouts — domain model\n\nSubdomain of [Tenancy](../../README.md).',
     );
     expect(tree.get('docs/tenancy/payouts/glossary.md')).toStartWith(
       '# Tenancy / payouts — glossary\n',
     );
-    expect(tree.get('docs/tenancy/payouts/flows.md')).toStartWith(
+    expect(tree.get('docs/tenancy/payouts/design/flows.md')).toStartWith(
       '# Payouts — flows\n\nSequence diagrams for [payouts](domain-model.md).',
     );
   });
@@ -90,12 +90,19 @@ describe('hex-context-docs: files', () => {
       '# Tenancy — glossary\n',
     );
     expect(tree.get('docs/tenancy/glossary.md')).not.toContain('## Subdomains');
-    expect(tree.get('docs/tenancy/flows.md')).toStartWith(
+    expect(tree.get('docs/tenancy/design/flows.md')).toStartWith(
       '# Tenancy — flows\n\nSequence diagrams for [tenancy](domain-model.md).',
     );
     expect(tree.get(MODEL)).toContain(
-      'The single subdomain of [Tenancy](README.md).',
+      'The single subdomain of [Tenancy](../README.md).',
     );
+  });
+
+  it('points the Feature column at the rules folder, a level above the design files', async () => {
+    const model = (await go()).tree.get(MODEL) ?? '';
+
+    expect(model).toContain('in a feature under `../rules/`');
+    expect(model).toContain('written under `../rules/` before');
   });
 
   it('writes a domain model with its five empty tables', async () => {
@@ -323,11 +330,11 @@ describe('hex-context-docs: re-runs', () => {
     expect(tree.has(README)).toBe(false);
     expect(tree.has('docs/tenancy/glossary.md')).toBe(false);
     expect([...tree.keys()].sort()).toEqual([
-      'docs/tenancy/invoicing/domain-model.md',
-      'docs/tenancy/invoicing/flows.md',
+      'docs/tenancy/invoicing/design/domain-model.md',
+      'docs/tenancy/invoicing/design/flows.md',
       'docs/tenancy/invoicing/glossary.md',
-      'docs/tenancy/payouts/domain-model.md',
-      'docs/tenancy/payouts/flows.md',
+      'docs/tenancy/payouts/design/domain-model.md',
+      'docs/tenancy/payouts/design/flows.md',
       'docs/tenancy/payouts/glossary.md',
     ]);
   });
@@ -336,6 +343,6 @@ describe('hex-context-docs: re-runs', () => {
     const { tree } = await go({}, { ...workspace, [MODEL]: 'mine\n' });
 
     expect(tree.has(MODEL)).toBe(false);
-    expect(tree.has('docs/tenancy/flows.md')).toBe(true);
+    expect(tree.has('docs/tenancy/design/flows.md')).toBe(true);
   });
 });

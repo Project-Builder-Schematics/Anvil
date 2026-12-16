@@ -3,6 +3,7 @@ import { create, find } from '@pbuilder/sdk/commons';
 import * as nestjs from '@pbuilder/sdk/nestjs';
 import * as ts from '@pbuilder/sdk/typescript';
 import {
+  DOMAIN_MODEL,
   ESLINT_CONFIG,
   TSCONFIG_BASE,
   apiAlias,
@@ -26,7 +27,7 @@ export default async (input: Input) => {
   const name = assertPascal(input.name, 'name');
   const { code, docs } = await resolveSlice(context, slice);
   const compositionPath = `${code}/composition.ts`;
-  const modelPath = `${docs}/domain-model.md`;
+  const modelPath = `${docs}/${DOMAIN_MODEL}`;
 
   const model = await readRequired(
     modelPath,

@@ -2,8 +2,10 @@ import type { Input } from './schema.generated.ts';
 import { create, find } from '@pbuilder/sdk/commons';
 import * as nestjs from '@pbuilder/sdk/nestjs';
 import * as typescript from '@pbuilder/sdk/typescript';
+import { posix } from 'node:path';
 import {
   DOMAIN_MODEL,
+  RULES,
   apiLibDir,
   assertDashed,
   assertPascal,
@@ -104,12 +106,15 @@ export default async (input: Input) => {
       );
   }
 
-  const featureFile =
-    /\(([^)]+\.feature)\)/.exec(featureCell)?.[1] ?? `${dashed(name)}.feature`;
-  const feature = await find(`${docs}/${featureFile}`).read();
+  const featurePath = posix.join(
+    posix.dirname(`${docs}/${DOMAIN_MODEL}`),
+    /\(([^)]+\.feature)\)/.exec(featureCell)?.[1] ??
+      `../${RULES}/${dashed(name)}.feature`,
+  );
+  const feature = await find(featurePath).read();
   if (feature === undefined)
     throw new Error(
-      `${docs}/${featureFile} does not exist — the use-case row links a feature the docs do not have`,
+      `${featurePath} does not exist — the use-case row links a feature the docs do not have`,
     );
   const siblings = await siblingSteps(context, segment !== '', {
     code,

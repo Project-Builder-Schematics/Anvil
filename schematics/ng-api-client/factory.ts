@@ -2,6 +2,7 @@ import type { Input } from './schema.generated.ts';
 import { create, find } from '@pbuilder/sdk/commons';
 import * as typescript from '@pbuilder/sdk/typescript';
 import {
+  DOMAIN_MODEL,
   assertDashed,
   assertPascal,
   camel,
@@ -88,7 +89,7 @@ export default async (input: Input) => {
 
   const { docs } = await resolveSlice(apiContext, slice);
   const model = await readRequired(
-    `${docs}/domain-model.md`,
+    `${docs}/${DOMAIN_MODEL}`,
     'the client is generated from its domain model',
   );
 
@@ -114,7 +115,7 @@ export default async (input: Input) => {
     }
     if (routed.has(useCase))
       throw new Error(
-        `${useCase} is routed twice in the Driving adapters table of ${docs}/domain-model.md — a client method needs one route`,
+        `${useCase} is routed twice in the Driving adapters table of ${docs}/${DOMAIN_MODEL} — a client method needs one route`,
       );
     routed.set(useCase, {
       ...parsed,
@@ -126,21 +127,21 @@ export default async (input: Input) => {
   );
   if (unknown)
     throw new Error(
-      `${unknown} is not in the Use cases table of ${docs}/domain-model.md — add its row first`,
+      `${unknown} is not in the Use cases table of ${docs}/${DOMAIN_MODEL} — add its row first`,
     );
   const unrouted = wanted.find((name) => !routed.has(name));
   if (unrouted)
     throw new Error(
-      `${unrouted} has no row in the Driving adapters table of ${docs}/domain-model.md — add its route to the docs first`,
+      `${unrouted} has no row in the Driving adapters table of ${docs}/${DOMAIN_MODEL} — add its route to the docs first`,
     );
   if (wanted.length === 0 && unreadable.length > 0)
     throw new Error(
-      `${docs}/domain-model.md has Driving adapters rows that are not METHOD /<resource>[/path]: ${unreadable.join(', ')} — fix them, or name the use cases to expose`,
+      `${docs}/${DOMAIN_MODEL} has Driving adapters rows that are not METHOD /<resource>[/path]: ${unreadable.join(', ')} — fix them, or name the use cases to expose`,
     );
   const selected = wanted.length > 0 ? wanted : [...routed.keys()];
   if (selected.length === 0)
     throw new Error(
-      `${docs}/domain-model.md has no route to call — add rows to its Driving adapters table first`,
+      `${docs}/${DOMAIN_MODEL} has no route to call — add rows to its Driving adapters table first`,
     );
 
   const operations: Operation[] = selected.map((useCase) => {

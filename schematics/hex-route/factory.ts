@@ -3,6 +3,7 @@ import { create, find } from '@pbuilder/sdk/commons';
 import * as nestjs from '@pbuilder/sdk/nestjs';
 import { astLibrary } from '@pbuilder/sdk/typescript';
 import {
+  DOMAIN_MODEL,
   apiAlias,
   apiLibDir,
   assertDashed,
@@ -183,7 +184,7 @@ export default async (input: Input) => {
   const { code, docs } = await resolveSlice(context, slice);
 
   const model = await readRequired(
-    `${docs}/domain-model.md`,
+    `${docs}/${DOMAIN_MODEL}`,
     'the route is generated from its domain model',
   );
   const rows = table(model, 'Driving adapters').map(

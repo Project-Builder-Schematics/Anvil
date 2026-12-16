@@ -1,7 +1,7 @@
 import type { Result } from './schema.generated.ts';
-import { resolve } from 'node:path';
+import { posix, resolve } from 'node:path';
 import { find, glob } from '@pbuilder/sdk/commons';
-import { DOMAIN_MODEL } from '../_shared/lib.ts';
+import { DOMAIN_MODEL, RULES } from '../_shared/lib.ts';
 import {
   ruleIdViolations,
   scenarioViolations,
@@ -46,7 +46,7 @@ const rowStarting = (cell: RegExp) => (line: string) => cell.test(line);
 /** The engine runs a factory from a scratch directory, so the workspace is found from the schematic's own folder. */
 const workspace = resolve(import.meta.dir, '../..');
 
-/** The versions of a file, newest first, the working tree included; empty history when git cannot be read. */
+/** The versions of a file, newest first, the working tree included, followed through renames; empty history when git cannot be read. */
 const history = (path: string, working: string): { model: string }[] => {
   const git = (...args: string[]) => {
     const { stdout, exitCode } = Bun.spawnSync(['git', ...args], {
@@ -54,11 +54,17 @@ const history = (path: string, working: string): { model: string }[] => {
     });
     return exitCode === 0 ? stdout.toString() : undefined;
   };
-  const commits =
-    git('log', '--format=%H', '--', path)?.split('\n').filter(Boolean) ?? [];
+  const lines =
+    git('log', '--follow', '--name-only', '--format=%H', '--', path)
+      ?.split('\n')
+      .filter(Boolean) ?? [];
   const versions = [
     working,
-    ...commits.map((sha) => git('show', `${sha}:${path}`) ?? ''),
+    ...lines.flatMap((line, i, all) =>
+      /^[0-9a-f]{40}$/.test(line)
+        ? [git('show', `${line}:${all[i + 1] ?? path}`) ?? '']
+        : [],
+    ),
   ];
   return versions
     .filter((text, i) => text !== versions[i - 1])
@@ -126,7 +132,7 @@ export default async (): Promise<Result> => {
       );
     }
 
-    const dir = path.slice(0, path.lastIndexOf('/') + 1);
+    const dir = `${posix.dirname(posix.dirname(path))}/${RULES}/`;
     for (const { path: featurePath } of features
       .filter(
         (f) =>

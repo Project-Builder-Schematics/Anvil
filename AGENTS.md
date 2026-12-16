@@ -87,7 +87,7 @@ All schematics run on `@pbuilder/sdk` 0.38.0; the SDK 0.3.1 versions are at the 
 | Code skeleton of one subdomain slice (domain errors, module) once its docs exist             | `hex-slice`               |
 | New driven port and its in-memory or cross-context adapter                                   | `hex-driven-port`         |
 | Postgres adapter, table file and contract spec for a Memory driven port                      | `hex-postgres-adapter`    |
-| New use case from its `domain-model.md` row and `.feature`                                   | `hex-use-case`            |
+| New use case from its `design/domain-model.md` row and `rules/*.feature`                     | `hex-use-case`            |
 | New Nest controller operation for a use case                                                 | `hex-route`               |
 | Generate a whole subdomain, or every subdomain of a context, from the domain model           | `hex-subdomain`           |
 | New web bounded context: its four libs (feature, ui, data-access, domain) and aliases        | `web-context`             |
@@ -108,7 +108,7 @@ All schematics run on `@pbuilder/sdk` 0.38.0; the SDK 0.3.1 versions are at the 
 
 ### Working rules
 
-- Docs first: the backend generators read `docs/<ctx>/[<sub>/]domain-model.md` and the use case's `.feature`, and never write docs, except `hex-context-docs`.
+- Docs first: the backend generators read `docs/<ctx>/[<sub>/]design/domain-model.md` (level 2, how it is built) and the use case's `rules/<use-case>.feature` (level 1, the rules), and never write docs, except `hex-context-docs`.
 - Existing files are edited through the SDK dialects: `@pbuilder/sdk/nestjs` for Nest modules, `@pbuilder/sdk/typescript` for other TypeScript and JavaScript (named ops, then `.modify` with `astLibrary`), `@pbuilder/sdk/json` for JSON; never with string or regex edits. The engine applies several edits to one path in a run in order. New files are rendered from templates in the schematic's own `files/` folder (`create` with `templateFile`, `scaffold` for a lib folder): the factory computes names and lists, the template only interpolates them or ranges over a list, with no `if`, arithmetic or pipes. A schematic that composes others runs them with `invoke`, so each child reads its own templates.
 - Contexts depend on each other only through a barrel and a declared Context map relation (see the skill).
 - External ground truth, in the docs phase: a driven port to a system we do not own cites that system's official docs in its row of the `Driven ports` table, written before the code. The fake copies those semantics, not our guess of them; `schematics/_shared/docs.fitness.test.ts` refuses an adapter that is neither `Memory` nor `@<context>` without a source link.

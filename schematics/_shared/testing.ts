@@ -147,8 +147,8 @@ export const invoicingModel = `# Invoicing — domain model
 
 | Use case | Command | Result | Driven ports | Feature |
 | --- | --- | --- | --- | --- |
-| \`IssueInvoice\` | \`{ customerId }\` | \`{ invoiceId }\` | \`InvoiceRepository\`, \`Clock\` | [issue-invoice.feature](issue-invoice.feature) |
-| \`VoidInvoice\` | \`{ invoiceId }\` | \`{ voided }\` | \`InvoiceRepository\` | [void-invoice.feature](void-invoice.feature) |
+| \`IssueInvoice\` | \`{ customerId }\` | \`{ invoiceId }\` | \`InvoiceRepository\`, \`Clock\` | [issue-invoice.feature](../rules/issue-invoice.feature) |
+| \`VoidInvoice\` | \`{ invoiceId }\` | \`{ voided }\` | \`InvoiceRepository\` | [void-invoice.feature](../rules/void-invoice.feature) |
 
 ## Driven ports
 
@@ -186,11 +186,11 @@ export const voidFeature = `Feature: Void invoice
 
 export const invoicingDocs: Record<string, string> = {
   'docs/billing/README.md':
-    '# Billing\n\n## Subdomains\n\n| Subdomain | Responsibility |\n| --- | --- |\n| [invoicing](invoicing/domain-model.md) | invoices |\n| [payouts](payouts/domain-model.md) | payouts |\n\n## Context map\n\n| Depends on | Relationship |\n| --- | --- |\n| ledger | conformist |\n',
+    '# Billing\n\n## Subdomains\n\n| Subdomain | Responsibility |\n| --- | --- |\n| [invoicing](invoicing/design/domain-model.md) | invoices |\n| [payouts](payouts/design/domain-model.md) | payouts |\n\n## Context map\n\n| Depends on | Relationship |\n| --- | --- |\n| ledger | conformist |\n',
   'docs/billing/glossary.md': '# Billing — glossary\n\n**Invoice.** A bill.\n',
-  [`${DOCS}/domain-model.md`]: invoicingModel,
-  [`${DOCS}/issue-invoice.feature`]: issueFeature,
-  [`${DOCS}/void-invoice.feature`]: voidFeature,
+  [`${DOCS}/design/domain-model.md`]: invoicingModel,
+  [`${DOCS}/rules/issue-invoice.feature`]: issueFeature,
+  [`${DOCS}/rules/void-invoice.feature`]: voidFeature,
 };
 
 /** The billing lib as hex-bounded-context creates it: a context with several subdomains. */

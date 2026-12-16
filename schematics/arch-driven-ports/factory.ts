@@ -13,10 +13,10 @@ import {
 
 const HEADING = 'Driven ports';
 
-/** docs/<context>/<slice>/domain-model.md is nested; docs/<context>/domain-model.md holds the README's one subdomain. */
+/** docs/<context>/<slice>/design/domain-model.md is nested; docs/<context>/design/domain-model.md holds the README's one subdomain. */
 const sliceOf = async (path: string) => {
   const [, context, nested] =
-    /^docs\/([^/]+)\/(?:([^/]+)\/)?domain-model\.md$/.exec(path) ?? [];
+    /^docs\/([^/]+)\/(?:([^/]+)\/)?design\/domain-model\.md$/.exec(path) ?? [];
   if (context === undefined) return undefined;
   if (nested !== undefined)
     return {

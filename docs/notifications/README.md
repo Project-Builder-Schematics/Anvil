@@ -15,7 +15,7 @@ One slice of code per row; docs mirror the code, so a context with several subdo
 
 | Subdomain                        | Responsibility                                                   |
 | -------------------------------- | ---------------------------------------------------------------- |
-| [notifications](domain-model.md) | Sends customer and operator messages triggered by domain events. |
+| [notifications](design/domain-model.md) | Sends customer and operator messages triggered by domain events. |
 
 ## Context map
 

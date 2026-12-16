@@ -80,7 +80,7 @@ describe('hex-postgres-adapter: the sql file', () => {
 
     expect(error).toBeUndefined();
     expect(tree.get(`${sqlDir}/0001-invoices.sql`)).toBe(
-      `-- InvoiceRepository (${DOCS}/domain-model.md): columns and indexes are written by hand.
+      `-- InvoiceRepository (${DOCS}/design/domain-model.md): columns and indexes are written by hand.
 CREATE TABLE IF NOT EXISTS invoices (
   seq bigserial PRIMARY KEY
 );
@@ -238,7 +238,7 @@ import type { InvoiceRepository } from '../domain/driven-ports/InvoiceRepository
 import { MemoryInvoiceRepository } from './MemoryInvoiceRepository';
 import { PostgresInvoiceRepository } from './PostgresInvoiceRepository';
 
-// The Contract column of InvoiceRepository in ${DOCS}/domain-model.md. Postgres runs against
+// The Contract column of InvoiceRepository in ${DOCS}/design/domain-model.md. Postgres runs against
 // the worktree database when DATABASE_URL is set (\`bun run dev:status\` prints its name).
 const url = process.env['DATABASE_URL'];
 const postgres = url ? new PostgresInvoiceRepository(url) : undefined;
@@ -259,7 +259,7 @@ describe.each([
   it('quotes the Contract cell verbatim, apostrophes and backslashes included', async () => {
     const { tree } = await go(
       {},
-      edited(seed(), `${DOCS}/domain-model.md`, (c) =>
+      edited(seed(), `${DOCS}/design/domain-model.md`, (c) =>
         c.replace('stores what it is given', "it's kept: a \\\\ b"),
       ),
     );
@@ -420,7 +420,7 @@ describe('hex-postgres-adapter: refusals', () => {
   it('refuses a slice with no domain model', async () => {
     await nothingWritten(
       {},
-      without(seed(), `${DOCS}/domain-model.md`),
+      without(seed(), `${DOCS}/design/domain-model.md`),
       'has no domain model',
     );
   });
@@ -481,8 +481,8 @@ export class ReviewsModule {}
   const reviews: Record<string, string> = {
     'package.json': '{ "dependencies": { "pg": "8.23.1" } }\n',
     'docs/reviews/README.md':
-      '# Reviews\n\n## Subdomains\n\n| Subdomain | Responsibility |\n| --- | --- |\n| [reviews](domain-model.md) | reviews |\n',
-    'docs/reviews/domain-model.md': `# Reviews — domain model
+      '# Reviews\n\n## Subdomains\n\n| Subdomain | Responsibility |\n| --- | --- |\n| [reviews](design/domain-model.md) | reviews |\n',
+    'docs/reviews/design/domain-model.md': `# Reviews — domain model
 
 ## Driven ports
 
