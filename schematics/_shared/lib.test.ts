@@ -274,6 +274,15 @@ describe('errorCodes', () => {
       ]),
     ).toEqual(['ONE_FAILED']);
   });
+
+  it('keeps the first copy of a rule repeated with another sentence, as rulesTable does', () => {
+    expect(
+      errorCodes([
+        { text: feature(['MA-1', 'Rejected with `FIRST_FAILED`.']) },
+        { text: feature(['MA-1', 'Rejected with `SECOND_FAILED`.']) },
+      ]),
+    ).toEqual(['FIRST_FAILED']);
+  });
 });
 
 describe('errorStatuses', () => {
@@ -341,6 +350,12 @@ describe('errorStatuses', () => {
       '"rules 1" is not a rule ID',
     );
     expect(() => statuses('422 MA-1,, MA-2')).toThrow('"" is not a rule ID');
+  });
+
+  it('refuses free text after a status, which must cite rule IDs', () => {
+    expect(() => statuses('404 when missing')).toThrow(
+      '"when missing" is not a rule ID',
+    );
   });
 
   it('refuses a rule the features do not have and a code answered two ways', () => {

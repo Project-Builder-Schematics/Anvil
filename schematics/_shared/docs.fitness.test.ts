@@ -193,47 +193,101 @@ describe('rule IDs', () => {
       ]),
     ).toEqual([
       {
-        path: 'docs/a/rules/one.feature',
-        id: 'AB-2',
-        line: 9,
-        message:
-          'docs/a/rules/one.feature: AB-2 does not use the prefix AA of a',
-      },
-      {
         path: 'docs/b/rules/one.feature',
         id: 'AA-3',
         line: 4,
         message:
           'docs/b/rules/one.feature: b uses the prefix AA, which a already uses',
       },
+      {
+        path: 'docs/a/rules/one.feature',
+        id: 'AB-2',
+        line: 9,
+        message:
+          'docs/a/rules/one.feature: AB-2 does not use the prefix AA of a',
+      },
     ]);
+  });
+
+  it('gives the same findings whatever the order the features come in', () => {
+    const features = [
+      at('docs/a/rules/two.feature', rule('AA-1', 'Same.')),
+      at('docs/a/rules/one.feature', rule('AA-1', 'Same.', { title: 'Other' })),
+    ];
+
+    expect(ruleIdViolations(features)).toEqual(
+      ruleIdViolations([...features].reverse()),
+    );
+    expect(ruleIdViolations(features).map(({ message }) => message)).toEqual([
+      'docs/a/rules/two.feature: AA-1 has the title "Rule AA-1" here and "Other" in docs/a/rules/one.feature',
+    ]);
+  });
+
+  it('puts a prefix finding on the odd ID, whichever row comes first', () => {
+    expect(
+      ruleIdViolations([
+        at(
+          'docs/a/rules/one.feature',
+          rule('AB-1', 'Odd.'),
+          rule('AA-2', 'Two.'),
+          rule('AA-3', 'Three.'),
+        ),
+      ]).map(({ id, message }) => [id, message]),
+    ).toEqual([
+      [
+        'AB-1',
+        'docs/a/rules/one.feature: AB-1 does not use the prefix AA of a',
+      ],
+    ]);
+  });
+
+  it('holds every subdomain of a context to the context prefix', () => {
+    expect(
+      ruleIdViolations([
+        at('docs/a/x/rules/one.feature', rule('AA-1', 'One.')),
+        at('docs/a/y/rules/one.feature', rule('AB-1', 'Two.')),
+      ]).map(({ message }) => message),
+    ).toEqual([
+      'docs/a/y/rules/one.feature: AB-1 does not use the prefix AA of a',
+    ]);
+  });
+
+  it('fails a rule with no Source line', () => {
+    expect(
+      ruleIdViolations([
+        at(
+          'docs/a/rules/one.feature',
+          '  @decided\n  Rule: AA-1 Bare\n    One.\n',
+        ),
+      ]).map(({ message }) => message),
+    ).toEqual(['docs/a/rules/one.feature: AA-1 has no Source line']);
   });
 
   it('fails an ID that has another title, tags or description in a second feature', () => {
     expect(
       ruleIdViolations([
         at(
-          'docs/a/rules/one.feature',
+          'docs/a/rules/a.feature',
           rule('AA-1', 'First.', { title: 'First title' }),
         ),
         at(
-          'docs/a/rules/two.feature',
+          'docs/a/rules/b.feature',
           rule('AA-1', 'First.', { title: 'Other title' }),
         ),
         at(
-          'docs/a/rules/three.feature',
+          'docs/a/rules/c.feature',
           rule('AA-1', 'First.', { title: 'First title', source: 'assumed' }),
         ),
         at(
-          'docs/a/rules/four.feature',
+          'docs/a/rules/d.feature',
           rule('AA-1', 'Second.', { title: 'First title' }),
         ),
       ]).map(({ message }) => message),
     ).toEqual([
-      'docs/a/rules/two.feature: AA-1 has the title "Other title" here and "First title" in docs/a/rules/one.feature',
-      'docs/a/rules/three.feature: AA-1 has the tags "@assumed" here and "@decided" in docs/a/rules/one.feature',
-      'docs/a/rules/three.feature: AA-1 has the description "assumed / First." here and "decided / First." in docs/a/rules/one.feature',
-      'docs/a/rules/four.feature: AA-1 has the description "decided / Second." here and "decided / First." in docs/a/rules/one.feature',
+      'docs/a/rules/b.feature: AA-1 has the title "Other title" here and "First title" in docs/a/rules/a.feature',
+      'docs/a/rules/c.feature: AA-1 has the tags "@assumed" here and "@decided" in docs/a/rules/a.feature',
+      'docs/a/rules/c.feature: AA-1 has the Source line and sentence "assumed / First." here and "decided / First." in docs/a/rules/a.feature',
+      'docs/a/rules/d.feature: AA-1 has the Source line and sentence "decided / Second." here and "decided / First." in docs/a/rules/a.feature',
     ]);
   });
 

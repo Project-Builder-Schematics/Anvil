@@ -1,5 +1,11 @@
 import { table } from './lib.ts';
-import { ruleBlocks, STATUSES, type Feature, type RuleBlock } from './rules.ts';
+import {
+  ruleBlocks,
+  RULE_LINE,
+  STATUSES,
+  type Feature,
+  type RuleBlock,
+} from './rules.ts';
 
 export interface Version {
   /** A feature as of one commit; a history lists the newest version first. */
@@ -41,7 +47,6 @@ export const staleSources = (history: Version[]): string[] => {
   );
 };
 
-const featureRule = /^\s*Rule:\s*([A-Z]{2}-\d+)\b/;
 const featureScenario = /^\s*(?:Scenario Outline|Scenario|Example):\s*(.+)$/;
 
 /** A scenario backs an assumed rule if and only if it is tagged `@draft`. */
@@ -59,8 +64,8 @@ export const scenarioViolations = (features: Feature[]): string[] =>
       } else if (trimmed.startsWith('Feature:')) {
         featureTags = tags;
         tags = [];
-      } else if (featureRule.test(line)) {
-        rule = featureRule.exec(line)?.[1];
+      } else if (RULE_LINE.test(line)) {
+        rule = RULE_LINE.exec(line)?.[1];
         ruleTags = tags;
         tags = [];
       } else if (featureScenario.test(line)) {
@@ -103,64 +108,88 @@ export interface RuleIdViolation {
 
 const contextOf = (path: string): string => path.split('/')[1] ?? '';
 
-/** What every feature that repeats a rule ID must repeat with it. */
+/** What every feature that repeats a rule ID must repeat with it; the description is the Source line and the sentence. */
 const REPEATED = {
   title: ({ title }: RuleBlock) => title,
   tags: ({ tags }: RuleBlock) => [...tags].sort().join(' '),
-  description: ({ source, sentence }: RuleBlock) => `${source} / ${sentence}`,
+  'Source line and sentence': ({ source, sentence }: RuleBlock) =>
+    `${source} / ${sentence}`,
 };
 
 /**
- * Rule IDs that break the scheme: every ID of a context carries that context's one prefix, no two
- * contexts share a prefix, a rule has exactly one of the status tags, and an ID repeated in several
- * features has the same title, tags and description in each. Features come sorted by path.
+ * Rule IDs that break the scheme: every ID of a context carries that context's one prefix (the one
+ * most of its IDs carry, the first by path on a tie), no two contexts share a prefix, a rule has
+ * exactly one of the status tags and a Source line, and an ID repeated in several features has the
+ * same title, tags, Source line and sentence in each. The first feature by path holds the reference
+ * copy of a repeated ID.
  */
 export const ruleIdViolations = (features: Feature[]): RuleIdViolation[] => {
   const found: RuleIdViolation[] = [];
   const add = (path: string, { id, line }: RuleBlock, message: string) =>
     found.push({ path, id, line, message: `${path}: ${message}` });
+  const entries = [...features]
+    .sort((a, b) => a.path.localeCompare(b.path))
+    .flatMap(({ path, text }) =>
+      ruleBlocks(text).map((block) => ({
+        path,
+        block,
+        context: contextOf(path),
+        prefix: block.id.split('-')[0] ?? '',
+      })),
+    );
+
+  const counts = new Map<string, Map<string, number>>();
+  for (const { context, prefix } of entries) {
+    const prefixes = counts.get(context) ?? new Map<string, number>();
+    prefixes.set(prefix, (prefixes.get(prefix) ?? 0) + 1);
+    counts.set(context, prefixes);
+  }
   const prefixOf = new Map<string, string>();
   const owners = new Map<string, string>();
-  const first = new Map<string, { block: RuleBlock; path: string }>();
+  for (const [context, prefixes] of counts) {
+    const [own = ''] = [...prefixes].sort((a, b) => b[1] - a[1])[0] ?? [];
+    prefixOf.set(context, own);
+    const owner = owners.get(own);
+    if (owner === undefined) owners.set(own, context);
+    else {
+      const at = entries.find(
+        (entry) => entry.context === context && entry.prefix === own,
+      );
+      if (at)
+        add(
+          at.path,
+          at.block,
+          `${context} uses the prefix ${own}, which ${owner} already uses`,
+        );
+    }
+  }
 
-  for (const { path, text } of features) {
-    const context = contextOf(path);
-    for (const block of ruleBlocks(text)) {
-      const { id } = block;
-      const prefix = id.split('-')[0] ?? '';
-      const own = prefixOf.get(context);
-      if (own === undefined) {
-        prefixOf.set(context, prefix);
-        const owner = owners.get(prefix);
-        if (owner !== undefined && owner !== context)
+  const first = new Map<string, { block: RuleBlock; path: string }>();
+  for (const { path, block, context, prefix } of entries) {
+    const { id } = block;
+    const own = prefixOf.get(context);
+    if (prefix !== own)
+      add(path, block, `${id} does not use the prefix ${own} of ${context}`);
+
+    const statuses = block.tags.filter((tag) => STATUSES.includes(tag));
+    if (statuses.length !== 1)
+      add(
+        path,
+        block,
+        `${id} has ${statuses.length === 0 ? `neither ${STATUSES.join(' nor ')}` : `both ${STATUSES.join(' and ')}`}`,
+      );
+    if (block.source === '') add(path, block, `${id} has no Source line`);
+
+    const seen = first.get(id);
+    if (seen === undefined) first.set(id, { block, path });
+    else
+      for (const [field, read] of Object.entries(REPEATED))
+        if (read(block) !== read(seen.block))
           add(
             path,
             block,
-            `${context} uses the prefix ${prefix}, which ${owner} already uses`,
+            `${id} has the ${field} "${read(block)}" here and "${read(seen.block)}" in ${seen.path}`,
           );
-        else owners.set(prefix, context);
-      } else if (prefix !== own)
-        add(path, block, `${id} does not use the prefix ${own} of ${context}`);
-
-      const statuses = block.tags.filter((tag) => STATUSES.includes(tag));
-      if (statuses.length !== 1)
-        add(
-          path,
-          block,
-          `${id} has ${statuses.length === 0 ? `neither ${STATUSES.join(' nor ')}` : `both ${STATUSES.join(' and ')}`}`,
-        );
-
-      const seen = first.get(id);
-      if (seen === undefined) first.set(id, { block, path });
-      else
-        for (const [field, read] of Object.entries(REPEATED))
-          if (read(block) !== read(seen.block))
-            add(
-              path,
-              block,
-              `${id} has the ${field} "${read(block)}" here and "${read(seen.block)}" in ${seen.path}`,
-            );
-    }
   }
   return found;
 };

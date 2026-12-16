@@ -145,9 +145,6 @@ export const subdomainNames = (readme: string): string[] =>
     ([cell = '']) => /^\[([^\]]+)\]/.exec(cell)?.[1] ?? cell,
   );
 
-/** A rule ID: the context's two-letter prefix and the rule's number, such as `OR-15`; unique in the repo. */
-export const RULE_ID = /(?<![\w-])[A-Z]{2}-\d+(?![\w-])/g;
-
 /** The `rules/*.feature` of a slice's docs root, sorted by path. */
 export const ruleFeatures = async (docs: string): Promise<Feature[]> =>
   Promise.all(
@@ -157,16 +154,14 @@ export const ruleFeatures = async (docs: string): Promise<Feature[]> =>
       .map(async (path) => ({ path, text: (await find(path).read()) ?? '' })),
   );
 
-/** `Rule: OR-1` blocks of the features → rules.get('OR-1') = its sentence, backticks intact for `errorCodes`. */
-const ruleSentences = (features: { text: string }[]): Map<string, string> =>
-  new Map(
-    features.flatMap(({ text }) =>
-      ruleBlocks(text).map((block): [string, string] => [
-        block.id,
-        block.sentence,
-      ]),
-    ),
-  );
+/** `Rule: OR-1` blocks of the features → rules.get('OR-1') = its sentence, backticks intact for `errorCodes`; the first copy of a repeated rule wins, as in `rulesTable`. */
+const ruleSentences = (features: { text: string }[]): Map<string, string> => {
+  const sentences = new Map<string, string>();
+  for (const { text } of features)
+    for (const { id, sentence } of ruleBlocks(text))
+      if (!sentences.has(id)) sentences.set(id, sentence);
+  return sentences;
+};
 
 const CODE = /`([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)`/g;
 
@@ -191,7 +186,8 @@ const citedRules = (list: string): string[] =>
 /**
  * Error code → HTTP status, from the Driving adapters `Answers` cells: `422 OR-2, OR-3`
  * gives the codes the rules OR-2 and OR-3 name that status. A cell lists its statuses
- * separated by `·`; a status with nothing after it is a plain answer.
+ * separated by `·`; a status with nothing after it is a plain answer. Strict on purpose: text after a
+ * 4xx/5xx status must be rule IDs, so `404 when missing` throws instead of passing as a note.
  */
 export const errorStatuses = (
   model: string,

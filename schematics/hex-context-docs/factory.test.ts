@@ -4,8 +4,10 @@ import {
   after,
   runSchematic,
   throwIfFailed,
+  evaluate,
   workspace,
 } from '../_shared/testing.ts';
+import docsConsistency from '../docs-consistency/factory.ts';
 import factory from './factory.ts';
 
 const input = {
@@ -33,6 +35,7 @@ describe('hex-context-docs: files', () => {
       'docs/tenancy/design/domain-model.md',
       'docs/tenancy/design/flows.md',
       'docs/tenancy/glossary.md',
+      'docs/tenancy/rules/README.md',
     ]);
   });
 
@@ -44,6 +47,7 @@ describe('hex-context-docs: files', () => {
       'docs/tenancy/design/domain-model.md',
       'docs/tenancy/design/flows.md',
       'docs/tenancy/glossary.md',
+      'docs/tenancy/rules/README.md',
     ]);
     expect(tree.get(MODEL)).toStartWith('# Billing — domain model\n');
     expect(subdomainNames(tree.get(README) ?? '')).toEqual(['billing']);
@@ -58,9 +62,11 @@ describe('hex-context-docs: files', () => {
       'docs/tenancy/invoicing/design/domain-model.md',
       'docs/tenancy/invoicing/design/flows.md',
       'docs/tenancy/invoicing/glossary.md',
+      'docs/tenancy/invoicing/rules/README.md',
       'docs/tenancy/payouts/design/domain-model.md',
       'docs/tenancy/payouts/design/flows.md',
       'docs/tenancy/payouts/glossary.md',
+      'docs/tenancy/payouts/rules/README.md',
     ]);
     expect(subdomainNames(tree.get(README) ?? '')).toEqual([
       'invoicing',
@@ -81,6 +87,26 @@ describe('hex-context-docs: files', () => {
     expect(tree.get('docs/tenancy/payouts/design/flows.md')).toStartWith(
       '# Payouts — flows\n\nSequence diagrams for [payouts](domain-model.md).',
     );
+  });
+
+  it('writes the empty rules index the domain model links, so a fresh context has no finding', async () => {
+    for (const [subdomains, index] of [
+      [undefined, 'docs/tenancy/rules/README.md'],
+      ['invoicing, payouts', 'docs/tenancy/payouts/rules/README.md'],
+    ] as const) {
+      const { tree } = await go({ subdomains });
+
+      expect(tree.get(index)).toContain(
+        '| ID | Rule | Source | Features |\n| --- | --- | --- | --- |\n',
+      );
+      expect(
+        await evaluate(
+          docsConsistency,
+          'docs-consistency',
+          after(workspace, tree),
+        ),
+      ).toEqual([]);
+    }
   });
 
   it('writes the inline glossary and flows from the context name', async () => {
@@ -333,9 +359,11 @@ describe('hex-context-docs: re-runs', () => {
       'docs/tenancy/invoicing/design/domain-model.md',
       'docs/tenancy/invoicing/design/flows.md',
       'docs/tenancy/invoicing/glossary.md',
+      'docs/tenancy/invoicing/rules/README.md',
       'docs/tenancy/payouts/design/domain-model.md',
       'docs/tenancy/payouts/design/flows.md',
       'docs/tenancy/payouts/glossary.md',
+      'docs/tenancy/payouts/rules/README.md',
     ]);
   });
 

@@ -60,6 +60,26 @@ describe('ruleBlocks', () => {
   });
 });
 
+describe('ruleBlocks without a Source line', () => {
+  it('reads every description line as the sentence and no source', () => {
+    expect(
+      ruleBlocks(
+        'Feature: f\n\n  @decided\n  Rule: AA-1 Bare\n    Refused with `NO_SOURCE`.\n    More.\n',
+      )[0],
+    ).toMatchObject({
+      source: '',
+      sentence: 'Refused with `NO_SOURCE`. More.',
+    });
+  });
+
+  it('reads a rule line with an ID and no title', () => {
+    expect(ruleBlocks('Feature: f\n\n  Rule: AA-1\n')[0]).toMatchObject({
+      id: 'AA-1',
+      title: '',
+    });
+  });
+});
+
 describe('rulesTable', () => {
   const pay = { path: 'docs/b/rules/pay.feature', text: feature };
   const refund = {

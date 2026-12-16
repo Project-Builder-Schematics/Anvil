@@ -2,10 +2,27 @@ import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import factory from './factory.ts';
 import { rulesTable } from '../_shared/rules.ts';
-import { evaluate } from '../_shared/testing.ts';
+import { billingSeed, evaluate, runSchematic } from '../_shared/testing.ts';
+import docsRulesIndex from '../docs-rules-index/factory.ts';
 
-const run = (seed: Record<string, string>) =>
+const raw = (seed: Record<string, string>) =>
   evaluate(factory, 'docs-consistency', seed);
+
+/** Runs the check with a current rules index in every rules folder of the seed, unless the seed brings its own. */
+const run = (seed: Record<string, string>) => {
+  const features = Object.entries(seed)
+    .filter(([path]) => path.endsWith('.feature'))
+    .map(([path, text]) => ({ path, text }));
+  const indexes = Object.fromEntries(
+    [...new Set(features.map(({ path }) => path.replace(/\/[^/]*$/, '')))].map(
+      (dir) => [
+        `${dir}/README.md`,
+        rulesTable(features.filter((f) => f.path.startsWith(`${dir}/`))),
+      ],
+    ),
+  );
+  return raw({ ...indexes, ...seed });
+};
 
 const MODEL = 'docs/billing/invoicing/design/domain-model.md';
 const RULES = 'docs/billing/invoicing/rules';
@@ -176,7 +193,7 @@ describe('docs-rule-id', () => {
     };
 
     expect((await run(seed)).map(({ message }) => message)).toEqual([
-      `${RULES}/b.feature: BI-1 has the description "decided / Another sentence of BI-1." here and "decided / Sentence of BI-1." in ${RULES}/a.feature`,
+      `${RULES}/b.feature: BI-1 has the Source line and sentence "decided / Another sentence of BI-1." here and "decided / Sentence of BI-1." in ${RULES}/a.feature`,
     ]);
   });
 });
@@ -186,7 +203,7 @@ describe('docs-rules-index-stale', () => {
   const index = `# Invoicing — rules\n\nGenerated.\n\n${rulesTable([{ path: FEATURE, text: rules }])}\n`;
   const fix = {
     schematic: 'default:docs-rules-index',
-    inputs: { context: 'billing' },
+    inputs: { context: 'billing', slice: 'invoicing' },
   };
   const stale = (message: string) => ({
     rule: 'docs-rules-index-stale',
@@ -216,8 +233,41 @@ describe('docs-rules-index-stale', () => {
     ]);
   });
 
+  it('compares only the generated table, so another table in the README is not counted', async () => {
+    const withExtra = `${index}\n## Notes\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n`;
+
+    expect(
+      await run({ [MODEL]: model(), [FEATURE]: rules, [INDEX]: withExtra }),
+    ).toEqual([]);
+  });
+
+  it('checks a rules folder whose domain model is missing', async () => {
+    expect(await raw({ [FEATURE]: rules })).toEqual([
+      stale(`${INDEX} does not exist; docs-rules-index writes it`),
+    ]);
+  });
+
+  it('addresses the context and subdomain of a nested rules folder, and the fix rewrites that index', async () => {
+    const seed = billingSeed({ [INDEX]: '# Invoicing — rules\n\nold\n' });
+    const [finding] = await evaluate(factory, 'docs-consistency', seed);
+
+    expect(finding?.path).toBe(INDEX);
+    expect(finding?.fix?.inputs).toEqual({
+      context: 'billing',
+      slice: 'invoicing',
+    });
+    const { tree, error } = await runSchematic(
+      docsRulesIndex,
+      'docs-rules-index',
+      finding?.fix?.inputs ?? {},
+      seed,
+    );
+    expect(error).toBeUndefined();
+    expect([...tree.keys()]).toEqual([INDEX]);
+  });
+
   it('reports a missing index', async () => {
-    expect(await run({ [MODEL]: model(), [FEATURE]: rules })).toEqual([
+    expect(await raw({ [MODEL]: model(), [FEATURE]: rules })).toEqual([
       stale(`${INDEX} does not exist; docs-rules-index writes it`),
     ]);
   });

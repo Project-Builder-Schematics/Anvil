@@ -54,7 +54,7 @@ All schematics run on `@pbuilder/sdk` 0.38.0; the SDK 0.3.1 versions are at the 
 
 ## Backend workflow: docs first
 
-1. `hex-context-docs` writes `docs/<ctx>/` (README with classification, context map and subdomains, glossary, a `design/domain-model.md` and `design/flows.md` per subdomain; the rules go in `rules/*.feature`). It is the only schematic that writes docs.
+1. `hex-context-docs` writes `docs/<ctx>/` (README with classification, context map and subdomains, glossary, a `design/domain-model.md`, `design/flows.md` and an empty `rules/README.md` per subdomain; the rules go in `rules/*.feature`). It is the only schematic that writes docs.
 2. The `ddd-design` skill runs the discovery with the person and fills `design/domain-model.md` (level 2: tables `Use cases`, `Domain events`, `Driven ports`, `Driving adapters`) and each use case's `rules/<use-case>.feature` (level 1) beside `design/`, whose `Rule:` blocks hold the rules (a `@decided` or `@assumed` tag above, a `Source:` line, then the sentence); `docs-rules-index` writes `rules/README.md` from them; the `ddd-docs-review` skill reviews them before step 3. A missing `.feature` is an error: write the contract by hand.
    - A driven port to a system we do not own (a payment gateway, say) cites that system's official docs in its `Driven ports` row, written with the table and before any code. The fake copies those documented semantics, not our guess of them. `schematics/_shared/docs.fitness.test.ts` refuses an adapter cell that is neither `Memory` nor `@<context>` when its row has no source link, and `Source` edits are checked there too: a rule edited after its Source was recorded must update its `Source:` line (`amended <date>`).
 3. `hex-bounded-context` creates the lib from the README.
@@ -213,7 +213,7 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:docs-rules-i
 
 ### `docs-consistency`
 
-Evaluator. Reports, with file and line, what `_shared/docs-consistency.ts` finds: a rule whose title or sentence changed after its `Source:` line was recorded (`docs-source-stale`, read from the feature's git history), an `@assumed` rule without its `@draft` scenario or a `@draft` scenario without an `@assumed` rule, an external driven port that cites no source, a rule ID outside the scheme (`docs-rule-id`: one two-letter prefix per context, no prefix shared, exactly one of `@decided` and `@assumed`, and the same title, tags and description in every feature that repeats an ID), and a `rules/README.md` that is not what `docs-rules-index` writes (`docs-rules-index-stale`, with `fix`).
+Evaluator. Reports, with file and line, what `_shared/docs-consistency.ts` finds: a rule whose title or sentence changed after its `Source:` line was recorded (`docs-source-stale`, read from the feature's git history), an `@assumed` rule without its `@draft` scenario or a `@draft` scenario without an `@assumed` rule, an external driven port that cites no source, a rule ID outside the scheme (`docs-rule-id`: one two-letter prefix per context, no prefix shared, exactly one of `@decided` and `@assumed`, a `Source:` line, and the same title, tags, Source line and sentence in every feature that repeats an ID), and a `rules/README.md` that is not what `docs-rules-index` writes (`docs-rules-index-stale`, with `fix`; every `rules/` folder that has features is checked, and only the generated table counts).
 
 ### `docs-context-map`
 

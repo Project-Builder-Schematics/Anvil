@@ -1,6 +1,6 @@
 // Pending quickpickle step definitions from a feature's phrases.
 
-import { ENDS_DESCRIPTION } from './rules.ts';
+import { ENDS_DESCRIPTION, RULE_LINE } from './rules.ts';
 
 interface Phrase {
   keyword: 'Given' | 'When' | 'Then';
@@ -76,7 +76,8 @@ export const phrases = (feature: string): Phrase[] => {
     if (inDocString) return;
     // A Rule's sentence may start like a step ("When the gateway declines ...").
     if (describing && !ENDS_DESCRIPTION.test(line)) return;
-    describing = line.startsWith('Rule:');
+    // Own scan, not `ruleBlocks`: this one skips lines in place while the outlines expand, and needs no blocks.
+    describing = RULE_LINE.test(line);
     const m = /^(Given|When|Then|And|But|\*)\s+(.+)$/.exec(line);
     const text = m?.[2];
     if (!m || text === undefined) return;

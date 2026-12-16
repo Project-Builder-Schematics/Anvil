@@ -4,6 +4,7 @@ import type { JsonValue } from '@pbuilder/sdk/json';
 import {
   DOMAIN_MODEL,
   RELATIONSHIPS,
+  RULES,
   TSCONFIG_BASE,
   apiAlias,
   assertDashed,
@@ -11,6 +12,7 @@ import {
   readRequired,
   title,
 } from '../_shared/lib.ts';
+import { rulesTable } from '../_shared/rules.ts';
 
 type Level = 'strict' | 'standard';
 
@@ -154,6 +156,11 @@ export default async (input: Input) => {
           ? `The single subdomain of [${title(context)}](../README.md). Terms are in the [glossary](../glossary.md)`
           : `Subdomain of [${title(context)}](../../README.md). Terms are in the [glossary](../glossary.md), or the [context root's](../../glossary.md) for a term shared with another subdomain`,
       },
+    );
+    await createMissing(
+      `${dir}/${RULES}/README.md`,
+      'files/rules-README.md.template',
+      { title: title(name), table: rulesTable([]) },
     );
     await createMissing(`${dir}/design/flows.md`, 'files/flows.md.template', {
       title: title(name),

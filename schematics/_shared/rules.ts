@@ -19,7 +19,7 @@ export interface RuleBlock {
   title: string;
   /** The tag lines right above the `Rule:` line, split into tags. */
   tags: string[];
-  /** The first description line without its `Source:` label; empty when the rule has none. */
+  /** The first description line without its `Source:` label; empty when no line starts with `Source:`. */
   source: string;
   /** The rest of the description, on one line. */
   sentence: string;
@@ -27,7 +27,8 @@ export interface RuleBlock {
   line: number;
 }
 
-const RULE = /^\s*Rule:\s*([A-Z]{2}-\d+)\s+(.*?)\s*$/;
+/** A `Rule:` line that carries an ID; the title may be empty. */
+export const RULE_LINE = /^\s*Rule:\s*([A-Z]{2}-\d+)(?:\s+(.*?))?\s*$/;
 /** The lines that end the description of a `Rule:`: a tag or the next keyword. */
 export const ENDS_DESCRIPTION =
   /^(?:@|(?:Background|Scenario|Scenario Outline|Scenario Template|Example|Rule):)/;
@@ -51,7 +52,7 @@ export const ruleBlocks = (feature: string): RuleBlock[] => {
       tags = [...tags, ...line.split(/\s+/)];
       return;
     }
-    const [, id = '', title = ''] = RULE.exec(raw) ?? [];
+    const [, id = '', title = ''] = RULE_LINE.exec(raw) ?? [];
     if (id !== '') {
       description = [];
       found.push({
@@ -61,11 +62,15 @@ export const ruleBlocks = (feature: string): RuleBlock[] => {
     }
     tags = [];
   });
-  return found.map(({ block, text: [first = '', ...rest] }) => ({
-    ...block,
-    source: first.replace(/^Source:\s*/, ''),
-    sentence: rest.join(' '),
-  }));
+  return found.map(({ block, text }) => {
+    const [first = '', ...rest] = text;
+    const labelled = first.startsWith('Source:');
+    return {
+      ...block,
+      source: labelled ? first.replace(/^Source:\s*/, '') : '',
+      sentence: (labelled ? rest : text).join(' '),
+    };
+  });
 };
 
 const NUMBER = /-(\d+)$/;

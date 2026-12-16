@@ -99,17 +99,22 @@ export default async (): Promise<Result> => {
         ),
       );
     }
+  }
 
-    const root = posix.dirname(posix.dirname(path));
-    const dir = `${root}/${RULES}`;
+  const folders = new Set(features.map(({ path }) => posix.dirname(path)));
+  for (const dir of [...folders].filter((d) => d.endsWith(`/${RULES}`))) {
     const own = features.filter((f) => posix.dirname(f.path) === dir);
     const index = `${dir}/README.md`;
     const written = await find(index).read();
-    const table = written
-      ?.split('\n')
-      .filter((line) => line.startsWith('|'))
-      .join('\n');
-    if (table !== rulesTable(own))
+    const lines = written?.split('\n') ?? [];
+    const start = lines.findIndex((line) => line.startsWith('| ID |'));
+    const end = lines.findIndex((l, i) => i > start && !l.startsWith('|'));
+    const generated =
+      start === -1
+        ? ''
+        : lines.slice(start, end === -1 ? undefined : end).join('\n');
+    if (generated !== rulesTable(own)) {
+      const [, context = '', slice = '', ...rest] = dir.split('/');
       items.push({
         ...finding(
           'docs-rules-index-stale',
@@ -121,9 +126,10 @@ export default async (): Promise<Result> => {
         ),
         fix: {
           schematic: 'default:docs-rules-index',
-          inputs: { context: root.split('/')[1] ?? '' },
+          inputs: rest.length === 0 ? { context } : { context, slice },
         },
       });
+    }
   }
 
   for (const feature of features) {

@@ -35,7 +35,7 @@
       "docs-consistency": {
         "path": "./schematics/docs-consistency",
         "role": "evaluation",
-        "description": "Fails when the domain model docs disagree with themselves: a rule of a feature changed after its Source was recorded, an assumed rule without its @draft scenario or the reverse, a rule ID that breaks the scheme (prefix, status tag, repeats that differ), a rules/README.md that is not what docs-rules-index writes, or an external driven port that cites no source."
+        "description": "Fails when the rules in the features disagree with their Sources, scenarios and index: a rule of a feature changed after its Source was recorded, an assumed rule without its @draft scenario or the reverse, a rule ID that breaks the scheme (prefix, status tag, a missing Source line, repeats that differ), a rules/README.md that is not what docs-rules-index writes, or an external driven port that cites no source."
       },
       "docs-context-map": {
         "path": "./schematics/docs-context-map",
