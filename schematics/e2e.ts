@@ -2,7 +2,13 @@
 // runs Anvil's own lint and typecheck on it. runFactoryForTest neither renders a composed run nor
 // typechecks what it writes, so this is the only check that the generators' output compiles.
 // Usage: bun run schematics:e2e
-import { cpSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { resolve } from 'node:path';
 import { plantViolations, RULES } from './violations.ts';
 
@@ -52,6 +58,8 @@ try {
       const path = `${docs}/${dir}/${file}`;
       writeFileSync(path, readFileSync(path, 'utf8').replaceAll('PA-', 'LO-'));
     }
+  // The borrowed LO rules have no chapter; this run checks generation, not the narrative.
+  rmSync(`${tree}/docs/narrative`, { recursive: true, force: true });
   const model = readFileSync(`${docs}/design/domain-model.md`, 'utf8').replace(
     '| Route | Use case | Answers | Caller |\n| ----- | -------- | ------- | ------ |\n',
     (header) =>

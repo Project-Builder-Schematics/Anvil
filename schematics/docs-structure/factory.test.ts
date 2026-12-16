@@ -104,9 +104,14 @@ const finding = (
 });
 
 describe('docs-structure', () => {
-  it('passes for an inline context and for a nested one, and ignores docs/adr', async () => {
+  it('passes for an inline context and for a nested one, and ignores docs/adr and docs/narrative', async () => {
     expect(
-      await run({ ...inline, ...nested, 'docs/adr/0001-x.md': '# x\n' }),
+      await run({
+        ...inline,
+        ...nested,
+        'docs/adr/0001-x.md': '# x\n',
+        'docs/narrative/README.md': '# Narrative\n',
+      }),
     ).toEqual([]);
   });
 

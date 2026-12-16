@@ -37,6 +37,11 @@
         "role": "evaluation",
         "description": "Fails when the rules in the features disagree with their Sources, scenarios and index: a rule of a feature changed after its Source was recorded, an assumed rule without its @draft scenario or the reverse, a scenario with no owner tag (@api or @web, merged from its Feature, Rule and Scenario), a rule ID that breaks the scheme (prefix, status tag, a missing Source line, repeats that differ), a rules/README.md that is not what docs-rules-index writes, or an external driven port that cites no source."
       },
+      "docs-narrative": {
+        "path": "./schematics/docs-narrative",
+        "role": "evaluation",
+        "description": "Fails when the narrative chapters (docs/narrative/*.md) and the rules disagree: a token shaped like a rule ID that is no rule in any feature, or a rule that no chapter cites. A repo with no docs/narrative folder has no findings."
+      },
       "docs-context-map": {
         "path": "./schematics/docs-context-map",
         "role": "evaluation",

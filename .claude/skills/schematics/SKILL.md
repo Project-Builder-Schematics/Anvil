@@ -44,6 +44,7 @@ All schematics run on `@pbuilder/sdk` 0.38.0; the SDK 0.3.1 versions are at the 
 | Write `rules/README.md`, the generated table of a subdomain's rules, from its features                          | `docs-rules-index`        |
 | Check that a context's docs have the structure hex-context-docs writes (`builder validate`)                     | `docs-structure`          |
 | Check that the rules in the features agree with their Sources, scenarios, owners and index (`builder validate`) | `docs-consistency`        |
+| Check that the narrative chapters cite only real rules and every rule is cited (`builder validate`)             | `docs-narrative`          |
 | Check that the README Context map matches the lint boundaries (`builder validate`)                              | `docs-context-map`        |
 | Check that domain/ and application/ import no framework or adapter (`builder validate`)                         | `arch-domain-purity`      |
 | Check that every Driven ports row of the docs has its port and provider (`builder validate`)                    | `arch-driven-ports`       |
@@ -214,6 +215,10 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:docs-rules-i
 ### `docs-consistency`
 
 Evaluator. Reports, with file and line, what `_shared/docs-consistency.ts` finds: a rule whose title or sentence changed after its `Source:` line was recorded (`docs-source-stale`, read from the feature's git history), an `@assumed` rule without its `@draft` scenario or a `@draft` scenario without an `@assumed` rule, a scenario that names no owner (`docs-scenario-owner`: the owners are the app folders under `apps/`; `@api` or `@web` on the Feature, Rule, Scenario or its Examples, merged downwards), an external driven port that cites no source, a rule ID outside the scheme (`docs-rule-id`: one two-letter prefix per context, no prefix shared, exactly one of `@decided` and `@assumed`, a `Source:` line, and the same title, tags, Source line and sentence in every feature that repeats an ID), and a `rules/README.md` that is not what `docs-rules-index` writes (`docs-rules-index-stale`, with `fix`; every `rules/` folder that has features is checked, and only the generated table counts).
+
+### `docs-narrative`
+
+Evaluator. Reports a token shaped like a rule ID (two capitals, a dash, digits) in a `docs/narrative/*.md` file that is no rule in any feature (`docs-narrative-unknown-rule`, on the token's line), and a rule that no file of `docs/narrative/` cites (`docs-narrative-uncited-rule`, on its `Rule:` line in the first feature by path). A repo with no `docs/narrative/` folder has no findings.
 
 ### `docs-context-map`
 

@@ -108,6 +108,12 @@ Scenarios:
 - Cover the boundary of every count or time rule, and every precedence rule.
 - Say what an observer of the business sees, never the machinery: no port, repository, adapter or log.
 
+## The narrative
+
+When a context gains or changes a flow, write or update the chapter that covers it in `docs/narrative/NN-<flow>.md` (level 1) and list it in `docs/narrative/README.md`. A chapter tells how the system behaves from the customer's side, cites the rules it relies on by ID (`OR-15`) and names no port, adapter, table, class, path, route or library. It explains and never decides: if a chapter and a rule disagree, change the chapter. Every rule is cited by at least one chapter (`docs-narrative-uncited-rule`).
+
+Run the `humanizer` skill on every chapter you write or change before you present it, and say you did.
+
 ## Check, then stop
 
 Run `docs-rules-index` for the context, then `env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder validate`, and fix every `docs-*` finding in the doc. Then present the model and the two or three design decisions that belong to the person (a port or a call, a field in a result, a tolerance or a rule), and wait. The `ddd-docs-review` skill is the review before the generators run.

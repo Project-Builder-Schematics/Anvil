@@ -8,18 +8,6 @@ export type Input = {
   exclude?: string[];
 };
 
-export type Findings = {
-  items: Array<{
-    rule: string;
-    message: string;
-    severity: 'error' | 'warning';
-    path?: string;
-    range?: {
-      start: { line: number; column: number };
-      end?: { line: number; column: number };
-    };
-    fix?: { schematic: string; inputs?: { [key: string]: unknown } };
-  }>;
-};
+export type Findings = { items: Array<{ rule: string; message: string; severity: "error" | "warning"; path?: string; range?: { start: { line: number; column: number }; end?: { line: number; column: number } }; fix?: { schematic: string; inputs?: { [key: string]: unknown } } }> };
 
 export type Result = Findings;

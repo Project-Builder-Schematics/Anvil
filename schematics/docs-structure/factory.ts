@@ -7,6 +7,8 @@ type Sections = Record<string, string[]>;
 
 const README = 'README.md';
 const GLOSSARY = 'glossary.md';
+/** Folders of `docs/` that hold no bounded context. */
+const NOT_CONTEXTS = ['adr', 'narrative'];
 
 /** The sections of each file `hex-context-docs` writes, with the columns of the table under each one. */
 const README_SECTIONS: Sections = {
@@ -113,7 +115,9 @@ export default async (): Promise<Result> => {
     ...new Set(
       docs.flatMap(({ path }) => {
         const [, context] = /^docs\/([^/]+)\/.+$/.exec(path) ?? [];
-        return context === undefined || context === 'adr' ? [] : [context];
+        return context === undefined || NOT_CONTEXTS.includes(context)
+          ? []
+          : [context];
       }),
     ),
   ].sort();

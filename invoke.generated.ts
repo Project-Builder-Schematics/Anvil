@@ -7,21 +7,23 @@ import type { Input as Input4, Result as Result4 } from "./schematics/arch-web-u
 import type { Input as Input5 } from "./schematics/architecture-report/schema.generated.ts";
 import type { Input as Input6, Result as Result6 } from "./schematics/docs-consistency/schema.generated.ts";
 import type { Input as Input7, Result as Result7 } from "./schematics/docs-context-map/schema.generated.ts";
-import type { Input as Input8, Result as Result8 } from "./schematics/docs-structure/schema.generated.ts";
-import type { Input as Input9 } from "./schematics/hex-bounded-context/schema.generated.ts";
-import type { Input as Input10 } from "./schematics/hex-context-docs/schema.generated.ts";
-import type { Input as Input11 } from "./schematics/hex-driven-port/schema.generated.ts";
-import type { Input as Input12 } from "./schematics/hex-postgres-adapter/schema.generated.ts";
-import type { Input as Input13 } from "./schematics/hex-route/schema.generated.ts";
-import type { Input as Input14 } from "./schematics/hex-slice/schema.generated.ts";
-import type { Input as Input15 } from "./schematics/hex-subdomain/schema.generated.ts";
-import type { Input as Input16 } from "./schematics/hex-use-case/schema.generated.ts";
-import type { Input as Input17 } from "./schematics/ng-api-client/schema.generated.ts";
-import type { Input as Input18 } from "./schematics/ng-component/schema.generated.ts";
-import type { Input as Input19 } from "./schematics/ng-directive/schema.generated.ts";
-import type { Input as Input20 } from "./schematics/ng-feature-route/schema.generated.ts";
-import type { Input as Input21 } from "./schematics/ng-service/schema.generated.ts";
-import type { Input as Input22 } from "./schematics/web-context/schema.generated.ts";
+import type { Input as Input8, Result as Result8 } from "./schematics/docs-narrative/schema.generated.ts";
+import type { Input as Input9 } from "./schematics/docs-rules-index/schema.generated.ts";
+import type { Input as Input10, Result as Result10 } from "./schematics/docs-structure/schema.generated.ts";
+import type { Input as Input11 } from "./schematics/hex-bounded-context/schema.generated.ts";
+import type { Input as Input12 } from "./schematics/hex-context-docs/schema.generated.ts";
+import type { Input as Input13 } from "./schematics/hex-driven-port/schema.generated.ts";
+import type { Input as Input14 } from "./schematics/hex-postgres-adapter/schema.generated.ts";
+import type { Input as Input15 } from "./schematics/hex-route/schema.generated.ts";
+import type { Input as Input16 } from "./schematics/hex-slice/schema.generated.ts";
+import type { Input as Input17 } from "./schematics/hex-subdomain/schema.generated.ts";
+import type { Input as Input18 } from "./schematics/hex-use-case/schema.generated.ts";
+import type { Input as Input19 } from "./schematics/ng-api-client/schema.generated.ts";
+import type { Input as Input20 } from "./schematics/ng-component/schema.generated.ts";
+import type { Input as Input21 } from "./schematics/ng-directive/schema.generated.ts";
+import type { Input as Input22 } from "./schematics/ng-feature-route/schema.generated.ts";
+import type { Input as Input23 } from "./schematics/ng-service/schema.generated.ts";
+import type { Input as Input24 } from "./schematics/web-context/schema.generated.ts";
 
 declare module "@pbuilder/sdk/commons" {
   interface InvokeRegistry {
@@ -33,20 +35,22 @@ declare module "@pbuilder/sdk/commons" {
     "default:architecture-report": { input: Input5; result: undefined };
     "default:docs-consistency": { input: Input6; result: Result6 };
     "default:docs-context-map": { input: Input7; result: Result7 };
-    "default:docs-structure": { input: Input8; result: Result8 };
-    "default:hex-bounded-context": { input: Input9; result: undefined };
-    "default:hex-context-docs": { input: Input10; result: undefined };
-    "default:hex-driven-port": { input: Input11; result: undefined };
-    "default:hex-postgres-adapter": { input: Input12; result: undefined };
-    "default:hex-route": { input: Omit<Input13, "path"> & Partial<Pick<Input13, "path">>; result: undefined };
-    "default:hex-slice": { input: Input14; result: undefined };
-    "default:hex-subdomain": { input: Omit<Input15, "slice"> & Partial<Pick<Input15, "slice">>; result: undefined };
-    "default:hex-use-case": { input: Input16; result: undefined };
-    "default:ng-api-client": { input: Omit<Input17, "api_context" | "use_cases"> & Partial<Pick<Input17, "api_context" | "use_cases">>; result: undefined };
-    "default:ng-component": { input: Omit<Input18, "inputs" | "outputs" | "type_import" | "folder"> & Partial<Pick<Input18, "inputs" | "outputs" | "type_import" | "folder">>; result: undefined };
-    "default:ng-directive": { input: Omit<Input19, "folder"> & Partial<Pick<Input19, "folder">>; result: undefined };
-    "default:ng-feature-route": { input: Omit<Input20, "registration" | "mount"> & Partial<Pick<Input20, "registration" | "mount">>; result: undefined };
-    "default:ng-service": { input: Omit<Input21, "fields" | "folder"> & Partial<Pick<Input21, "fields" | "folder">>; result: undefined };
-    "default:web-context": { input: Input22; result: undefined };
+    "default:docs-narrative": { input: Input8; result: Result8 };
+    "default:docs-rules-index": { input: Omit<Input9, "slice"> & Partial<Pick<Input9, "slice">>; result: undefined };
+    "default:docs-structure": { input: Input10; result: Result10 };
+    "default:hex-bounded-context": { input: Input11; result: undefined };
+    "default:hex-context-docs": { input: Input12; result: undefined };
+    "default:hex-driven-port": { input: Input13; result: undefined };
+    "default:hex-postgres-adapter": { input: Input14; result: undefined };
+    "default:hex-route": { input: Omit<Input15, "path"> & Partial<Pick<Input15, "path">>; result: undefined };
+    "default:hex-slice": { input: Input16; result: undefined };
+    "default:hex-subdomain": { input: Omit<Input17, "slice"> & Partial<Pick<Input17, "slice">>; result: undefined };
+    "default:hex-use-case": { input: Input18; result: undefined };
+    "default:ng-api-client": { input: Omit<Input19, "api_context" | "use_cases"> & Partial<Pick<Input19, "api_context" | "use_cases">>; result: undefined };
+    "default:ng-component": { input: Omit<Input20, "inputs" | "outputs" | "type_import" | "folder"> & Partial<Pick<Input20, "inputs" | "outputs" | "type_import" | "folder">>; result: undefined };
+    "default:ng-directive": { input: Omit<Input21, "folder"> & Partial<Pick<Input21, "folder">>; result: undefined };
+    "default:ng-feature-route": { input: Omit<Input22, "registration" | "mount"> & Partial<Pick<Input22, "registration" | "mount">>; result: undefined };
+    "default:ng-service": { input: Omit<Input23, "fields" | "folder"> & Partial<Pick<Input23, "fields" | "folder">>; result: undefined };
+    "default:web-context": { input: Input24; result: undefined };
   }
 }
