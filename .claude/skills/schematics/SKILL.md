@@ -54,7 +54,7 @@ All schematics run on `@pbuilder/sdk` 0.38.0; the SDK 0.3.1 versions are at the 
 ## Backend workflow: docs first
 
 1. `hex-context-docs` writes `docs/<ctx>/` (README with classification, context map and subdomains, glossary, a `domain-model.md` and `flows.md` per subdomain). It is the only schematic that writes docs.
-2. A human fills `domain-model.md` (tables `Business rules`, `Use cases`, `Driven ports`, `Driving adapters`) and writes each use case's `.feature` next to it. A missing `.feature` is an error: write the contract by hand.
+2. The `ddd-design` skill runs the discovery with the person and fills `domain-model.md` (tables `Business rules`, `Use cases`, `Domain events`, `Driven ports`, `Driving adapters`) and each use case's `.feature` next to it; the `ddd-docs-review` skill reviews them before step 3. A missing `.feature` is an error: write the contract by hand.
    - A driven port to a system we do not own (a payment gateway, say) cites that system's official docs in its `Driven ports` row, written with the table and before any code. The fake copies those documented semantics, not our guess of them. `schematics/_shared/docs.fitness.test.ts` refuses an adapter cell that is neither `Memory` nor `@<context>` when its row has no source link, and `Source` edits are checked there too: a rule edited after its Source was recorded must update the Source (`amended <date>`).
 3. `hex-bounded-context` creates the lib from the README.
 4. `hex-subdomain` generates slice, ports, use cases and routes from those tables, for one subdomain (`--slice`) or all of them. It is idempotent: after a doc change, run it again and only new rows appear. Use the leaves (`hex-slice`, `hex-driven-port`, `hex-use-case`, `hex-route`) to add a single piece.
