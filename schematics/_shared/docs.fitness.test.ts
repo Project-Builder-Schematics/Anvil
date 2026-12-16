@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
+  logEntries,
   ruleIdViolations,
   scenarioViolations,
   staleSources,
@@ -130,6 +131,22 @@ describe('an assumed rule and the @draft tag', () => {
     );
 
     expect(scenarioViolations(assumed, [ok])).toEqual([]);
+  });
+});
+
+describe('the commits that changed a file, renames followed', () => {
+  const a = 'a'.repeat(40);
+  const m = 'b'.repeat(40);
+  const c = 'c'.repeat(40);
+
+  it('pairs each commit with the path the file had in it, a merge with no name line included', () => {
+    const log = `${a}\n\ndocs/x/design/domain-model.md\n${m}\n${c}\n\ndocs/x/domain-model.md\n`;
+
+    expect(logEntries(log, 'docs/x/design/domain-model.md')).toEqual([
+      { sha: a, path: 'docs/x/design/domain-model.md' },
+      { sha: m, path: 'docs/x/design/domain-model.md' },
+      { sha: c, path: 'docs/x/domain-model.md' },
+    ]);
   });
 });
 
@@ -304,23 +321,19 @@ const git = (...args: string[]): string => {
 /** The file's versions, newest first, working tree included; a version equal to the next one is dropped. */
 const history = (path: string): { model: string }[] => {
   const rel = path.slice(root.length + 1);
-  const log = git('log', '--follow', '--name-only', '--format=%H', '--', rel)
-    .split('\n')
-    .filter(Boolean);
   const versions = [
     readFileSync(path, 'utf8'),
-    ...log.flatMap((line, i) =>
-      /^[0-9a-f]{40}$/.test(line)
-        ? [git('show', `${line}:${log[i + 1] ?? rel}`)]
-        : [],
-    ),
+    ...logEntries(
+      git('log', '--follow', '--name-only', '--format=%H', '--', rel),
+      rel,
+    ).map(({ sha, path: then }) => git('show', `${sha}:${then}`)),
   ];
   return versions
     .filter((text, i) => text !== versions[i - 1])
     .map((text) => ({ model: text }));
 };
 
-const featuresNextTo = (modelPath: string): Feature[] => {
+const rulesOf = (modelPath: string): Feature[] => {
   const dir = join(modelPath, '../../rules');
   return readdirSync(dir)
     .filter((name) => name.endsWith('.feature'))
@@ -340,7 +353,7 @@ describe('the docs of this repo', () => {
   it('has a corpus the checks can bite on', () => {
     const rules = models.flatMap(({ text }) => table(text, 'Business rules'));
     const scenarios = models
-      .flatMap(({ full }) => featuresNextTo(full))
+      .flatMap(({ full }) => rulesOf(full))
       .flatMap(({ text }) => text.match(/^\s*Scenario/gm) ?? []);
     const ports = models.flatMap(({ text }) => table(text, 'Driven ports'));
 
@@ -358,7 +371,7 @@ describe('the docs of this repo', () => {
   });
 
   it('keeps every rule ID in one scheme', () => {
-    const features = models.flatMap(({ full }) => featuresNextTo(full));
+    const features = models.flatMap(({ full }) => rulesOf(full));
 
     expect(ruleIdViolations(models, features).map((v) => v.message)).toEqual(
       [],
@@ -367,7 +380,7 @@ describe('the docs of this repo', () => {
 
   it('keeps assumed rules and @draft scenarios in step', () => {
     const bad = models.flatMap(({ text, full }) =>
-      scenarioViolations(text, featuresNextTo(full)),
+      scenarioViolations(text, rulesOf(full)),
     );
 
     expect(bad).toEqual([]);

@@ -26,7 +26,7 @@ const readme = (...subdomains: string[]) =>
     '| --- | --- |',
     ...subdomains.map((s, i) =>
       subdomains.length > 1
-        ? `| [${s}](${s}/domain-model.md) | r${i} |`
+        ? `| [${s}](${s}/design/domain-model.md) | r${i} |`
         : `| [${s}](design/domain-model.md) | r |`,
     ),
     '',

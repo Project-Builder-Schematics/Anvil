@@ -3,6 +3,7 @@ import { posix, resolve } from 'node:path';
 import { find, glob } from '@pbuilder/sdk/commons';
 import { DOMAIN_MODEL, RULES } from '../_shared/lib.ts';
 import {
+  logEntries,
   ruleIdViolations,
   scenarioViolations,
   staleSources,
@@ -54,17 +55,12 @@ const history = (path: string, working: string): { model: string }[] => {
     });
     return exitCode === 0 ? stdout.toString() : undefined;
   };
-  const lines =
-    git('log', '--follow', '--name-only', '--format=%H', '--', path)
-      ?.split('\n')
-      .filter(Boolean) ?? [];
   const versions = [
     working,
-    ...lines.flatMap((line, i, all) =>
-      /^[0-9a-f]{40}$/.test(line)
-        ? [git('show', `${line}:${all[i + 1] ?? path}`) ?? '']
-        : [],
-    ),
+    ...logEntries(
+      git('log', '--follow', '--name-only', '--format=%H', '--', path) ?? '',
+      path,
+    ).map(({ sha, path: then }) => git('show', `${sha}:${then}`) ?? ''),
   ];
   return versions
     .filter((text, i) => text !== versions[i - 1])

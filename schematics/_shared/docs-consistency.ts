@@ -227,3 +227,23 @@ export const ruleIdViolations = (
   }
   return found;
 };
+
+/**
+ * `git log --follow --name-only --format=%H` → each commit with the path the file had in it, newest
+ * first. A merge prints no name line, so it keeps the path of the newer entry.
+ */
+export const logEntries = (
+  log: string,
+  path: string,
+): { sha: string; path: string }[] => {
+  const entries: { sha: string; path: string }[] = [];
+  for (const line of log.split('\n').filter(Boolean)) {
+    if (/^[0-9a-f]{40}$/.test(line))
+      entries.push({ sha: line, path: entries.at(-1)?.path ?? path });
+    else {
+      const last = entries.at(-1);
+      if (last) last.path = line;
+    }
+  }
+  return entries;
+};
