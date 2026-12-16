@@ -98,18 +98,20 @@ describe('hex-context-docs: files', () => {
     );
   });
 
-  it('writes a domain model with the four empty tables the generators read', async () => {
+  it('writes a domain model with the five empty tables the generators read', async () => {
     const model = (await go()).tree.get(MODEL) ?? '';
 
     expect(model).toContain('| # | Rule | Source |');
     expect(model).toContain(
       '| Use case | Command | Result | Driven ports | Feature |',
     );
+    expect(model).toContain('| Event | Published when | Payload | Consumers |');
     expect(model).toContain('| Port | Answers | Adapter today | Contract |');
     expect(model).toContain('| Route | Use case | Answers | Caller |');
     for (const heading of [
       'Business rules',
       'Use cases',
+      'Domain events',
       'Driven ports',
       'Driving adapters',
     ])

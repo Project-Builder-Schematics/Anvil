@@ -60,6 +60,11 @@ const model = [
   '| Use case | Command | Result | Driven ports | Feature |',
   '| --- | --- | --- | --- | --- |',
   '',
+  '## Domain events',
+  '',
+  '| Event | Published when | Payload | Consumers |',
+  '| --- | --- | --- | --- |',
+  '',
   '## Driven ports',
   '',
   '| Port | Answers | Adapter today | Contract |',
@@ -199,6 +204,21 @@ describe('docs-structure', () => {
       ]);
     });
 
+    it('reports a domain model without its Domain events section', async () => {
+      const text = model.replace('## Domain events', '## Events');
+      expect(
+        await run({ ...inline, 'docs/billing/domain-model.md': text }),
+      ).toEqual([
+        finding({
+          rule: 'docs-section-missing',
+          path: 'docs/billing/domain-model.md',
+          range: { start: { line: 1, column: 1 } },
+          message:
+            'docs/billing/domain-model.md has no "## Domain events" section',
+        }),
+      ]);
+    });
+
     it('reports the context glossary of a nested context without its Subdomains section', async () => {
       const text = nestedGlossary.replace('## Subdomains', '## Index');
       expect(
@@ -226,6 +246,24 @@ describe('docs-structure', () => {
           range: { start: { line: 20, column: 1 } },
           message:
             'The Business rules table in docs/billing/domain-model.md lacks the column "Source"',
+        }),
+      ]);
+    });
+
+    it('reports a Domain events table without its Consumers column', async () => {
+      const text = model.replace(
+        '| Event | Published when | Payload | Consumers |',
+        '| Event | Published when | Payload |',
+      );
+      expect(
+        await run({ ...inline, 'docs/billing/domain-model.md': text }),
+      ).toEqual([
+        finding({
+          rule: 'docs-column-missing',
+          path: 'docs/billing/domain-model.md',
+          range: { start: { line: 30, column: 1 } },
+          message:
+            'The Domain events table in docs/billing/domain-model.md lacks the column "Consumers"',
         }),
       ]);
     });
@@ -260,7 +298,7 @@ describe('docs-structure', () => {
       ).toEqual([
         [
           'docs-column-missing',
-          28,
+          33,
           'The Driven ports table in docs/billing/domain-model.md lacks the columns "Port", "Answers", "Adapter today", "Contract"',
         ],
       ]);

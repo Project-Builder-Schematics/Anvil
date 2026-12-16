@@ -53,6 +53,13 @@ One row per use case; `Feature` links the `.feature` written next to this file b
 | `ChargePayment` | `{ orderId, amount, currency, paymentMethodToken }` | `{ orderId, status, amount, currency }` | `Payments`, `PaymentGateway` | [charge-payment.feature](charge-payment.feature) |
 | `RefundPayment` | `{ orderId }`                                       | `{ orderId, status, amount, currency }` | `Payments`                   | [refund-payment.feature](refund-payment.feature) |
 
+## Domain events
+
+| Event | Published when | Payload | Consumers |
+| ----- | -------------- | ------- | --------- |
+
+None.
+
 ## Driven ports
 
 `Adapter today` starts with `Memory` or `@<context>` (another context's barrel). `Contract` is the invariant every implementation keeps, in-memory or real.

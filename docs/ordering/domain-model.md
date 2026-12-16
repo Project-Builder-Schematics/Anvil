@@ -66,6 +66,13 @@ One row per use case; `Feature` links the `.feature` written next to this file b
 | `CancelOrder`  | `{ orderId }`                      | `{ orderId, status }`        | `OrderRepository`, `DomainEvents`                                | [cancel-order.feature](cancel-order.feature)     |
 | `GetOrder`     | `{ orderId }`                      | `{ orderId, status, lines }` | `OrderRepository`                                                | [get-order.feature](get-order.feature)           |
 
+## Domain events
+
+| Event            | Published when                          | Payload   | Consumers |
+| ---------------- | --------------------------------------- | --------- | --------- |
+| `OrderPaid`      | Rule 15: the order becomes `Paid`.      | `orderId` | none yet  |
+| `OrderCancelled` | Rule 15: the order becomes `Cancelled`. | `orderId` | none yet  |
+
 ## Driven ports
 
 `Adapter today` starts with `Memory` or `@<context>` (another context's barrel). `Contract` is the invariant every implementation keeps, in-memory or real.

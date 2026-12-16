@@ -31,6 +31,13 @@ One row per use case; `Feature` links the `.feature` written next to this file b
 | Use case | Command | Result | Driven ports | Feature |
 | -------- | ------- | ------ | ------------ | ------- |
 
+## Domain events
+
+| Event | Published when | Payload | Consumers |
+| ----- | -------------- | ------- | --------- |
+
+None.
+
 ## Driven ports
 
 `Adapter today` starts with `Memory` or `@<context>` (another context's barrel). `Contract` is the invariant every implementation keeps, in-memory or real.

@@ -56,6 +56,13 @@ One row per use case; `Feature` links the `.feature` written next to this file b
 
 `ReserveStock`, `ReleaseStock` and `CommitStock` have no route: ordering calls them through this context's barrel.
 
+## Domain events
+
+| Event | Published when | Payload | Consumers |
+| ----- | -------------- | ------- | --------- |
+
+None.
+
 ## Driven ports
 
 `Adapter today` starts with `Memory` or `@<context>` (another context's barrel). `Contract` is the invariant every implementation keeps, in-memory or real.
