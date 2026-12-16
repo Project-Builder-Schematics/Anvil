@@ -161,16 +161,27 @@ export default async (): Promise<Result> => {
       items.push(finding('docs-draft-mismatch', path, line, violation));
     }
 
-    for (const { name, line } of unownedScenarios(text, owners))
-      items.push(
-        finding(
-          'docs-scenario-owner',
-          path,
-          line,
-          `${path}: scenario "${name}" names no owner (${owners.map((o) => `@${o}`).join(' or ')})`,
-        ),
-      );
+    if (owners.length > 0)
+      for (const { name, line } of unownedScenarios(text, owners))
+        items.push(
+          finding(
+            'docs-scenario-owner',
+            path,
+            line,
+            `${path}: scenario "${name}" names no owner (${owners.map((o) => `@${o}`).join(' or ')})`,
+          ),
+        );
   }
+
+  if (owners.length === 0 && features.length > 0)
+    items.push(
+      finding(
+        'docs-scenario-owner',
+        'apps',
+        1,
+        'apps: no app folder with a project.json, so no scenario can name an owner',
+      ),
+    );
 
   for (const { path, line, message } of ruleIdViolations(features))
     items.push(finding('docs-rule-id', path, line, message));

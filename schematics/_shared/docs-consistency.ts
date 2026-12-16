@@ -48,7 +48,6 @@ export const staleSources = (history: Version[]): string[] => {
 };
 
 const featureScenario = /^\s*(?:Scenario Outline|Scenario|Example):\s*(.+)$/;
-const examplesLine = /^\s*(?:Examples|Scenarios):/;
 
 export interface ScenarioTags {
   name: string;
@@ -57,7 +56,7 @@ export interface ScenarioTags {
   /** The ID of the `Rule:` the scenario sits under. */
   rule: string | undefined;
   ruleTags: string[];
-  /** Feature, Rule, Scenario and Examples tags together. */
+  /** Feature, Rule and Scenario tags together; an Examples block's tags scope its rows, not the outline. */
   tags: string[];
 }
 
@@ -87,9 +86,6 @@ export const scenarioTags = (text: string): ScenarioTags[] => {
         ruleTags,
         tags: [...featureTags, ...ruleTags, ...tags],
       });
-      tags = [];
-    } else if (examplesLine.test(line)) {
-      found.at(-1)?.tags.push(...tags);
       tags = [];
     } else if (trimmed !== '') {
       tags = [];

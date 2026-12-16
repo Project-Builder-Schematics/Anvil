@@ -11,7 +11,7 @@ const APPS = {
 };
 
 const raw = (seed: Record<string, string>) =>
-  evaluate(factory, 'docs-consistency', seed);
+  evaluate(factory, 'docs-consistency', { ...APPS, ...seed });
 
 /** Runs the check with a current rules index in every rules folder of the seed, unless the seed brings its own. */
 const run = (seed: Record<string, string>) => {
@@ -26,7 +26,7 @@ const run = (seed: Record<string, string>) => {
       ],
     ),
   );
-  return raw({ ...APPS, ...indexes, ...seed });
+  return raw({ ...indexes, ...seed });
 };
 
 const MODEL = 'docs/billing/invoicing/design/domain-model.md';
@@ -293,11 +293,7 @@ describe('docs-scenario-owner', () => {
   });
 
   it('takes the owner from a Rule tag', async () => {
-    const text = owned(
-      ['Feature: pay'],
-      '  @api',
-      ...decided('    Scenario: a').split('\n').slice(0),
-    );
+    const text = owned(['Feature: pay'], '  @api', decided('    Scenario: a'));
     expect(await owners(text)).toEqual([]);
   });
 
@@ -309,7 +305,7 @@ describe('docs-scenario-owner', () => {
     expect(await owners(text)).toEqual([]);
   });
 
-  it('takes the owner from the Examples tag of an outline', async () => {
+  it('does not take an Examples tag for the owner of the outline', async () => {
     const text = owned(
       ['Feature: pay'],
       decided(
@@ -322,7 +318,30 @@ describe('docs-scenario-owner', () => {
         '        | 1 |',
       ),
     );
-    expect(await owners(text)).toEqual([]);
+    expect((await owners(text)).map(({ message }) => message)).toEqual([
+      `${FEATURE}: scenario "a <n>" names no owner (@api or @web)`,
+    ]);
+  });
+
+  it('reports once, on apps/, a workspace with no app to own the scenarios', async () => {
+    const text = owned(['Feature: pay'], decided('    Scenario: a'));
+    const found = await evaluate(factory, 'docs-consistency', {
+      [FEATURE]: text,
+      [`${FEATURE.replace(/[^/]*$/, '')}README.md`]: rulesTable([
+        { path: FEATURE, text },
+      ]),
+    });
+    expect(
+      found
+        .filter(({ rule }) => rule === 'docs-scenario-owner')
+        .map(({ path, message }) => ({ path, message })),
+    ).toEqual([
+      {
+        path: 'apps',
+        message:
+          'apps: no app folder with a project.json, so no scenario can name an owner',
+      },
+    ]);
   });
 
   it('reports, on the scenario, one that names no owner', async () => {
