@@ -142,14 +142,17 @@ export const subdomainNames = (readme: string): string[] =>
     ([cell = '']) => /^\[([^\]]+)\]/.exec(cell)?.[1] ?? cell,
   );
 
-/** `| 1 | text | Source |` rows → rules[1] = "text", backticks intact for `errorCodes`. */
-const numberedRules = (model: string): Map<number, string> =>
+/** A rule ID: the context's two-letter prefix and the rule's number, such as `OR-15`; unique in the repo. */
+export const RULE_ID = /(?<![\w-])[A-Z]{2}-\d+(?![\w-])/g;
+
+/** `| OR-1 | text | Source |` rows → rules.get('OR-1') = "text", backticks intact for `errorCodes`. */
+const numberedRules = (model: string): Map<string, string> =>
   new Map(
     [
       ...section(model, 'Business rules').matchAll(
-        /^\|\s*(\d+)\s*\|\s*(.+?)\s*\|[^|]*\|\s*$/gm,
+        /^\|\s*([A-Z]{2}-\d+)\s*\|\s*(.+?)\s*\|[^|]*\|\s*$/gm,
       ),
-    ].map((m) => [Number(m[1]), m[2] ?? '']),
+    ].map((m) => [m[1] ?? '', m[2] ?? '']),
   );
 
 const CODE = /`([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)`/g;
@@ -163,44 +166,38 @@ export const errorCodes = (model: string): string[] => {
   return [...codes];
 };
 
-/** Rule numbers of a citation: "2–3, 5" → [2, 3, 5]. */
-const citedRules = (list: string): number[] =>
-  list.split(',').flatMap((part) => {
-    const range = /^\s*(\d+)(?:\s*[–-]\s*(\d+))?\s*$/.exec(part);
-    if (!range)
-      throw new Error(
-        `"${part.trim()}" is not a rule number or a range such as 2–3`,
-      );
-    const from = Number(range[1]);
-    const to = Number(range[2] ?? from);
-    if (to < from)
-      throw new Error(`"${part.trim()}" is a range that ends before it starts`);
-    return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+/** Rule IDs of a citation: "OR-2, OR-5" → ['OR-2', 'OR-5']. */
+const citedRules = (list: string): string[] =>
+  list.split(',').map((part) => {
+    const id = part.trim();
+    if (!/^[A-Z]{2}-\d+$/.test(id))
+      throw new Error(`"${id}" is not a rule ID such as OR-2`);
+    return id;
   });
 
 /**
- * Error code → HTTP status, from the Driving adapters `Answers` cells: `422 rules 2–3`
- * gives the codes the business rules 2 and 3 name that status. A cell lists its statuses
- * separated by `·`.
+ * Error code → HTTP status, from the Driving adapters `Answers` cells: `422 OR-2, OR-3`
+ * gives the codes the business rules OR-2 and OR-3 name that status. A cell lists its statuses
+ * separated by `·`; a status with nothing after it is a plain answer.
  */
 export const errorStatuses = (model: string): Map<string, number> => {
   const rules = numberedRules(model);
   const statuses = new Map<string, number>();
   for (const [, , answers] of table(model, 'Driving adapters')) {
     for (const answer of (answers ?? '').split('·')) {
-      const cited = /^\s*([45]\d\d)\s+rules?\s+(\d[\d\s,–-]*)$/.exec(answer);
+      const cited = /^\s*([45]\d\d)\s+(\S.*?)\s*$/.exec(answer);
       if (!cited) continue;
       const status = Number(cited[1]);
-      for (const n of citedRules(cited[2] ?? '')) {
-        const rule = rules.get(n);
+      for (const id of citedRules(cited[2] ?? '')) {
+        const rule = rules.get(id);
         if (rule === undefined)
           throw new Error(
-            `${String(status)} cites rule ${String(n)}, which is not in the Business rules table`,
+            `${String(status)} cites ${id}, which is not in the Business rules table`,
           );
         const codes = [...rule.matchAll(CODE)];
         if (codes.length === 0)
           throw new Error(
-            `${String(status)} cites rule ${String(n)}, which names no error code`,
+            `${String(status)} cites ${id}, which names no error code`,
           );
         for (const [, code = ''] of codes) {
           const known = statuses.get(code);

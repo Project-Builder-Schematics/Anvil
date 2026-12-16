@@ -22,7 +22,7 @@ const model = (
     '',
     '| # | Rule | Source |',
     '| --- | --- | --- |',
-    ...rules.map(([n, text, source]) => `| ${n} | ${text} | ${source} |`),
+    ...rules.map(([n, text, source]) => `| BI-${n} | ${text} | ${source} |`),
     '',
     '## Driven ports',
     '',
@@ -39,7 +39,7 @@ describe('docs-source-stale', () => {
   // The real payments model has git history, which the factory reads from the repo holding the schematic.
   const real = 'docs/payments/domain-model.md';
   const committed = readFileSync(real, 'utf8');
-  const ruleOne = /^\| 1 +\| (.*?) +\|/m;
+  const ruleOne = /^\| PA-1 +\| (.*?) +\|/m;
 
   it('passes a model with no earlier version', async () => {
     expect(await run({ [MODEL]: model([[1, 'One.', 'decided']]) })).toEqual([]);
@@ -61,7 +61,7 @@ describe('docs-source-stale', () => {
         severity: 'error',
         path: real,
         range: { start: { line, column: 1 } },
-        message: `${real}: rule 1 changed after its Source was recorded`,
+        message: `${real}: PA-1 changed after its Source was recorded`,
         source: 'default:docs-consistency',
       },
     ]);
@@ -76,9 +76,9 @@ describe('docs-draft-mismatch', () => {
 
   it('passes a draft scenario under an assumed rule and a plain one under a decided rule', async () => {
     const ok = feature(
-      'Rule: Rule 1 - Decided.',
+      'Rule: BI-1 Decided.',
       '  Scenario: a',
-      '  Rule: Rule 2 - Assumed.',
+      '  Rule: BI-2 Assumed.',
       '  @draft',
       '  Scenario: b',
     );
@@ -87,7 +87,7 @@ describe('docs-draft-mismatch', () => {
   });
 
   it('reports, on the scenario, a plain scenario under an assumed rule', async () => {
-    const bad = feature('Rule: Rule 2 - Assumed.', '  Scenario: b');
+    const bad = feature('Rule: BI-2 Assumed.', '  Scenario: b');
 
     expect(await run({ [MODEL]: assumed, [FEATURE]: bad })).toEqual([
       {
@@ -95,14 +95,14 @@ describe('docs-draft-mismatch', () => {
         severity: 'error',
         path: FEATURE,
         range: { start: { line: 4, column: 1 } },
-        message: `${FEATURE}: scenario "b" is not @draft but rule 2 is assumed`,
+        message: `${FEATURE}: scenario "b" is not @draft but BI-2 is assumed`,
         source: 'default:docs-consistency',
       },
     ]);
   });
 
   it('reports, on the scenario, a draft scenario under a decided rule', async () => {
-    const bad = feature('Rule: Rule 1 - Decided.', '  @draft', '  Scenario: a');
+    const bad = feature('Rule: BI-1 Decided.', '  @draft', '  Scenario: a');
 
     expect(await run({ [MODEL]: assumed, [FEATURE]: bad })).toEqual([
       {
@@ -110,7 +110,7 @@ describe('docs-draft-mismatch', () => {
         severity: 'error',
         path: FEATURE,
         range: { start: { line: 5, column: 1 } },
-        message: `${FEATURE}: scenario "a" is @draft but rule 1 is not assumed`,
+        message: `${FEATURE}: scenario "a" is @draft but BI-1 is not assumed`,
         source: 'default:docs-consistency',
       },
     ]);
@@ -125,13 +125,13 @@ describe('docs-confirmation-mismatch', () => {
 
   it('passes a sentence that agrees with the Source column', async () => {
     const prose =
-      'Rule 1 was approved by the user; rule 2 waits for the user to confirm it.';
+      'BI-1 was approved by the user; BI-2 waits for the user to confirm it.';
 
     expect(await run({ [MODEL]: model(rules, { prose }) })).toEqual([]);
   });
 
   it('reports, on the sentence, a rule said to be approved that is assumed', async () => {
-    const prose = 'Rules 1 and 2 were approved by the user.';
+    const prose = 'BI-1 and BI-2 were approved by the user.';
 
     expect(await run({ [MODEL]: model(rules, { prose }) })).toEqual([
       {
@@ -139,7 +139,7 @@ describe('docs-confirmation-mismatch', () => {
         severity: 'error',
         path: MODEL,
         range: { start: { line: 5, column: 1 } },
-        message: `${MODEL}: "Rules 1 and 2 were approved by the user" says rules 2 are confirmed but they are assumed`,
+        message: `${MODEL}: "BI-1 and BI-2 were approved by the user" says BI-2 are confirmed but they are assumed`,
         source: 'default:docs-consistency',
       },
     ]);
@@ -167,6 +167,26 @@ describe('docs-port-unsourced', () => {
         path: MODEL,
         range: { start: { line: 14, column: 1 } },
         message: `${MODEL}: port Gateway is not Memory or a context barrel and its row cites no source`,
+        source: 'default:docs-consistency',
+      },
+    ]);
+  });
+});
+
+describe('docs-rule-id', () => {
+  it('reports, on its Rule line, a feature rule the table does not number', async () => {
+    const seed = {
+      [MODEL]: model([[1, 'Decided.', 'decided']]),
+      [FEATURE]: feature('  Rule: BI-7 Missing.', '', '    Scenario: a'),
+    };
+
+    expect(await run(seed)).toEqual([
+      {
+        rule: 'docs-rule-id',
+        severity: 'error',
+        path: FEATURE,
+        range: { start: { line: 3, column: 1 } },
+        message: `${FEATURE}: BI-7 is not in the Business rules table of billing`,
         source: 'default:docs-consistency',
       },
     ]);

@@ -22,8 +22,8 @@ const model = `# Ordering — domain model
 
 | # | Rule | Source |
 | --- | --- | --- |
-| 2 | Quantity is from 1 to 99, else \`QUANTITY_OUT_OF_RANGE\`. | decided |
-| 9 | A command that names a missing order is refused with \`ORDER_NOT_FOUND\`. | decided |
+| OR-2 | Quantity is from 1 to 99, else \`QUANTITY_OUT_OF_RANGE\`. | decided |
+| OR-9 | A command that names a missing order is refused with \`ORDER_NOT_FOUND\`. | decided |
 
 ## Use cases
 
@@ -43,10 +43,10 @@ const model = `# Ordering — domain model
 | Route | Use case | Answers | Caller |
 | --- | --- | --- | --- |
 | \`POST /orders\` | \`CreateOrder\` | 201 | public |
-| \`POST /orders/:orderId/lines\` | \`AddOrderLine\` | 200 · 404 rule 9 · 422 rule 2 | public |
-| \`POST /orders/:orderId/place\` | \`PlaceOrder\` | 200 · 404 rule 9 | public |
-| \`POST /orders/:orderId/cancel\` | \`CancelOrder\` | 200 · 404 rule 9 | public |
-| \`GET /orders/:orderId\` | \`GetOrder\` | 200 · 404 rule 9 | public |
+| \`POST /orders/:orderId/lines\` | \`AddOrderLine\` | 200 · 404 OR-9 · 422 OR-2 | public |
+| \`POST /orders/:orderId/place\` | \`PlaceOrder\` | 200 · 404 OR-9 | public |
+| \`POST /orders/:orderId/cancel\` | \`CancelOrder\` | 200 · 404 OR-9 | public |
+| \`GET /orders/:orderId\` | \`GetOrder\` | 200 · 404 OR-9 | public |
 `;
 
 const readme = `# Ordering
@@ -282,7 +282,7 @@ describe('ng-api-client', () => {
 
 | # | Rule | Source |
 | --- | --- | --- |
-| 5 | An unstocked product is \`PRODUCT_NOT_STOCKED\`. | decided |
+| IN-5 | An unstocked product is \`PRODUCT_NOT_STOCKED\`. | decided |
 
 ## Use cases
 
@@ -296,7 +296,7 @@ describe('ng-api-client', () => {
 | Route | Use case | Answers | Caller |
 | --- | --- | --- | --- |
 | \`PUT /stock/:productId\` | \`SetStockLevel\` | 200 | public |
-| \`GET /stock/:productId\` | \`GetStockLevel\` | 200 · 404 rule 5 | public |
+| \`GET /stock/:productId\` | \`GetStockLevel\` | 200 · 404 IN-5 | public |
 `,
       'libs/web/shop/data-access/src/index.ts': '',
     };
@@ -402,7 +402,7 @@ describe('ng-api-client', () => {
       const message = await refusal(
         withModel(
           model.replace(
-            '| `GET /orders/:orderId` | `GetOrder` | 200 · 404 rule 9 | public |',
+            '| `GET /orders/:orderId` | `GetOrder` | 200 · 404 OR-9 | public |',
             '| `GET /orders/:orderId` | `GetOrder` | 200 | public |\n| `GET /orders/:orderId/again` | `GetOrder` | 200 | public |',
           ),
         ),

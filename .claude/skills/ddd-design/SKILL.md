@@ -69,7 +69,7 @@ Only after the person confirms, fill `domain-model.md`. The generators (`hex-sub
 
 - **Aggregates**: the invariant each one protects and the use cases that change it.
 - **Entities** and **Value objects**: attributes, validation (each validation cites a numbered rule), lifecycle. Every name is a glossary term first.
-- **Business rules**: `| # | Rule | Source |`, one sentence per rule, stating what is true.
+- **Business rules**: `| # | Rule | Source |`, one sentence per rule, stating what is true. `#` is the rule ID: the context's two-letter prefix and a number (`OR-15`), unique in the repo. Every citation, in prose, diagrams, `Answers` cells (`422 OR-2, OR-7`) and code comments, uses the ID.
   - Boundaries are spelled out (`<` vs `<=`). A precedence rule covers rules that can hold at once.
   - Error codes are CAPS tokens in backticks.
   - `Source` is earned, never guessed, in one of these forms:
@@ -86,7 +86,7 @@ Only after the person confirms, fill `domain-model.md`. The generators (`hex-sub
 
 Then read [references/tactical-checklist.md](references/tactical-checklist.md) against the doc, line by line. A miss is a hole to fill in the doc, never in code.
 
-Write one `.feature` per use case next to the model, with one `Rule: Rule N - <rule>` per business rule:
+Write one `.feature` per use case next to the model, with one `Rule: <ID> <rule>` per business rule (`Rule: OR-15 Ordering publishes OrderPaid`). A rule several use cases cover repeats in each of their features with the same ID and the same title:
 
 - Scenarios use the glossary's words and concrete values.
 - Cover the boundary of every count or time rule, and every precedence rule.

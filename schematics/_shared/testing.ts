@@ -140,8 +140,8 @@ export const invoicingModel = `# Invoicing — domain model
 
 | # | Rule | Source |
 | --- | --- | --- |
-| 1 | An invoice without lines is rejected with \`LINES_REQUIRED\`. | decided |
-| 2 | An invoice for an unknown customer is rejected with \`CUSTOMER_UNKNOWN\`. | assumed |
+| BI-1 | An invoice without lines is rejected with \`LINES_REQUIRED\`. | decided |
+| BI-2 | An invoice for an unknown customer is rejected with \`CUSTOMER_UNKNOWN\`. | assumed |
 
 ## Use cases
 
@@ -162,7 +162,7 @@ export const invoicingModel = `# Invoicing — domain model
 
 | Route | Use case | Answers | Caller |
 | --- | --- | --- | --- |
-| \`POST /invoices\` | \`IssueInvoice\` | 201 · 422 rule 1 | token |
+| \`POST /invoices\` | \`IssueInvoice\` | 201 · 422 BI-1 | token |
 | \`DELETE /invoices/:invoiceId\` | \`VoidInvoice\` | 204 | token |
 `;
 

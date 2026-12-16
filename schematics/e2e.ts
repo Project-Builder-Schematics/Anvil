@@ -49,8 +49,8 @@ try {
   const model = readFileSync(`${docs}/domain-model.md`, 'utf8').replace(
     '| Route | Use case | Answers | Caller |\n| ----- | -------- | ------- | ------ |\n',
     (header) =>
-      `${header}| \`POST /charges\` | \`ChargePayment\` | 201 · 422 rules 1, 6 · 402 rule 3 | public |\n` +
-      `| \`POST /charges/:orderId/refund\` | \`RefundPayment\` | 200 · 409 rule 4 | public |\n`,
+      `${header}| \`POST /charges\` | \`ChargePayment\` | 201 · 422 PA-1, PA-6 · 402 PA-3 | public |\n` +
+      `| \`POST /charges/:orderId/refund\` | \`RefundPayment\` | 200 · 409 PA-4 | public |\n`,
   );
   writeFileSync(`${docs}/domain-model.md`, model);
 

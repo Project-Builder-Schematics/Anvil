@@ -66,8 +66,8 @@ const withoutCodes = (): Record<string, string> => ({
   ...prepared(),
   [errors]: NO_CODES,
   [`${DOCS}/domain-model.md`]: invoicingModel
-    .replace(/\| 1 \|.*\n\| 2 \|.*\n/, '')
-    .replace('201 · 422 rule 1', '201'),
+    .replace(/\| BI-1 \|.*\n\| BI-2 \|.*\n/, '')
+    .replace('201 · 422 BI-1', '201'),
 });
 
 describe('hex-route', () => {
@@ -328,22 +328,22 @@ describe('hex-route', () => {
 
 | # | Rule | Source |
 | --- | --- | --- |
-| 1 | No lines: \`LINES_REQUIRED\`. | decided |
-| 2 | Unknown customer: \`CUSTOMER_UNKNOWN\`. | decided |
-| 3 | No such invoice: \`INVOICE_NOT_FOUND\`. | decided |
-| 4 | Already void: \`ALREADY_VOID\`. | decided |
-| 5 | Not cited by any route: \`NEVER_ANSWERED\`. | decided |
+| BI-1 | No lines: \`LINES_REQUIRED\`. | decided |
+| BI-2 | Unknown customer: \`CUSTOMER_UNKNOWN\`. | decided |
+| BI-3 | No such invoice: \`INVOICE_NOT_FOUND\`. | decided |
+| BI-4 | Already void: \`ALREADY_VOID\`. | decided |
+| BI-5 | Not cited by any route: \`NEVER_ANSWERED\`. | decided |
 
 ## Use cases`,
         )
-        .replace('| 201 · 422 rule 1 |', `| ${post} |`)
+        .replace('| 201 · 422 BI-1 |', `| ${post} |`)
         .replace('| 204 |', `| ${del} |`);
 
     it('maps each code to the status of the Answers cell that cites its rule, ranges and lists included', async () => {
       const { tree, error } = await go(
         {},
         withModel(
-          rules('201 · 400 · 422 rules 1–2', '204 · 404 rule 3 · 409 rule 4'),
+          rules('201 · 400 · 422 BI-1, BI-2', '204 · 404 BI-3 · 409 BI-4'),
         ),
       );
 
@@ -403,7 +403,7 @@ describe('hex-route', () => {
         {
           ...after(seed, first.tree),
           [`${DOCS}/domain-model.md`]: rules(
-            '201 · 409 rule 1 · 404 rule 2',
+            '201 · 409 BI-1 · 404 BI-2',
             '204',
           ),
         },
@@ -418,14 +418,14 @@ describe('hex-route', () => {
     });
 
     it('drops the statuses the docs no longer cite on a re-run', async () => {
-      const seed = withModel(rules('201 · 422 rules 1–2', '204'));
+      const seed = withModel(rules('201 · 422 BI-1, BI-2', '204'));
       const first = await go({}, seed);
 
       const { tree, error } = await go(
         {},
         {
           ...after(seed, first.tree),
-          [`${DOCS}/domain-model.md`]: rules('201 · 409 rule 1', '204'),
+          [`${DOCS}/domain-model.md`]: rules('201 · 409 BI-1', '204'),
         },
       );
 
@@ -497,7 +497,7 @@ describe('hex-route', () => {
     it('refuses a code two Answers cells map to different statuses', async () => {
       const { tree, error } = await go(
         {},
-        withModel(rules('201 · 422 rule 1', '204 · 409 rule 1')),
+        withModel(rules('201 · 422 BI-1', '204 · 409 BI-1')),
       );
 
       expect(String(error)).toContain(
@@ -509,10 +509,10 @@ describe('hex-route', () => {
     it('refuses an Answers cell that cites a rule the model does not have', async () => {
       const { error } = await go(
         {},
-        withModel(rules('201 · 422 rule 9', '204')),
+        withModel(rules('201 · 422 BI-9', '204')),
       );
 
-      expect(String(error)).toContain('rule 9');
+      expect(String(error)).toContain('BI-9');
     });
 
     it('is not generated for a slice without error codes', async () => {

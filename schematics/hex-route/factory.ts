@@ -102,7 +102,7 @@ ${name}(${inputs.map((i) => `@${i.decorator}({ schema: ${i.schema} }) ${i.variab
 const importLine = (names: string[], from: string): string =>
   `import { ${names.join(', ')} } from '${from}';`;
 
-/** The first 2xx of an Answers cell: `201 · 422 rule 1` → 201. */
+/** The first 2xx of an Answers cell: `201 · 422 BI-1` → 201. */
 const successStatus = (answers: string, method: string): number =>
   Number(
     answers

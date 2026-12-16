@@ -204,7 +204,7 @@ describe('domain model tables', () => {
     '',
     '| # | Rule | Source |',
     '| --- | --- | --- |',
-    '| 1 | A campaign without a budget is rejected with `BUDGET_REQUIRED`. | decided |',
+    '| MA-1 | A campaign without a budget is rejected with `BUDGET_REQUIRED`. | decided |',
     '',
     '## Use cases',
     '',
@@ -239,7 +239,7 @@ describe('domain model tables', () => {
   it('lists the error codes the rules name, once each, in order', () => {
     const twice = model.replace(
       '| decided |',
-      '| decided |\n| 2 | Again `BUDGET_REQUIRED`, or `CAMPAIGN_CLOSED`. | decided |',
+      '| decided |\n| MA-2 | Again `BUDGET_REQUIRED`, or `CAMPAIGN_CLOSED`. | decided |',
     );
 
     expect(errorCodes(twice)).toEqual(['BUDGET_REQUIRED', 'CAMPAIGN_CLOSED']);
@@ -253,11 +253,11 @@ describe('errorStatuses', () => {
       '',
       '| # | Rule | Source |',
       '| --- | --- | --- |',
-      '| 1 | One: `ONE_FAILED`. | decided |',
-      '| 2 | Two: `TWO_FAILED`. | decided |',
-      '| 3 | Three: `THREE_FAILED`. | decided |',
-      '| 4 | Four: `FOUR_FAILED`. | decided |',
-      '| 5 | Five names no code. | decided |',
+      '| MA-1 | One: `ONE_FAILED`. | decided |',
+      '| MA-2 | Two: `TWO_FAILED`. | decided |',
+      '| MA-3 | Three: `THREE_FAILED`. | decided |',
+      '| MA-4 | Four: `FOUR_FAILED`. | decided |',
+      '| MA-5 | Five names no code. | decided |',
       '',
       '## Driving adapters',
       '',
@@ -268,8 +268,8 @@ describe('errorStatuses', () => {
     ].join('\n');
   const statuses = (answers: string) => [...errorStatuses(model(answers))];
 
-  it('maps the codes of the cited rules, ranges and lists included', () => {
-    expect(statuses('201 · 422 rules 1–2, 4 · 404 rule 3')).toEqual([
+  it('maps the codes of the cited rules, lists included', () => {
+    expect(statuses('201 · 422 MA-1, MA-2, MA-4 · 404 MA-3')).toEqual([
       ['ONE_FAILED', 422],
       ['TWO_FAILED', 422],
       ['FOUR_FAILED', 422],
@@ -278,7 +278,7 @@ describe('errorStatuses', () => {
   });
 
   it('reads each status on its own, so a cell never runs one citation into the next', () => {
-    expect(statuses('422 rule 1 · 409 rule 2 · 404 rule 3')).toEqual([
+    expect(statuses('422 MA-1 · 409 MA-2 · 404 MA-3')).toEqual([
       ['ONE_FAILED', 422],
       ['TWO_FAILED', 409],
       ['THREE_FAILED', 404],
@@ -289,23 +289,25 @@ describe('errorStatuses', () => {
     expect(statuses('200 · 400 · 404')).toEqual([]);
   });
 
-  it('refuses a citation of a rule that names no error code, alone or inside a range', () => {
-    expect(() => statuses('422 rule 5')).toThrow(
-      '422 cites rule 5, which names no error code',
+  it('refuses a citation of a rule that names no error code, alone or in a list', () => {
+    expect(() => statuses('422 MA-5')).toThrow(
+      '422 cites MA-5, which names no error code',
     );
-    expect(() => statuses('422 rules 3–5')).toThrow(
-      '422 cites rule 5, which names no error code',
+    expect(() => statuses('422 MA-3, MA-4, MA-5')).toThrow(
+      '422 cites MA-5, which names no error code',
     );
   });
 
-  it('refuses a citation that is not a rule number or a range', () => {
-    expect(() => statuses('422 rules 3–2')).toThrow('3–2');
-    expect(() => statuses('422 rules 1,, 2')).toThrow('"" is not a rule');
+  it('refuses a citation that is not a rule ID, the old rule numbers included', () => {
+    expect(() => statuses('422 rules 1, 2')).toThrow(
+      '"rules 1" is not a rule ID',
+    );
+    expect(() => statuses('422 MA-1,, MA-2')).toThrow('"" is not a rule ID');
   });
 
   it('refuses a rule the model does not have and a code answered two ways', () => {
-    expect(() => statuses('422 rule 9')).toThrow('rule 9');
-    expect(() => statuses('422 rule 1 · 409 rule 1')).toThrow(
+    expect(() => statuses('422 MA-9')).toThrow('MA-9');
+    expect(() => statuses('422 MA-1 · 409 MA-1')).toThrow(
       'ONE_FAILED is answered 422 and 409',
     );
   });

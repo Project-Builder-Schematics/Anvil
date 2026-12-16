@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { find, glob } from '@pbuilder/sdk/commons';
 import { DOMAIN_MODEL } from '../_shared/lib.ts';
 import {
+  ruleIdViolations,
   scenarioViolations,
   staleSources,
   statusViolations,
@@ -87,7 +88,7 @@ export default async (): Promise<Result> => {
             rules,
             rowStarting(new RegExp(`^\\|\\s*${rule}\\s*\\|`)),
           ),
-          `${path}: rule ${rule} changed after its Source was recorded`,
+          `${path}: ${rule} changed after its Source was recorded`,
         ),
       );
     }
@@ -149,6 +150,29 @@ export default async (): Promise<Result> => {
         );
       }
     }
+  }
+  const read = async (paths: { path: string }[]) =>
+    Promise.all(
+      paths
+        .map(({ path }) => path)
+        .sort((a, b) => a.localeCompare(b))
+        .map(async (path) => ({ path, text: (await find(path).read()) ?? '' })),
+    );
+  const texts = await read([...models, ...features]);
+  for (const { path, id, message } of ruleIdViolations(
+    texts.filter(({ path }) => path.endsWith(DOMAIN_MODEL)),
+    texts.filter(({ path }) => path.endsWith('.feature')),
+  )) {
+    const lines = texts.find((t) => t.path === path)?.text.split('\n') ?? [];
+    const at = new RegExp(`(?<![\\w-])${id}(?![\\w-])`);
+    items.push(
+      finding(
+        'docs-rule-id',
+        path,
+        lineWhere(lines, -1, (l) => at.test(l)),
+        message,
+      ),
+    );
   }
   return { items };
 };

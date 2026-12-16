@@ -204,7 +204,7 @@ Evaluator. Reports a context under `docs/` whose docs lack the structure `hex-co
 
 ### `docs-consistency`
 
-Evaluator. Reports, with file and line, what `_shared/docs-consistency.ts` finds: a business rule whose text changed after its Source was recorded (read from git history), an assumed rule without its `@draft` scenario or a `@draft` scenario without an assumed rule, a sentence about confirmations that contradicts the Source column, and an external driven port that cites no source.
+Evaluator. Reports, with file and line, what `_shared/docs-consistency.ts` finds: a business rule whose text changed after its Source was recorded (read from git history), an assumed rule without its `@draft` scenario or a `@draft` scenario without an assumed rule, a sentence about confirmations that contradicts the Source column, an external driven port that cites no source, and a rule ID outside the scheme (`docs-rule-id`: one two-letter prefix per context, no prefix shared, an ID numbered once, a feature `Rule:` in its context's table, one title per ID).
 
 ### `docs-context-map`
 
