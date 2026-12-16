@@ -1,6 +1,9 @@
 Feature: Create order
 
+  @decided
   Rule: OR-1 An order starts as Draft with no lines
+    Source: decided
+    An order starts as `Draft` with no lines.
 
     Scenario: a new order is a draft without lines
       When an order is created

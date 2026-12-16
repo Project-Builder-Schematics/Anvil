@@ -6,7 +6,10 @@ Feature: Add order line
     And the catalog prices "cable" at 900 "EUR"
     And a draft order
 
+  @decided
   Rule: OR-2 Quantity is an integer from 1 to 99 inclusive
+    Source: decided
+    Quantity is an integer from 1 to 99 inclusive (`1 <= quantity <= 99`); any other value is refused with `QUANTITY_OUT_OF_RANGE`.
 
     Scenario: the lowest quantity is accepted
       When 1 of "keyboard" is added to the order
@@ -30,7 +33,10 @@ Feature: Add order line
       Then it is refused with "QUANTITY_OUT_OF_RANGE"
       And the order has no lines
 
+  @decided
   Rule: OR-3 Adding a product already in the order adds to that line
+    Source: decided
+    Adding a product already in the order adds to that line, and the sum must still satisfy OR-2 (`sum <= 99`); otherwise `QUANTITY_OUT_OF_RANGE`.
 
     Scenario: the same product again adds to its line
       When 2 of "keyboard" is added to the order
@@ -62,7 +68,10 @@ Feature: Add order line
         | keyboard | 1        | 4500 USD   |
         | mouse    | 2        | 2500 USD   |
 
+  @decided
   Rule: OR-4 Only a Draft order may change its lines
+    Source: decided
+    Only a `Draft` order may change its lines; any other order refuses with `ORDER_NOT_EDITABLE`.
 
     Scenario: a paid order refuses new lines
       Given 1 of "keyboard" is added to the order
@@ -80,7 +89,10 @@ Feature: Add order line
       Then it is refused with "ORDER_NOT_EDITABLE"
       And the order has no lines
 
+  @decided
   Rule: OR-5 The unit price is frozen when the line is added
+    Source: decided
+    The unit price is frozen when the line is added; a later change of the catalog price never touches it. An unknown product is refused with `PRODUCT_NOT_FOUND`.
 
     Scenario: a later price change does not touch the line
       Given 1 of "keyboard" is added to the order
@@ -95,7 +107,10 @@ Feature: Add order line
       Then it is refused with "PRODUCT_NOT_FOUND"
       And the order has no lines
 
+  @decided
   Rule: OR-7 Every line of an order uses the same currency
+    Source: decided
+    Every line of an order uses the same currency; a line in another currency is refused with `CURRENCY_MISMATCH`.
 
     Scenario: a line in another currency is refused
       Given 1 of "keyboard" is added to the order
@@ -105,14 +120,20 @@ Feature: Add order line
         | product  | quantity | unit price |
         | keyboard | 1        | 4500 USD   |
 
+  @decided
   Rule: OR-9 A command that names an order that does not exist is refused
+    Source: decided
+    A command that names an order that does not exist is refused with `ORDER_NOT_FOUND`.
 
     Scenario: an order that does not exist is refused
       Given an order id that names no order
       When 1 of "keyboard" is added to the order
       Then it is refused with "ORDER_NOT_FOUND"
 
+  @decided
   Rule: OR-11 When several refusals hold, the first of the list wins
+    Source: decided; amended 2026-10-09 (the refusals of OR-13 and OR-14)
+    When several refusals hold, the first of this list wins. `AddOrderLine`: `ORDER_NOT_FOUND`, `QUANTITY_OUT_OF_RANGE` of the given quantity, `PRODUCT_NOT_FOUND`, `ORDER_NOT_EDITABLE`, `QUANTITY_OUT_OF_RANGE` of the sum, `CURRENCY_MISMATCH`. `PlaceOrder`: `ORDER_NOT_FOUND`, `ORDER_NOT_EDITABLE`, `ORDER_EMPTY`, `INSUFFICIENT_STOCK`, `PAYMENT_DECLINED`. `CancelOrder`: `ORDER_NOT_FOUND`, `ORDER_NOT_CANCELLABLE`.
 
     Scenario: the order is looked up before the quantity is checked
       Given an order id that names no order

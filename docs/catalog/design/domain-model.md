@@ -1,6 +1,6 @@
 # Catalog — domain model
 
-The single subdomain of [Catalog](../README.md). Terms are in the [glossary](../glossary.md); sequence diagrams are in [flows.md](flows.md). Each business rule becomes a `Rule:` in a feature under `../rules/`.
+The single subdomain of [Catalog](../README.md). Terms are in the [glossary](../glossary.md); sequence diagrams are in [flows.md](flows.md). The rules are `Rule:` blocks in the features under `../rules/`, listed in [rules/README.md](../rules/README.md).
 
 ## Aggregates
 
@@ -16,13 +16,6 @@ The single subdomain of [Catalog](../README.md). Terms are in the [glossary](../
 
 | Value object | Attributes | Validation | Used by |
 | ------------ | ---------- | ---------- | ------- |
-
-## Business rules
-
-Numbered; every validation cites one; state precedence when several can hold; `<` vs `<=` spelled. `Source` is `decided[ — <reason>]` or `assumed`, and an `assumed` rule may only back a `@draft` feature. Error codes are CAPS tokens in backticks.
-
-| #   | Rule | Source |
-| --- | ---- | ------ |
 
 ## Use cases
 
