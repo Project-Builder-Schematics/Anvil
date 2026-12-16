@@ -28,6 +28,7 @@ A wrong boundary invalidates everything after it. When the pass ends with a bloc
    - asking for what we need is `customer-supplier`.
 
    Reading another context's data directly, or re-implementing its rule, is a hidden dependency. Every dependency the docs mention elsewhere (a port `@<ctx>`, a flow participant) has a row.
+
 4. **Ownership**. A policy another context already owns is consumed through its barrel, not derived again.
 5. **No speculative structure**. Subdomains nest only when there is more than one. There are no words, columns, events or values for flows that do not exist yet.
 6. **Language across contexts**. Each term has one meaning across the contexts the change touches. A domain term does not collide with a transport term.
@@ -37,6 +38,7 @@ A wrong boundary invalidates everything after it. When the pass ends with a bloc
 Read every feature as prose. A step that names a repository, port, adapter or log is a **should fix**. Then check each rule's tag and `Source:` line:
 
 - `@decided`: confirm it is the business's decision.
+- Every scenario ends with an owner (`@api` or `@web`, from its Feature, Rule or Scenario), and the app named is the one that runs it.
 - `@assumed`: did anybody look? Decide the rule, or keep it `@assumed` and its scenarios `@draft`.
 
 A rule longer than one sentence is a **should fix**: the detail moves to the scenarios under its `Rule:`. Every boundary rule (counts, time) has a scenario at the boundary, and every precedence rule has one with both reasons holding.

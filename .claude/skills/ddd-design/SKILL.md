@@ -44,6 +44,7 @@ Ask, before writing:
    - `acl`: we translate their model into ours.
 
    Each becomes a row in the README Context map and an edge in `eslint.config.mjs`, and `hex-context-docs --context_map` writes both. A context that consumes this one is recorded in its own README, not here.
+
 5. **Words**: which terms are ambiguous. Each term gets one meaning, which the code uses verbatim. Re-read the glossaries of the neighbours and keep the words they already use for the same thing. Two meanings for one word is a boundary, not a footnote.
 
 Only after the person confirms, write the skeleton with `hex-context-docs` (inputs and an example are in the `schematics` skill). Then fill the README (purpose, the Responsibility cell of each subdomain) and the glossary.
@@ -55,7 +56,7 @@ First ask: **a full model now, or plain procedures over the data for now?** (In 
 - Recommend procedures when the context is supporting or generic, or when the rules are still unclear.
 - Recommend the full model when it is core or of high criticality. That recommendation wins when both hold.
 
-Deferring the model skips only the inside of the hexagon. The rules, use cases, ports, routes and features are still written. Say under *Aggregates* why the model is deferred, and what would trigger it: a rule spanning rows, or a move to core or high.
+Deferring the model skips only the inside of the hexagon. The rules, use cases, ports, routes and features are still written. Say under _Aggregates_ why the model is deferred, and what would trigger it: a rule spanning rows, or a move to core or high.
 
 Propose the model, and ask the person to correct it, before any table is written:
 
@@ -67,7 +68,7 @@ Propose the model, and ask the person to correct it, before any table is written
 
 The docs have two levels. Level 1 says how the system behaves: `README.md`, `glossary.md` and `rules/*.feature` at the subdomain root. Level 2 says how it is built and lives in `design/`: `domain-model.md` (the tactical model), `flows.md` and, when the context persists data, `schema.dbml`. Level 2 cites level 1 by rule ID, never the reverse.
 
-Only after the person confirms, fill `design/domain-model.md`. The generators (`hex-subdomain`) read its *Use cases*, *Driven ports* and *Driving adapters* tables, and the `docs-*` and `arch-*` evaluators check every table, so keep the headings and columns exactly as `hex-context-docs` wrote them.
+Only after the person confirms, fill `design/domain-model.md`. The generators (`hex-subdomain`) read its _Use cases_, _Driven ports_ and _Driving adapters_ tables, and the `docs-*` and `arch-*` evaluators check every table, so keep the headings and columns exactly as `hex-context-docs` wrote them.
 
 - **Aggregates**: the invariant each one protects and the use cases that change it.
 - **Entities** and **Value objects**: attributes, validation (each validation cites a rule ID), lifecycle. Every name is a glossary term first.
@@ -82,12 +83,16 @@ Then read [references/tactical-checklist.md](references/tactical-checklist.md) a
 Write one `.feature` per use case in `rules/`, beside `design/` (level 1). The rules live only there, one `Rule:` block each, and `docs-rules-index` writes the at-a-glance `rules/README.md` from them:
 
 ```gherkin
+@api
+Feature: Pay order
+
   @decided
   Rule: OR-15 Ordering publishes OrderPaid
     Source: decided — user, 2026-10-09 (F2b)
     Ordering publishes `OrderPaid` after the order is saved as `Paid`.
 ```
 
+- Tag the `Feature:` with the app that runs it, `@api` or `@web` (the folders under `apps/`). When only part of it belongs to one app, put the narrower tag on a `Rule:` or a `Scenario:`; tags merge downwards, and every scenario ends with at least one owner (`docs-scenario-owner`).
 - The title is `<ID> <short statement>`. `ID` is the context's two-letter prefix and a number (`OR-15`), unique in the repo; every citation, in prose, diagrams, `Answers` cells (`422 OR-2, OR-7`) and code comments, uses it.
 - The sentence under `Source:` states what is true, with boundaries spelled out (`<` vs `<=`) and a precedence rule for rules that can hold at once. Error codes are CAPS tokens in backticks.
 - The tag is `@decided` or `@assumed`, and the `Source:` line is earned, never guessed:

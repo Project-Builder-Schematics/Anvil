@@ -5,6 +5,11 @@ import { rulesTable } from '../_shared/rules.ts';
 import { billingSeed, evaluate, runSchematic } from '../_shared/testing.ts';
 import docsRulesIndex from '../docs-rules-index/factory.ts';
 
+const APPS = {
+  'apps/api/project.json': '{}',
+  'apps/web/project.json': '{}',
+};
+
 const raw = (seed: Record<string, string>) =>
   evaluate(factory, 'docs-consistency', seed);
 
@@ -21,7 +26,7 @@ const run = (seed: Record<string, string>) => {
       ],
     ),
   );
-  return raw({ ...indexes, ...seed });
+  return raw({ ...APPS, ...indexes, ...seed });
 };
 
 const MODEL = 'docs/billing/invoicing/design/domain-model.md';
@@ -57,7 +62,7 @@ const rule = (
   ].join('\n');
 
 const feature = (...blocks: string[]) =>
-  ['Feature: pay', '', ...blocks, ''].join('\n');
+  ['@api', 'Feature: pay', '', ...blocks, ''].join('\n');
 
 describe('docs-source-stale', () => {
   // The real payments features have git history, which the factory reads from the repo holding the schematic.
@@ -113,7 +118,7 @@ describe('docs-draft-mismatch', () => {
         rule: 'docs-draft-mismatch',
         severity: 'error',
         path: FEATURE,
-        range: { start: { line: 8, column: 1 } },
+        range: { start: { line: 9, column: 1 } },
         message: `${FEATURE}: scenario "b" is not @draft but BI-2 is assumed`,
         source: 'default:docs-consistency',
       },
@@ -130,7 +135,7 @@ describe('docs-draft-mismatch', () => {
         rule: 'docs-draft-mismatch',
         severity: 'error',
         path: FEATURE,
-        range: { start: { line: 9, column: 1 } },
+        range: { start: { line: 10, column: 1 } },
         message: `${FEATURE}: scenario "a" is @draft but BI-1 is not assumed`,
         source: 'default:docs-consistency',
       },
@@ -178,7 +183,7 @@ describe('docs-rule-id', () => {
         rule: 'docs-rule-id',
         severity: 'error',
         path: FEATURE,
-        range: { start: { line: 3, column: 1 } },
+        range: { start: { line: 4, column: 1 } },
         message: `${FEATURE}: BI-7 has neither @decided nor @assumed`,
         source: 'default:docs-consistency',
       },
@@ -269,6 +274,80 @@ describe('docs-rules-index-stale', () => {
   it('reports a missing index', async () => {
     expect(await raw({ [MODEL]: model(), [FEATURE]: rules })).toEqual([
       stale(`${INDEX} does not exist; docs-rules-index writes it`),
+    ]);
+  });
+});
+
+describe('docs-scenario-owner', () => {
+  const owned = (head: string[], ...blocks: string[]) =>
+    [...head, '', ...blocks, ''].join('\n');
+  const decided = (...scenarios: string[]) =>
+    rule('BI-1', 'decided', ...scenarios);
+  const owners = async (text: string) =>
+    (await run({ [FEATURE]: text })).filter(
+      ({ rule }) => rule === 'docs-scenario-owner',
+    );
+
+  it('takes the owner from the Feature tag', async () => {
+    expect(await owners(feature(decided('    Scenario: a')))).toEqual([]);
+  });
+
+  it('takes the owner from a Rule tag', async () => {
+    const text = owned(
+      ['Feature: pay'],
+      '  @api',
+      ...decided('    Scenario: a').split('\n').slice(0),
+    );
+    expect(await owners(text)).toEqual([]);
+  });
+
+  it('takes the owner from a Scenario tag', async () => {
+    const text = owned(
+      ['Feature: pay'],
+      decided('    @web', '    Scenario: a'),
+    );
+    expect(await owners(text)).toEqual([]);
+  });
+
+  it('takes the owner from the Examples tag of an outline', async () => {
+    const text = owned(
+      ['Feature: pay'],
+      decided(
+        '    Scenario Outline: a <n>',
+        '      Given <n>',
+        '',
+        '      @api',
+        '      Examples:',
+        '        | n |',
+        '        | 1 |',
+      ),
+    );
+    expect(await owners(text)).toEqual([]);
+  });
+
+  it('reports, on the scenario, one that names no owner', async () => {
+    const text = owned(['Feature: pay'], decided('    Scenario: a'));
+
+    expect(await owners(text)).toEqual([
+      {
+        rule: 'docs-scenario-owner',
+        severity: 'error',
+        path: FEATURE,
+        range: { start: { line: 8, column: 1 } },
+        message: `${FEATURE}: scenario "a" names no owner (@api or @web)`,
+        source: 'default:docs-consistency',
+      },
+    ]);
+  });
+
+  it('does not take @draft or @decided for owners', async () => {
+    const text = owned(
+      ['@draft', 'Feature: pay'],
+      rule('BI-2', 'assumed', '    @draft', '    Scenario: b'),
+    );
+
+    expect((await owners(text)).map(({ message }) => message)).toEqual([
+      `${FEATURE}: scenario "b" names no owner (@api or @web)`,
     ]);
   });
 });

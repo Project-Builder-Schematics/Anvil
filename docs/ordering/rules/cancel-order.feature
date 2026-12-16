@@ -1,3 +1,4 @@
+@api
 Feature: Cancel order
 
   Background:

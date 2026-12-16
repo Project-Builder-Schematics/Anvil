@@ -1,3 +1,4 @@
+@api
 Feature: Reserve stock
 
   Background:

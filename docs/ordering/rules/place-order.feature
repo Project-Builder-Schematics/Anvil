@@ -1,3 +1,4 @@
+@api
 Feature: Place order
 
   Background:

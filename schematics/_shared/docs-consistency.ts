@@ -48,45 +48,82 @@ export const staleSources = (history: Version[]): string[] => {
 };
 
 const featureScenario = /^\s*(?:Scenario Outline|Scenario|Example):\s*(.+)$/;
+const examplesLine = /^\s*(?:Examples|Scenarios):/;
+
+export interface ScenarioTags {
+  name: string;
+  /** 1-based line of the scenario. */
+  line: number;
+  /** The ID of the `Rule:` the scenario sits under. */
+  rule: string | undefined;
+  ruleTags: string[];
+  /** Feature, Rule, Scenario and Examples tags together. */
+  tags: string[];
+}
+
+/** Every scenario of a feature with the tags it inherits from its Feature and Rule and the ones it carries. */
+export const scenarioTags = (text: string): ScenarioTags[] => {
+  let tags: string[] = [];
+  let featureTags: string[] = [];
+  let ruleTags: string[] = [];
+  let rule: string | undefined;
+  const found: ScenarioTags[] = [];
+  text.split('\n').forEach((line, index) => {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('@')) {
+      tags = [...tags, ...trimmed.split(/\s+/)];
+    } else if (trimmed.startsWith('Feature:')) {
+      featureTags = tags;
+      tags = [];
+    } else if (RULE_LINE.test(line)) {
+      rule = RULE_LINE.exec(line)?.[1];
+      ruleTags = tags;
+      tags = [];
+    } else if (featureScenario.test(line)) {
+      found.push({
+        name: featureScenario.exec(line)?.[1] ?? '',
+        line: index + 1,
+        rule,
+        ruleTags,
+        tags: [...featureTags, ...ruleTags, ...tags],
+      });
+      tags = [];
+    } else if (examplesLine.test(line)) {
+      found.at(-1)?.tags.push(...tags);
+      tags = [];
+    } else if (trimmed !== '') {
+      tags = [];
+    }
+  });
+  return found;
+};
 
 /** A scenario backs an assumed rule if and only if it is tagged `@draft`. */
 export const scenarioViolations = (features: Feature[]): string[] =>
-  features.flatMap(({ path, text }) => {
-    let tags: string[] = [];
-    let featureTags: string[] = [];
-    let ruleTags: string[] = [];
-    let rule: string | undefined;
-    const found: string[] = [];
-    for (const line of text.split('\n')) {
-      const trimmed = line.trim();
-      if (trimmed.startsWith('@')) {
-        tags = [...tags, ...trimmed.split(/\s+/)];
-      } else if (trimmed.startsWith('Feature:')) {
-        featureTags = tags;
-        tags = [];
-      } else if (RULE_LINE.test(line)) {
-        rule = RULE_LINE.exec(line)?.[1];
-        ruleTags = tags;
-        tags = [];
-      } else if (featureScenario.test(line)) {
-        const name = featureScenario.exec(line)?.[1] ?? '';
-        const draft = [...featureTags, ...ruleTags, ...tags].includes('@draft');
-        const assumed = ruleTags.includes('@assumed');
-        if (assumed && !draft)
-          found.push(
-            `${path}: scenario "${name}" is not @draft but ${rule} is assumed`,
-          );
-        if (draft && !assumed)
-          found.push(
-            `${path}: scenario "${name}" is @draft but ${rule ?? 'its rule'} is not assumed`,
-          );
-        tags = [];
-      } else if (trimmed !== '') {
-        tags = [];
-      }
-    }
-    return found;
-  });
+  features.flatMap(({ path, text }) =>
+    scenarioTags(text).flatMap(({ name, rule, ruleTags, tags }) => {
+      const draft = tags.includes('@draft');
+      const assumed = ruleTags.includes('@assumed');
+      if (assumed && !draft)
+        return [
+          `${path}: scenario "${name}" is not @draft but ${rule} is assumed`,
+        ];
+      if (draft && !assumed)
+        return [
+          `${path}: scenario "${name}" is @draft but ${rule ?? 'its rule'} is not assumed`,
+        ];
+      return [];
+    }),
+  );
+
+/** The scenarios of a feature none of whose merged tags is an owner (an app folder under `apps/`). */
+export const unownedScenarios = (
+  text: string,
+  owners: string[],
+): ScenarioTags[] =>
+  scenarioTags(text).filter(
+    ({ tags }) => !tags.some((tag) => owners.includes(tag.slice(1))),
+  );
 
 /** Ports whose `Adapter today` is neither `Memory` nor `@<context>` and whose row links no source. */
 export const unsourcedPorts = (model: string): string[] =>

@@ -1,3 +1,4 @@
+@api
 Feature: Get stock level
 
   Background:

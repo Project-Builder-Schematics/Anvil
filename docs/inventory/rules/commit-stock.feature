@@ -1,3 +1,4 @@
+@api
 Feature: Commit stock
 
   Background:

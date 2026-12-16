@@ -1,3 +1,4 @@
+@api
 Feature: Set stock level
 
   Background:

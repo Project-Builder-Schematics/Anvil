@@ -1,3 +1,4 @@
+@api
 Feature: Add order line
 
   Background:

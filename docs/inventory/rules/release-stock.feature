@@ -1,3 +1,4 @@
+@api
 Feature: Release stock
 
   Background:

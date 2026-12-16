@@ -120,6 +120,8 @@ export const workspace: Record<string, string> = {
 ];
 const contextRelations = [];
 `,
+  'apps/api/project.json': '{}',
+  'apps/web/project.json': '{}',
   'apps/api/src/app/app.module.ts': `import { Module } from '@nestjs/common';
 import { HealthController } from './health.controller';
 
@@ -167,7 +169,8 @@ export const ruleBlock = (
 ): string =>
   `  @${status}\n  Rule: ${id} Rule ${id}\n    Source: ${status}\n    ${sentence}\n`;
 
-export const issueFeature = `Feature: Issue invoice
+export const issueFeature = `@api
+Feature: Issue invoice
 
 ${ruleBlock('BI-1', 'An invoice without lines is rejected with `LINES_REQUIRED`.')}
     Scenario: no lines
@@ -177,7 +180,8 @@ ${ruleBlock('BI-1', 'An invoice without lines is rejected with `LINES_REQUIRED`.
 
 ${ruleBlock('BI-2', 'An invoice for an unknown customer is rejected with `CUSTOMER_UNKNOWN`.', 'assumed')}`;
 
-export const voidFeature = `Feature: Void invoice
+export const voidFeature = `@api
+Feature: Void invoice
 
   Scenario: void
     Given an issued invoice

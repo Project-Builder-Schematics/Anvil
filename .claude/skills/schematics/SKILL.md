@@ -25,32 +25,32 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:<schematic> 
 
 All schematics run on `@pbuilder/sdk` 0.38.0; the SDK 0.3.1 versions are at the local tag `schematics-sdk-0.3.1`.
 
-| Situation                                                                                               | Schematic                 |
-| ------------------------------------------------------------------------------------------------------- | ------------------------- |
-| New API bounded context: its docs first (classification, context map, subdomains)                       | `hex-context-docs`        |
-| New API bounded context lib, once its docs exist (alias, tags, lint registration)                       | `hex-bounded-context`     |
-| Code skeleton of one subdomain slice (domain errors, module) once its docs exist                        | `hex-slice`               |
-| New driven port and its in-memory or cross-context adapter                                              | `hex-driven-port`         |
-| Postgres adapter, table file and contract spec for a Memory driven port                                 | `hex-postgres-adapter`    |
-| New use case from its `design/domain-model.md` row and `rules/*.feature`                                | `hex-use-case`            |
-| New Nest controller operation for a use case                                                            | `hex-route`               |
-| Generate a whole subdomain, or every subdomain of a context, from the domain model                      | `hex-subdomain`           |
-| New web bounded context: its four libs (feature, ui, data-access, domain) and aliases                   | `web-context`             |
-| Data-access API client of a web context, from its API context's domain model                            | `ng-api-client`           |
-| New Angular service with signal state (store, infrastructure)                                           | `ng-service`              |
-| New Angular component: presentational in a ui lib, container page in a feature lib                      | `ng-component`            |
-| New Angular attribute directive in a ui lib                                                             | `ng-directive`            |
-| New page route of a web context (routes file and lazy mount, or one loadComponent route)                | `ng-feature-route`        |
-| Write `rules/README.md`, the generated table of a subdomain's rules, from its features                  | `docs-rules-index`        |
-| Check that a context's docs have the structure hex-context-docs writes (`builder validate`)             | `docs-structure`          |
-| Check that the rules in the features agree with their Sources, scenarios and index (`builder validate`) | `docs-consistency`        |
-| Check that the README Context map matches the lint boundaries (`builder validate`)                      | `docs-context-map`        |
-| Check that domain/ and application/ import no framework or adapter (`builder validate`)                 | `arch-domain-purity`      |
-| Check that every Driven ports row of the docs has its port and provider (`builder validate`)            | `arch-driven-ports`       |
-| Check that driven ports are injected by Symbol token, never by type (`builder validate`)                | `arch-port-tokens`        |
-| Check that use cases are wired only in composition.ts (`builder validate`)                              | `arch-composition-wiring` |
-| Check that web ui libs never depend on data-access or feature (`builder validate`)                      | `arch-web-ui-deps`        |
-| Readable report (Markdown and HTML) of which architecture rules pass                                    | `architecture-report`     |
+| Situation                                                                                                       | Schematic                 |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| New API bounded context: its docs first (classification, context map, subdomains)                               | `hex-context-docs`        |
+| New API bounded context lib, once its docs exist (alias, tags, lint registration)                               | `hex-bounded-context`     |
+| Code skeleton of one subdomain slice (domain errors, module) once its docs exist                                | `hex-slice`               |
+| New driven port and its in-memory or cross-context adapter                                                      | `hex-driven-port`         |
+| Postgres adapter, table file and contract spec for a Memory driven port                                         | `hex-postgres-adapter`    |
+| New use case from its `design/domain-model.md` row and `rules/*.feature`                                        | `hex-use-case`            |
+| New Nest controller operation for a use case                                                                    | `hex-route`               |
+| Generate a whole subdomain, or every subdomain of a context, from the domain model                              | `hex-subdomain`           |
+| New web bounded context: its four libs (feature, ui, data-access, domain) and aliases                           | `web-context`             |
+| Data-access API client of a web context, from its API context's domain model                                    | `ng-api-client`           |
+| New Angular service with signal state (store, infrastructure)                                                   | `ng-service`              |
+| New Angular component: presentational in a ui lib, container page in a feature lib                              | `ng-component`            |
+| New Angular attribute directive in a ui lib                                                                     | `ng-directive`            |
+| New page route of a web context (routes file and lazy mount, or one loadComponent route)                        | `ng-feature-route`        |
+| Write `rules/README.md`, the generated table of a subdomain's rules, from its features                          | `docs-rules-index`        |
+| Check that a context's docs have the structure hex-context-docs writes (`builder validate`)                     | `docs-structure`          |
+| Check that the rules in the features agree with their Sources, scenarios, owners and index (`builder validate`) | `docs-consistency`        |
+| Check that the README Context map matches the lint boundaries (`builder validate`)                              | `docs-context-map`        |
+| Check that domain/ and application/ import no framework or adapter (`builder validate`)                         | `arch-domain-purity`      |
+| Check that every Driven ports row of the docs has its port and provider (`builder validate`)                    | `arch-driven-ports`       |
+| Check that driven ports are injected by Symbol token, never by type (`builder validate`)                        | `arch-port-tokens`        |
+| Check that use cases are wired only in composition.ts (`builder validate`)                                      | `arch-composition-wiring` |
+| Check that web ui libs never depend on data-access or feature (`builder validate`)                              | `arch-web-ui-deps`        |
+| Readable report (Markdown and HTML) of which architecture rules pass                                            | `architecture-report`     |
 
 ## Backend workflow: docs first
 
@@ -213,7 +213,7 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:docs-rules-i
 
 ### `docs-consistency`
 
-Evaluator. Reports, with file and line, what `_shared/docs-consistency.ts` finds: a rule whose title or sentence changed after its `Source:` line was recorded (`docs-source-stale`, read from the feature's git history), an `@assumed` rule without its `@draft` scenario or a `@draft` scenario without an `@assumed` rule, an external driven port that cites no source, a rule ID outside the scheme (`docs-rule-id`: one two-letter prefix per context, no prefix shared, exactly one of `@decided` and `@assumed`, a `Source:` line, and the same title, tags, Source line and sentence in every feature that repeats an ID), and a `rules/README.md` that is not what `docs-rules-index` writes (`docs-rules-index-stale`, with `fix`; every `rules/` folder that has features is checked, and only the generated table counts).
+Evaluator. Reports, with file and line, what `_shared/docs-consistency.ts` finds: a rule whose title or sentence changed after its `Source:` line was recorded (`docs-source-stale`, read from the feature's git history), an `@assumed` rule without its `@draft` scenario or a `@draft` scenario without an `@assumed` rule, a scenario that names no owner (`docs-scenario-owner`: the owners are the app folders under `apps/`; `@api` or `@web` on the Feature, Rule, Scenario or its Examples, merged downwards), an external driven port that cites no source, a rule ID outside the scheme (`docs-rule-id`: one two-letter prefix per context, no prefix shared, exactly one of `@decided` and `@assumed`, a `Source:` line, and the same title, tags, Source line and sentence in every feature that repeats an ID), and a `rules/README.md` that is not what `docs-rules-index` writes (`docs-rules-index-stale`, with `fix`; every `rules/` folder that has features is checked, and only the generated table counts).
 
 ### `docs-context-map`
 

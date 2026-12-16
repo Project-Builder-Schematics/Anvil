@@ -7,6 +7,7 @@ import {
   ruleIdViolations,
   scenarioViolations,
   staleSources,
+  unownedScenarios,
   unsourcedPorts,
 } from '../_shared/docs-consistency.ts';
 import { ruleBlocks, rulesTable } from '../_shared/rules.ts';
@@ -81,6 +82,9 @@ export default async (): Promise<Result> => {
         .map(async (path) => ({ path, text: (await find(path).read()) ?? '' })),
     );
   const features = await read(await glob('docs/**/*.feature'));
+  const owners = (await glob('apps/*/project.json'))
+    .map(({ path }) => path.split('/')[1] ?? '')
+    .sort();
 
   for (const { path, text } of await read(models)) {
     const lines = text.split('\n');
@@ -156,6 +160,16 @@ export default async (): Promise<Result> => {
       from = line;
       items.push(finding('docs-draft-mismatch', path, line, violation));
     }
+
+    for (const { name, line } of unownedScenarios(text, owners))
+      items.push(
+        finding(
+          'docs-scenario-owner',
+          path,
+          line,
+          `${path}: scenario "${name}" names no owner (${owners.map((o) => `@${o}`).join(' or ')})`,
+        ),
+      );
   }
 
   for (const { path, line, message } of ruleIdViolations(features))
