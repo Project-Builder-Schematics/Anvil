@@ -50,11 +50,6 @@ const model = [
   '| Value object | Attributes | Validation | Used by |',
   '| --- | --- | --- | --- |',
   '',
-  '## Business rules',
-  '',
-  '| # | Rule | Source |',
-  '| --- | --- | --- |',
-  '',
   '## Use cases',
   '',
   '| Use case | Command | Result | Driven ports | Feature |',
@@ -238,7 +233,10 @@ describe('docs-structure', () => {
 
   describe('docs-column-missing', () => {
     it('reports a table without one of its columns, on the header row', async () => {
-      const text = model.replace('| # | Rule | Source |', '| # | Rule |');
+      const text = model.replace(
+        '| Use case | Command | Result | Driven ports | Feature |',
+        '| Use case | Command | Result | Driven ports |',
+      );
       expect(
         await run({ ...inline, 'docs/billing/design/domain-model.md': text }),
       ).toEqual([
@@ -247,7 +245,7 @@ describe('docs-structure', () => {
           path: 'docs/billing/design/domain-model.md',
           range: { start: { line: 20, column: 1 } },
           message:
-            'The Business rules table in docs/billing/design/domain-model.md lacks the column "Source"',
+            'The Use cases table in docs/billing/design/domain-model.md lacks the column "Feature"',
         }),
       ]);
     });
@@ -263,7 +261,7 @@ describe('docs-structure', () => {
         finding({
           rule: 'docs-column-missing',
           path: 'docs/billing/design/domain-model.md',
-          range: { start: { line: 30, column: 1 } },
+          range: { start: { line: 25, column: 1 } },
           message:
             'The Domain events table in docs/billing/design/domain-model.md lacks the column "Consumers"',
         }),
@@ -300,7 +298,7 @@ describe('docs-structure', () => {
       ).toEqual([
         [
           'docs-column-missing',
-          33,
+          28,
           'The Driven ports table in docs/billing/design/domain-model.md lacks the columns "Port", "Answers", "Adapter today", "Contract"',
         ],
       ]);

@@ -33,7 +33,6 @@ const DOMAIN_MODEL_SECTIONS: Sections = {
     'Lifecycle',
   ],
   'Value objects': ['Value object', 'Attributes', 'Validation', 'Used by'],
-  'Business rules': ['#', 'Rule', 'Source'],
   'Use cases': ['Use case', 'Command', 'Result', 'Driven ports', 'Feature'],
   'Domain events': ['Event', 'Published when', 'Payload', 'Consumers'],
   'Driven ports': ['Port', 'Answers', 'Adapter today', 'Contract'],

@@ -7,9 +7,9 @@ import {
   ruleIdViolations,
   scenarioViolations,
   staleSources,
-  statusViolations,
   unsourcedPorts,
 } from '../_shared/docs-consistency.ts';
+import { ruleBlocks, rulesTable } from '../_shared/rules.ts';
 
 type Item = Result['items'][number];
 
@@ -48,7 +48,7 @@ const rowStarting = (cell: RegExp) => (line: string) => cell.test(line);
 const workspace = resolve(import.meta.dir, '../..');
 
 /** The versions of a file, newest first, the working tree included, followed through renames; empty history when git cannot be read. */
-const history = (path: string, working: string): { model: string }[] => {
+const history = (path: string, working: string): { text: string }[] => {
   const git = (...args: string[]) => {
     const { stdout, exitCode } = Bun.spawnSync(['git', ...args], {
       cwd: workspace,
@@ -64,7 +64,7 @@ const history = (path: string, working: string): { model: string }[] => {
   ];
   return versions
     .filter((text, i) => text !== versions[i - 1])
-    .map((model) => ({ model }));
+    .map((text) => ({ text }));
 };
 
 const escape = (text: string): string =>
@@ -73,45 +73,17 @@ const escape = (text: string): string =>
 export default async (): Promise<Result> => {
   const items: Item[] = [];
   const models = await glob(`docs/**/${DOMAIN_MODEL}`);
-  const features = await glob('docs/**/*.feature');
+  const read = async (paths: { path: string }[]) =>
+    Promise.all(
+      paths
+        .map(({ path }) => path)
+        .sort((a, b) => a.localeCompare(b))
+        .map(async (path) => ({ path, text: (await find(path).read()) ?? '' })),
+    );
+  const features = await read(await glob('docs/**/*.feature'));
 
-  for (const { path } of models.sort((a, b) => a.path.localeCompare(b.path))) {
-    const text = (await find(path).read()) ?? '';
+  for (const { path, text } of await read(models)) {
     const lines = text.split('\n');
-
-    const rules = headingAt(lines, 'Business rules');
-    for (const rule of staleSources(history(path, text))) {
-      items.push(
-        finding(
-          'docs-source-stale',
-          path,
-          lineWhere(
-            lines,
-            rules,
-            rowStarting(new RegExp(`^\\|\\s*${rule}\\s*\\|`)),
-          ),
-          `${path}: ${rule} changed after its Source was recorded`,
-        ),
-      );
-    }
-
-    for (const violation of statusViolations(text)) {
-      const clause = /^"(.*?)" (?:awaits|says)/s.exec(violation)?.[1] ?? '';
-      const head = clause.slice(0, 40);
-      items.push(
-        finding(
-          'docs-confirmation-mismatch',
-          path,
-          lineWhere(
-            lines,
-            rules,
-            (l) => !l.startsWith('|') && l.includes(head),
-          ),
-          `${path}: ${violation}`,
-        ),
-      );
-    }
-
     const ports = headingAt(lines, 'Driven ports');
     for (const port of unsourcedPorts(text)) {
       items.push(
@@ -128,53 +100,59 @@ export default async (): Promise<Result> => {
       );
     }
 
-    const dir = `${posix.dirname(posix.dirname(path))}/${RULES}/`;
-    for (const { path: featurePath } of features
-      .filter(
-        (f) =>
-          f.path.startsWith(dir) && !f.path.slice(dir.length).includes('/'),
-      )
-      .sort((a, b) => a.path.localeCompare(b.path))) {
-      const featureText = (await find(featurePath).read()) ?? '';
-      const featureLines = featureText.split('\n');
-      let from = -1;
-      for (const violation of scenarioViolations(text, [
-        { path: featurePath, text: featureText },
-      ])) {
-        const name = /scenario "(.*)" is /.exec(violation)?.[1] ?? '';
-        const scenario = new RegExp(
-          `^\\s*(?:Scenario Outline|Scenario|Example):\\s*${escape(name)}\\s*$`,
-        );
-        const line = lineWhere(featureLines, from, (l) => scenario.test(l));
-        from = line;
-        items.push(
-          finding('docs-draft-mismatch', featurePath, line, violation),
-        );
-      }
+    const root = posix.dirname(posix.dirname(path));
+    const dir = `${root}/${RULES}`;
+    const own = features.filter((f) => posix.dirname(f.path) === dir);
+    const index = `${dir}/README.md`;
+    const written = await find(index).read();
+    const table = written
+      ?.split('\n')
+      .filter((line) => line.startsWith('|'))
+      .join('\n');
+    if (table !== rulesTable(own))
+      items.push({
+        ...finding(
+          'docs-rules-index-stale',
+          index,
+          1,
+          written === undefined
+            ? `${index} does not exist; docs-rules-index writes it`
+            : `${index} is not what docs-rules-index writes from the rules/*.feature files`,
+        ),
+        fix: {
+          schematic: 'default:docs-rules-index',
+          inputs: { context: root.split('/')[1] ?? '' },
+        },
+      });
+  }
+
+  for (const feature of features) {
+    const { path, text } = feature;
+    for (const id of staleSources(history(path, text))) {
+      items.push(
+        finding(
+          'docs-source-stale',
+          path,
+          ruleBlocks(text).find((block) => block.id === id)?.line ?? 1,
+          `${path}: ${id} changed after its Source was recorded`,
+        ),
+      );
+    }
+
+    const lines = text.split('\n');
+    let from = -1;
+    for (const violation of scenarioViolations([feature])) {
+      const name = /scenario "(.*)" is /.exec(violation)?.[1] ?? '';
+      const scenario = new RegExp(
+        `^\\s*(?:Scenario Outline|Scenario|Example):\\s*${escape(name)}\\s*$`,
+      );
+      const line = lineWhere(lines, from, (l) => scenario.test(l));
+      from = line;
+      items.push(finding('docs-draft-mismatch', path, line, violation));
     }
   }
-  const read = async (paths: { path: string }[]) =>
-    Promise.all(
-      paths
-        .map(({ path }) => path)
-        .sort((a, b) => a.localeCompare(b))
-        .map(async (path) => ({ path, text: (await find(path).read()) ?? '' })),
-    );
-  const texts = await read([...models, ...features]);
-  for (const { path, id, message } of ruleIdViolations(
-    texts.filter(({ path }) => path.endsWith(DOMAIN_MODEL)),
-    texts.filter(({ path }) => path.endsWith('.feature')),
-  )) {
-    const lines = texts.find((t) => t.path === path)?.text.split('\n') ?? [];
-    const at = new RegExp(`(?<![\\w-])${id}(?![\\w-])`);
-    items.push(
-      finding(
-        'docs-rule-id',
-        path,
-        lineWhere(lines, -1, (l) => at.test(l)),
-        message,
-      ),
-    );
-  }
+
+  for (const { path, line, message } of ruleIdViolations(features))
+    items.push(finding('docs-rule-id', path, line, message));
   return { items };
 };

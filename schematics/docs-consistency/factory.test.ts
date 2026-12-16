@@ -1,28 +1,20 @@
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import factory from './factory.ts';
+import { rulesTable } from '../_shared/rules.ts';
 import { evaluate } from '../_shared/testing.ts';
 
 const run = (seed: Record<string, string>) =>
   evaluate(factory, 'docs-consistency', seed);
 
 const MODEL = 'docs/billing/invoicing/design/domain-model.md';
-const FEATURE = 'docs/billing/invoicing/rules/pay.feature';
+const RULES = 'docs/billing/invoicing/rules';
+const FEATURE = `${RULES}/pay.feature`;
+const INDEX = `${RULES}/README.md`;
 
-const model = (
-  rules: [number, string, string][],
-  { prose = '', ports = [] as [string, string][] } = {},
-): string =>
+const model = (ports: [string, string][] = []): string =>
   [
     '# Domain model',
-    '',
-    '## Business rules',
-    '',
-    prose,
-    '',
-    '| # | Rule | Source |',
-    '| --- | --- | --- |',
-    ...rules.map(([n, text, source]) => `| BI-${n} | ${text} | ${source} |`),
     '',
     '## Driven ports',
     '',
@@ -32,28 +24,46 @@ const model = (
     '',
   ].join('\n');
 
+/** A `Rule:` block: status tag, Source line and sentence. */
+const rule = (
+  id: string,
+  status: 'decided' | 'assumed' = 'decided',
+  ...scenarios: string[]
+): string =>
+  [
+    `  @${status}`,
+    `  Rule: ${id} Title of ${id}`,
+    `    Source: ${status}`,
+    `    Sentence of ${id}.`,
+    '',
+    ...scenarios,
+  ].join('\n');
+
 const feature = (...blocks: string[]) =>
   ['Feature: pay', '', ...blocks, ''].join('\n');
 
 describe('docs-source-stale', () => {
-  // The real payments model has git history, which the factory reads from the repo holding the schematic.
-  const real = 'docs/payments/design/domain-model.md';
+  // The real payments features have git history, which the factory reads from the repo holding the schematic.
+  const real = 'docs/payments/rules/charge-payment.feature';
   const committed = readFileSync(real, 'utf8');
-  const ruleOne = /^\| PA-1 +\| (.*?) +\|/m;
+  const ruleOne = /^(\s*Rule: PA-1 .*\n\s*Source: .*\n\s*)(.*)$/m;
 
-  it('passes a model with no earlier version', async () => {
-    expect(await run({ [MODEL]: model([[1, 'One.', 'decided']]) })).toEqual([]);
+  it('passes a feature with no earlier version', async () => {
+    expect(await run({ [FEATURE]: feature(rule('BI-1')) })).toEqual([]);
   });
 
   it('passes a rule that never changed', async () => {
     expect(await run({ [real]: committed })).toEqual([]);
   });
 
-  it('reports, on its row, a rule whose text changed while its Source did not', async () => {
-    const edited = committed.replace(ruleOne, (row: string, text: string) =>
-      row.replace(text, `${text} Also kept.`),
+  it('reports, on its Rule line, a rule whose sentence changed while its Source did not', async () => {
+    const edited = committed.replace(
+      ruleOne,
+      (_all, before: string, sentence: string) =>
+        `${before}${sentence} Also kept.`,
     );
-    const line = edited.split('\n').findIndex((l) => ruleOne.test(l)) + 1;
+    const line =
+      edited.split('\n').findIndex((l) => /^\s*Rule: PA-1 /.test(l)) + 1;
 
     expect(await run({ [real]: edited })).toEqual([
       {
@@ -69,32 +79,24 @@ describe('docs-source-stale', () => {
 });
 
 describe('docs-draft-mismatch', () => {
-  const assumed = model([
-    [1, 'Decided.', 'decided'],
-    [2, 'Assumed.', 'assumed'],
-  ]);
-
   it('passes a draft scenario under an assumed rule and a plain one under a decided rule', async () => {
     const ok = feature(
-      'Rule: BI-1 Decided.',
-      '  Scenario: a',
-      '  Rule: BI-2 Assumed.',
-      '  @draft',
-      '  Scenario: b',
+      rule('BI-1', 'decided', '    Scenario: a'),
+      rule('BI-2', 'assumed', '    @draft', '    Scenario: b'),
     );
 
-    expect(await run({ [MODEL]: assumed, [FEATURE]: ok })).toEqual([]);
+    expect(await run({ [FEATURE]: ok })).toEqual([]);
   });
 
   it('reports, on the scenario, a plain scenario under an assumed rule', async () => {
-    const bad = feature('Rule: BI-2 Assumed.', '  Scenario: b');
+    const bad = feature(rule('BI-2', 'assumed', '    Scenario: b'));
 
-    expect(await run({ [MODEL]: assumed, [FEATURE]: bad })).toEqual([
+    expect(await run({ [FEATURE]: bad })).toEqual([
       {
         rule: 'docs-draft-mismatch',
         severity: 'error',
         path: FEATURE,
-        range: { start: { line: 4, column: 1 } },
+        range: { start: { line: 8, column: 1 } },
         message: `${FEATURE}: scenario "b" is not @draft but BI-2 is assumed`,
         source: 'default:docs-consistency',
       },
@@ -102,14 +104,16 @@ describe('docs-draft-mismatch', () => {
   });
 
   it('reports, on the scenario, a draft scenario under a decided rule', async () => {
-    const bad = feature('Rule: BI-1 Decided.', '  @draft', '  Scenario: a');
+    const bad = feature(
+      rule('BI-1', 'decided', '    @draft', '    Scenario: a'),
+    );
 
-    expect(await run({ [MODEL]: assumed, [FEATURE]: bad })).toEqual([
+    expect(await run({ [FEATURE]: bad })).toEqual([
       {
         rule: 'docs-draft-mismatch',
         severity: 'error',
         path: FEATURE,
-        range: { start: { line: 5, column: 1 } },
+        range: { start: { line: 9, column: 1 } },
         message: `${FEATURE}: scenario "a" is @draft but BI-1 is not assumed`,
         source: 'default:docs-consistency',
       },
@@ -117,36 +121,9 @@ describe('docs-draft-mismatch', () => {
   });
 });
 
-describe('docs-confirmation-mismatch', () => {
-  const rules: [number, string, string][] = [
-    [1, 'One.', 'decided'],
-    [2, 'Two.', 'assumed'],
-  ];
-
-  it('passes a sentence that agrees with the Source column', async () => {
-    const prose =
-      'BI-1 was approved by the user; BI-2 waits for the user to confirm it.';
-
-    expect(await run({ [MODEL]: model(rules, { prose }) })).toEqual([]);
-  });
-
-  it('reports, on the sentence, a rule said to be approved that is assumed', async () => {
-    const prose = 'BI-1 and BI-2 were approved by the user.';
-
-    expect(await run({ [MODEL]: model(rules, { prose }) })).toEqual([
-      {
-        rule: 'docs-confirmation-mismatch',
-        severity: 'error',
-        path: MODEL,
-        range: { start: { line: 5, column: 1 } },
-        message: `${MODEL}: "BI-1 and BI-2 were approved by the user" says BI-2 are confirmed but they are assumed`,
-        source: 'default:docs-consistency',
-      },
-    ]);
-  });
-});
-
 describe('docs-port-unsourced', () => {
+  const noRules = rulesTable([]);
+
   it('passes Memory, a context barrel and a documented external adapter', async () => {
     const ports: [string, string][] = [
       ['A', 'Memory: a map.'],
@@ -154,18 +131,18 @@ describe('docs-port-unsourced', () => {
       ['C', 'Stripe, per [docs](https://docs.stripe.com/api).'],
     ];
 
-    expect(await run({ [MODEL]: model([], { ports }) })).toEqual([]);
+    expect(await run({ [MODEL]: model(ports), [INDEX]: noRules })).toEqual([]);
   });
 
   it('reports, on its row, an external adapter that cites no source', async () => {
     const ports: [string, string][] = [['Gateway', 'Stripe over HTTP.']];
 
-    expect(await run({ [MODEL]: model([], { ports }) })).toEqual([
+    expect(await run({ [MODEL]: model(ports), [INDEX]: noRules })).toEqual([
       {
         rule: 'docs-port-unsourced',
         severity: 'error',
         path: MODEL,
-        range: { start: { line: 14, column: 1 } },
+        range: { start: { line: 7, column: 1 } },
         message: `${MODEL}: port Gateway is not Memory or a context barrel and its row cites no source`,
         source: 'default:docs-consistency',
       },
@@ -174,10 +151,9 @@ describe('docs-port-unsourced', () => {
 });
 
 describe('docs-rule-id', () => {
-  it('reports, on its Rule line, a feature rule the table does not number', async () => {
+  it('reports, on its Rule line, a rule that has no status tag', async () => {
     const seed = {
-      [MODEL]: model([[1, 'Decided.', 'decided']]),
-      [FEATURE]: feature('  Rule: BI-7 Missing.', '', '    Scenario: a'),
+      [FEATURE]: feature('  Rule: BI-7 Bare', '    Source: decided', ''),
     };
 
     expect(await run(seed)).toEqual([
@@ -186,9 +162,63 @@ describe('docs-rule-id', () => {
         severity: 'error',
         path: FEATURE,
         range: { start: { line: 3, column: 1 } },
-        message: `${FEATURE}: BI-7 is not in the Business rules table of billing`,
+        message: `${FEATURE}: BI-7 has neither @decided nor @assumed`,
         source: 'default:docs-consistency',
       },
+    ]);
+  });
+
+  it('reports a rule another feature repeats with another description', async () => {
+    const other = rule('BI-1').replace('Sentence of', 'Another sentence of');
+    const seed = {
+      [`${RULES}/a.feature`]: feature(rule('BI-1')),
+      [`${RULES}/b.feature`]: feature(other),
+    };
+
+    expect((await run(seed)).map(({ message }) => message)).toEqual([
+      `${RULES}/b.feature: BI-1 has the description "decided / Another sentence of BI-1." here and "decided / Sentence of BI-1." in ${RULES}/a.feature`,
+    ]);
+  });
+});
+
+describe('docs-rules-index-stale', () => {
+  const rules = feature(rule('BI-1'), rule('BI-2', 'assumed'));
+  const index = `# Invoicing — rules\n\nGenerated.\n\n${rulesTable([{ path: FEATURE, text: rules }])}\n`;
+  const fix = {
+    schematic: 'default:docs-rules-index',
+    inputs: { context: 'billing' },
+  };
+  const stale = (message: string) => ({
+    rule: 'docs-rules-index-stale',
+    severity: 'error' as const,
+    path: INDEX,
+    range: { start: { line: 1, column: 1 } },
+    message,
+    fix,
+    source: 'default:docs-consistency',
+  });
+
+  it('passes an index that is what docs-rules-index writes', async () => {
+    expect(
+      await run({ [MODEL]: model(), [FEATURE]: rules, [INDEX]: index }),
+    ).toEqual([]);
+  });
+
+  it('reports an index that lacks a rule of the features', async () => {
+    const old = index.replace(/\| BI-2 .*\n/, '');
+
+    expect(
+      await run({ [MODEL]: model(), [FEATURE]: rules, [INDEX]: old }),
+    ).toEqual([
+      stale(
+        `${INDEX} is not what docs-rules-index writes from the rules/*.feature files`,
+      ),
+    ]);
+  });
+
+  it('reports a missing index', async () => {
+    expect(await run({ [MODEL]: model(), [FEATURE]: rules })).toEqual([
+      stale(`${INDEX} does not exist; docs-rules-index writes it`),
     ]);
   });
 });

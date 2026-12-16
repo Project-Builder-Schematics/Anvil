@@ -6,131 +6,142 @@ import {
   ruleIdViolations,
   scenarioViolations,
   staleSources,
-  statusViolations,
   unsourcedPorts,
-  type Feature,
 } from './docs-consistency.ts';
 import { table } from './lib.ts';
+import { ruleBlocks, type Feature } from './rules.ts';
 
-// The domain models are the contract the generators and the features follow. These tests fail when
-// a rule changes after its Source was recorded, when an assumed rule and the @draft tag disagree,
-// when a sentence about confirmations contradicts the Source column, or when a port to a system we
-// do not own has no source link.
+// The rules live in the features and the domain models are the contract the generators follow.
+// These tests fail when a rule changes after its Source was recorded, when an assumed rule and
+// the @draft tag disagree, when rule IDs break their scheme, or when a port to a system we do not
+// own has no source link.
 
-const model = (
-  rules: [number, string, string][],
-  { prose = '', ports = [] as [string, string][] } = {},
-): string =>
+const ports = (rows: [string, string][] = []): string =>
   [
-    '## Business rules',
-    '',
-    prose,
-    '',
-    '| # | Rule | Source |',
-    '| --- | --- | --- |',
-    ...rules.map(([n, text, source]) => `| BI-${n} | ${text} | ${source} |`),
-    '',
     '## Driven ports',
     '',
     '| Port | Answers | Adapter today | Contract |',
     '| --- | --- | --- | --- |',
-    ...ports.map(([port, adapter]) => `| ${port} | x | ${adapter} | x |`),
+    ...rows.map(([port, adapter]) => `| ${port} | x | ${adapter} | x |`),
     '',
   ].join('\n');
 
+/** A `Rule:` block: status tag, Source line and sentence. */
+const rule = (
+  id: string,
+  sentence: string,
+  opts: { source?: string; title?: string } = {},
+): string => {
+  const { source = 'decided', title = `Rule ${id}` } = opts;
+  const tag = source.startsWith('assumed') ? 'assumed' : 'decided';
+  return `  @${tag}\n  Rule: ${id} ${title}\n    Source: ${source}\n    ${sentence}\n`;
+};
+
 const feature = (...blocks: string[]): Feature => ({
-  path: 'docs/x/do.feature',
+  path: 'docs/x/rules/do.feature',
   text: ['Feature: do', '', ...blocks].join('\n'),
 });
 
 describe('a rule changed after its Source was recorded', () => {
-  const v1 = model([[1, 'The amount is above 0.', 'decided']]);
+  const v1 = feature(rule('BI-1', 'The amount is above 0.')).text;
 
   it('accepts a rule that never changed', () => {
-    expect(staleSources([{ model: v1 }, { model: v1 }])).toEqual([]);
+    expect(staleSources([{ text: v1 }, { text: v1 }])).toEqual([]);
   });
 
-  it('fails when the text changed and the Source did not', () => {
-    const v2 = model([[1, 'The amount is above 0, and kept.', 'decided']]);
+  it('fails when the sentence changed and the Source did not', () => {
+    const v2 = feature(rule('BI-1', 'The amount is above 0, and kept.')).text;
 
-    expect(staleSources([{ model: v2 }, { model: v1 }])).toEqual(['BI-1']);
+    expect(staleSources([{ text: v2 }, { text: v1 }])).toEqual(['BI-1']);
+  });
+
+  it('fails when the title changed and the Source did not', () => {
+    const v2 = feature(
+      rule('BI-1', 'The amount is above 0.', { title: 'Other title' }),
+    ).text;
+
+    expect(staleSources([{ text: v2 }, { text: v1 }])).toEqual(['BI-1']);
   });
 
   it('accepts a change that updates the Source in the same version', () => {
-    const v2 = model([
-      [1, 'The amount is above 0, and kept.', 'decided; amended 2026-10-09'],
-    ]);
+    const v2 = feature(
+      rule('BI-1', 'The amount is above 0, and kept.', {
+        source: 'decided; amended 2026-10-09',
+      }),
+    ).text;
 
-    expect(staleSources([{ model: v2 }, { model: v1 }])).toEqual([]);
+    expect(staleSources([{ text: v2 }, { text: v1 }])).toEqual([]);
   });
 
-  it('accepts a Source recorded after the text, as when an assumed rule is confirmed', () => {
-    const assumed = model([[1, 'The amount is above 0.', 'assumed']]);
+  it('accepts a Source recorded after the sentence, as when an assumed rule is confirmed', () => {
+    const assumed = feature(
+      rule('BI-1', 'The amount is above 0.', { source: 'assumed' }),
+    ).text;
 
-    expect(staleSources([{ model: v1 }, { model: assumed }])).toEqual([]);
+    expect(staleSources([{ text: v1 }, { text: assumed }])).toEqual([]);
   });
 
-  it('ignores how the table is aligned', () => {
-    const padded = v1
-      .replace('| BI-1 |', '| BI-1   |')
-      .replace('decided |', 'decided   |');
-    const edited = model([[1, 'The amount is above 0.', 'decided']]);
+  it('ignores the status tag and how the block is indented', () => {
+    const retagged = v1
+      .replace('@decided', '@assumed')
+      .replaceAll('    ', '  ');
 
-    expect(staleSources([{ model: padded }, { model: edited }])).toEqual([]);
+    expect(staleSources([{ text: retagged }, { text: v1 }])).toEqual([]);
   });
 
   it('judges only the rule that changed, and a rule that is new', () => {
-    const v2 = model([
-      [1, 'The amount is above 0.', 'decided'],
-      [2, 'A second rule.', 'assumed'],
-    ]);
+    const v2 = feature(
+      rule('BI-1', 'The amount is above 0.'),
+      rule('BI-2', 'A second rule.', { source: 'assumed' }),
+    ).text;
 
-    expect(staleSources([{ model: v2 }, { model: v1 }])).toEqual([]);
+    expect(staleSources([{ text: v2 }, { text: v1 }])).toEqual([]);
   });
 });
 
 describe('an assumed rule and the @draft tag', () => {
-  const assumed = model([
-    [1, 'Decided.', 'decided'],
-    [2, 'Assumed.', 'assumed'],
-  ]);
-
-  it('accepts a draft scenario under an assumed rule and a plain one under a decided rule', () => {
-    const ok = feature(
+  const rules = (...scenarios: string[][]) =>
+    feature(
+      '@decided',
       'Rule: BI-1 Decided.',
-      '  Scenario: a',
-      '  Rule: BI-2 Assumed.',
-      '  @draft',
-      '  Scenario: b',
+      ...(scenarios[0] ?? []),
+      '@assumed',
+      'Rule: BI-2 Assumed.',
+      ...(scenarios[1] ?? []),
     );
 
-    expect(scenarioViolations(assumed, [ok])).toEqual([]);
+  it('accepts a draft scenario under an assumed rule and a plain one under a decided rule', () => {
+    expect(
+      scenarioViolations([
+        rules(['  Scenario: a'], ['  @draft', '  Scenario: b']),
+      ]),
+    ).toEqual([]);
   });
 
   it('fails when a plain scenario backs an assumed rule', () => {
-    const bad = feature('Rule: BI-2 Assumed.', '  Scenario: b');
-
-    expect(scenarioViolations(assumed, [bad])).toEqual([
-      'docs/x/do.feature: scenario "b" is not @draft but BI-2 is assumed',
+    expect(scenarioViolations([rules([], ['  Scenario: b'])])).toEqual([
+      'docs/x/rules/do.feature: scenario "b" is not @draft but BI-2 is assumed',
     ]);
   });
 
   it('fails when a draft scenario has no assumed rule behind it', () => {
-    const bad = feature('Rule: BI-1 Decided.', '  @draft', '  Scenario: a');
-
-    expect(scenarioViolations(assumed, [bad])).toEqual([
-      'docs/x/do.feature: scenario "a" is @draft but BI-1 is not assumed',
+    expect(
+      scenarioViolations([rules(['  @draft', '  Scenario: a'], [])]),
+    ).toEqual([
+      'docs/x/rules/do.feature: scenario "a" is @draft but BI-1 is not assumed',
     ]);
   });
 
-  it('reads a tag on the Rule line and an outline', () => {
+  it('reads a @draft tag on the Rule line and an outline, and a rule with no scenario', () => {
     const ok = feature(
-      '@draft',
+      '@assumed @draft',
       'Rule: BI-2 Assumed.',
       '  Scenario Outline: b',
+      '@assumed',
+      'Rule: BI-3 Bare.',
     );
 
-    expect(scenarioViolations(assumed, [ok])).toEqual([]);
+    expect(scenarioViolations([ok])).toEqual([]);
   });
 });
 
@@ -151,151 +162,114 @@ describe('the commits that changed a file, renames followed', () => {
 });
 
 describe('rule IDs', () => {
-  const doc = (path: string, ...ids: string[]) => ({
+  const at = (path: string, ...blocks: string[]): Feature => ({
     path,
-    text: model(
-      ids.map((id) => [Number(id.split('-')[1]), id, 'decided']),
-    ).replace(
-      /\| BI-(\d+) \| (\S+) /g,
-      (_, _n: string, id: string) => `| ${id} | Rule ${id}. `,
-    ),
-  });
-  const rule = (path: string, id: string, title: string) => ({
-    path,
-    text: `Feature: f\n\n  Rule: ${id} ${title}\n\n    Scenario: s\n`,
+    text: ['Feature: f', '', ...blocks].join('\n'),
   });
 
-  it('accepts one prefix per context, unique IDs and one title per ID', () => {
+  it('accepts one prefix per context, and a rule repeated word for word', () => {
     expect(
-      ruleIdViolations(
-        [
-          doc('docs/a/domain-model.md', 'AA-1', 'AA-2'),
-          doc('docs/b/domain-model.md', 'BB-1'),
-        ],
-        [
-          rule('docs/a/one.feature', 'AA-1', 'Same title'),
-          rule('docs/a/two.feature', 'AA-1', 'Same title'),
-        ],
-      ),
+      ruleIdViolations([
+        at(
+          'docs/a/rules/one.feature',
+          rule('AA-1', 'Same.'),
+          rule('AA-2', 'Two.'),
+        ),
+        at('docs/a/rules/two.feature', rule('AA-1', 'Same.')),
+        at('docs/b/rules/one.feature', rule('BB-1', 'One.')),
+      ]),
     ).toEqual([]);
   });
 
   it('fails a second prefix in a context and a prefix two contexts share', () => {
     expect(
-      ruleIdViolations(
-        [
-          doc('docs/a/domain-model.md', 'AA-1', 'AB-2'),
-          doc('docs/b/domain-model.md', 'AA-3'),
-        ],
-        [],
-      ),
+      ruleIdViolations([
+        at(
+          'docs/a/rules/one.feature',
+          rule('AA-1', 'One.'),
+          rule('AB-2', 'Two.'),
+        ),
+        at('docs/b/rules/one.feature', rule('AA-3', 'Three.')),
+      ]),
     ).toEqual([
       {
-        path: 'docs/a/domain-model.md',
+        path: 'docs/a/rules/one.feature',
         id: 'AB-2',
-        message: 'docs/a/domain-model.md: AB-2 does not use the prefix AA of a',
+        line: 9,
+        message:
+          'docs/a/rules/one.feature: AB-2 does not use the prefix AA of a',
       },
       {
-        path: 'docs/b/domain-model.md',
+        path: 'docs/b/rules/one.feature',
         id: 'AA-3',
+        line: 4,
         message:
-          'docs/b/domain-model.md: b uses the prefix AA, which a already uses',
+          'docs/b/rules/one.feature: b uses the prefix AA, which a already uses',
       },
     ]);
   });
 
-  it('fails an ID numbered twice, a Rule missing from the table and an ID with two titles', () => {
+  it('fails an ID that has another title, tags or description in a second feature', () => {
     expect(
-      ruleIdViolations(
-        [doc('docs/a/domain-model.md', 'AA-1', 'AA-1')],
-        [
-          rule('docs/a/one.feature', 'AA-1', 'First title'),
-          rule('docs/a/two.feature', 'AA-1', 'Other title'),
-          rule('docs/a/two.feature', 'AA-7', 'Missing'),
-        ],
-      ),
+      ruleIdViolations([
+        at(
+          'docs/a/rules/one.feature',
+          rule('AA-1', 'First.', { title: 'First title' }),
+        ),
+        at(
+          'docs/a/rules/two.feature',
+          rule('AA-1', 'First.', { title: 'Other title' }),
+        ),
+        at(
+          'docs/a/rules/three.feature',
+          rule('AA-1', 'First.', { title: 'First title', source: 'assumed' }),
+        ),
+        at(
+          'docs/a/rules/four.feature',
+          rule('AA-1', 'Second.', { title: 'First title' }),
+        ),
+      ]).map(({ message }) => message),
     ).toEqual([
-      {
-        path: 'docs/a/domain-model.md',
-        id: 'AA-1',
-        message: 'docs/a/domain-model.md: AA-1 is numbered twice',
-      },
-      {
-        path: 'docs/a/two.feature',
-        id: 'AA-1',
-        message:
-          'docs/a/two.feature: AA-1 is titled "Other title" here and "First title" in docs/a/one.feature',
-      },
-      {
-        path: 'docs/a/two.feature',
-        id: 'AA-7',
-        message:
-          'docs/a/two.feature: AA-7 is not in the Business rules table of a',
-      },
+      'docs/a/rules/two.feature: AA-1 has the title "Other title" here and "First title" in docs/a/rules/one.feature',
+      'docs/a/rules/three.feature: AA-1 has the tags "@assumed" here and "@decided" in docs/a/rules/one.feature',
+      'docs/a/rules/three.feature: AA-1 has the description "assumed / First." here and "decided / First." in docs/a/rules/one.feature',
+      'docs/a/rules/four.feature: AA-1 has the description "decided / Second." here and "decided / First." in docs/a/rules/one.feature',
     ]);
   });
-});
 
-describe('a sentence about confirmations', () => {
-  const rules: [number, string, string][] = [
-    [1, 'One.', 'decided'],
-    [2, 'Two.', 'decided'],
-    [3, 'Three.', 'assumed'],
-  ];
-
-  it('accepts sentences that agree with the Source column', () => {
-    const prose =
-      'BI-1 and BI-2 were approved by the user on 2026-10-08; BI-3 waits for the user to confirm it.';
-
-    expect(statusViolations(model(rules, { prose }))).toEqual([]);
-  });
-
-  it('fails when a rule awaiting confirmation is already decided', () => {
-    const prose = 'BI-1 to BI-2 wait for the user to confirm them.';
-
-    expect(statusViolations(model(rules, { prose }))).toHaveLength(1);
-  });
-
-  it('fails when a rule said to be approved is assumed', () => {
-    const prose = 'BI-1 to BI-3 were approved by the user.';
-
-    expect(statusViolations(model(rules, { prose }))).toHaveLength(1);
-  });
-
-  it('fails a bare "not confirmed" while every rule is decided', () => {
-    const decided = rules.map(([n, t]): [number, string, string] => [
-      n,
-      t,
-      'decided',
+  it('fails a rule with neither @decided nor @assumed, or with both', () => {
+    expect(
+      ruleIdViolations([
+        at(
+          'docs/a/rules/one.feature',
+          '  Rule: AA-1 Bare\n    Source: decided\n    One.\n',
+          '  @decided @assumed\n  Rule: AA-2 Both\n    Source: decided\n    Two.\n',
+        ),
+      ]).map(({ message, line }) => [line, message]),
+    ).toEqual([
+      [3, 'docs/a/rules/one.feature: AA-1 has neither @decided nor @assumed'],
+      [8, 'docs/a/rules/one.feature: AA-2 has both @decided and @assumed'],
     ]);
-    const prose = 'The user has not confirmed them.';
-
-    expect(statusViolations(model(decided, { prose }))).toHaveLength(1);
-  });
-
-  it('ignores a rule named inside parentheses', () => {
-    const prose =
-      'BI-3 fills a gap (BI-1 is superseded) and waits for the user to confirm it.';
-
-    expect(statusViolations(model(rules, { prose }))).toEqual([]);
   });
 });
 
 describe('a driven port to a system we do not own', () => {
   it('accepts Memory, a context barrel and a documented external adapter', () => {
-    const ports: [string, string][] = [
-      ['A', 'Memory: a map.'],
-      ['B', '@payments: CHARGE_PAYMENT.'],
-      ['C', 'Stripe, per [docs](https://docs.stripe.com/api).'],
-    ];
-
-    expect(unsourcedPorts(model([], { ports }))).toEqual([]);
+    expect(
+      unsourcedPorts(
+        ports([
+          ['A', 'Memory: a map.'],
+          ['B', '@payments: CHARGE_PAYMENT.'],
+          ['C', 'Stripe, per [docs](https://docs.stripe.com/api).'],
+        ]),
+      ),
+    ).toEqual([]);
   });
 
   it('fails an external adapter that cites no source', () => {
-    const ports: [string, string][] = [['Gateway', 'Stripe over HTTP.']];
-
-    expect(unsourcedPorts(model([], { ports }))).toEqual(['Gateway']);
+    expect(unsourcedPorts(ports([['Gateway', 'Stripe over HTTP.']]))).toEqual([
+      'Gateway',
+    ]);
   });
 });
 
@@ -304,12 +278,12 @@ describe('a driven port to a system we do not own', () => {
 const root = resolve(import.meta.dir, '../..');
 const docs = join(root, 'docs');
 
-/** Every `domain-model.md` below docs/, as paths relative to the repo. */
-const modelPaths = (dir = docs): string[] =>
+/** Every file below docs/ with this name or extension, as paths relative to the repo. */
+const filesUnder = (suffix: string, dir = docs): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) return modelPaths(path);
-    return entry.name === 'domain-model.md' ? [path] : [];
+    if (entry.isDirectory()) return filesUnder(suffix, path);
+    return entry.name.endsWith(suffix) ? [path] : [];
   });
 
 const git = (...args: string[]): string => {
@@ -319,7 +293,7 @@ const git = (...args: string[]): string => {
 };
 
 /** The file's versions, newest first, working tree included; a version equal to the next one is dropped. */
-const history = (path: string): { model: string }[] => {
+const history = (path: string): { text: string }[] => {
   const rel = path.slice(root.length + 1);
   const versions = [
     readFileSync(path, 'utf8'),
@@ -330,68 +304,49 @@ const history = (path: string): { model: string }[] => {
   ];
   return versions
     .filter((text, i) => text !== versions[i - 1])
-    .map((text) => ({ model: text }));
+    .map((text) => ({ text }));
 };
 
-const rulesOf = (modelPath: string): Feature[] => {
-  const dir = join(modelPath, '../../rules');
-  return readdirSync(dir)
-    .filter((name) => name.endsWith('.feature'))
-    .map((name) => ({
-      path: join(dir, name).slice(root.length + 1),
-      text: readFileSync(join(dir, name), 'utf8'),
-    }));
-};
-
-const models = modelPaths().map((path) => ({
+const models = filesUnder('domain-model.md').map((path) => ({
   path: path.slice(root.length + 1),
   text: readFileSync(path, 'utf8'),
-  full: path,
+}));
+
+const features = filesUnder('.feature').map((full) => ({
+  full,
+  path: full.slice(root.length + 1),
+  text: readFileSync(full, 'utf8'),
 }));
 
 describe('the docs of this repo', () => {
   it('has a corpus the checks can bite on', () => {
-    const rules = models.flatMap(({ text }) => table(text, 'Business rules'));
-    const scenarios = models
-      .flatMap(({ full }) => rulesOf(full))
-      .flatMap(({ text }) => text.match(/^\s*Scenario/gm) ?? []);
+    const rules = new Set(
+      features.flatMap(({ text }) => ruleBlocks(text).map(({ id }) => id)),
+    );
+    const scenarios = features.flatMap(
+      ({ text }) => text.match(/^\s*Scenario/gm) ?? [],
+    );
     const ports = models.flatMap(({ text }) => table(text, 'Driven ports'));
 
-    expect(rules.length).toBeGreaterThan(40);
+    expect(rules.size).toBeGreaterThan(40);
     expect(scenarios.length).toBeGreaterThan(100);
     expect(ports.length).toBeGreaterThan(5);
   });
 
   it('never changes a rule after its Source was recorded', () => {
-    const stale = models.flatMap(({ path, full }) =>
-      staleSources(history(full)).map((rule) => `${path}: rule ${rule}`),
+    const stale = features.flatMap(({ path, full }) =>
+      staleSources(history(full)).map((id) => `${path}: rule ${id}`),
     );
 
     expect(stale).toEqual([]);
   });
 
   it('keeps every rule ID in one scheme', () => {
-    const features = models.flatMap(({ full }) => rulesOf(full));
-
-    expect(ruleIdViolations(models, features).map((v) => v.message)).toEqual(
-      [],
-    );
+    expect(ruleIdViolations(features).map((v) => v.message)).toEqual([]);
   });
 
   it('keeps assumed rules and @draft scenarios in step', () => {
-    const bad = models.flatMap(({ text, full }) =>
-      scenarioViolations(text, rulesOf(full)),
-    );
-
-    expect(bad).toEqual([]);
-  });
-
-  it('keeps the status sentences in step with the Source column', () => {
-    const bad = models.flatMap(({ path, text }) =>
-      statusViolations(text).map((violation) => `${path}: ${violation}`),
-    );
-
-    expect(bad).toEqual([]);
+    expect(scenarioViolations(features)).toEqual([]);
   });
 
   it('cites the Stripe docs the fake payment gateway copies', () => {
