@@ -2,7 +2,6 @@ import type { Input } from './schema.generated.ts';
 import { create, find, scaffold } from '@pbuilder/sdk/commons';
 import * as nestjs from '@pbuilder/sdk/nestjs';
 import {
-  DOMAIN_MODEL,
   apiLibDir,
   assertDashed,
   constant,
@@ -11,6 +10,7 @@ import {
   pascal,
   readRequired,
   resolveSlice,
+  ruleFeatures,
 } from '../_shared/lib.ts';
 
 export default async (input: Input) => {
@@ -23,13 +23,8 @@ export default async (input: Input) => {
     `create the context first: hex-bounded-context --context=${context}`,
   );
   const { code, docs, segment } = await resolveSlice(context, slice);
-  const model = await readRequired(
-    `${docs}/${DOMAIN_MODEL}`,
-    'the slice is generated from its domain model',
-  );
-
   if ((await find(`${code}/domain/errors.ts`).read()) !== undefined) return;
-  const codes = errorCodes(model);
+  const codes = errorCodes(await ruleFeatures(docs));
   create(`${code}/domain/errors.ts`, {
     templateFile:
       codes.length === 0

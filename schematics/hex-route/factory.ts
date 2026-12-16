@@ -19,6 +19,7 @@ import {
   pascal,
   readRequired,
   resolveSlice,
+  ruleFeatures,
   row,
   table,
 } from '../_shared/lib.ts';
@@ -258,8 +259,9 @@ export default async (input: Input) => {
   const controllerPath = `${code}/infrastructure/http/${resource}.controller.ts`;
   const className = `${pascal(resource)}Controller`;
   const filter = `${pascal(slice)}ErrorFilter`;
-  const filtered = errorCodes(model).length > 0;
-  const statuses = errorStatuses(model);
+  const features = await ruleFeatures(docs);
+  const filtered = errorCodes(features).length > 0;
+  const statuses = errorStatuses(model, features);
   const filterPath = `${code}/infrastructure/http/${filter}.ts`;
   if (filtered) {
     const errorsPath = `${code}/domain/errors.ts`;

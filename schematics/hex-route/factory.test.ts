@@ -6,6 +6,7 @@ import {
   flat,
   invoicingModel,
   LIB,
+  ruleBlock,
   runSchematic,
   without,
 } from '../_shared/testing.ts';
@@ -24,9 +25,19 @@ export { ISSUE_INVOICE } from './invoicing/application/IssueInvoice';
 export { VOID_INVOICE } from './invoicing/application/VoidInvoice';
 `;
 
+/** Rules the void use case's feature adds to the two of the issue feature, one of them cited by no route. */
+const voidRules = `Feature: Void invoice
+
+${ruleBlock('BI-3', 'No such invoice: `INVOICE_NOT_FOUND`.')}
+${ruleBlock('BI-4', 'Already void: `ALREADY_VOID`.')}
+${ruleBlock('BI-5', 'Not cited by any route: `NEVER_ANSWERED`.')}`;
+
 /** The invoicing slice with both use cases exported by the context barrel. */
 const prepared = (): Record<string, string> =>
-  billingSeed({ [`${LIB}/src/index.ts`]: barrel });
+  billingSeed({
+    [`${LIB}/src/index.ts`]: barrel,
+    [`${DOCS}/rules/void-invoice.feature`]: voidRules,
+  });
 
 const go = (
   over: Record<string, unknown> = {},
@@ -61,13 +72,16 @@ const withModel = (model: string): Record<string, string> => ({
 
 const NO_CODES = 'export const INVOICING_ERROR = {} as const;\n';
 
-/** The invoicing model with its two rules removed, so no code needs a filter. */
+/** The invoicing docs with no rule, so no code needs a filter. */
 const withoutCodes = (): Record<string, string> => ({
   ...prepared(),
   [errors]: NO_CODES,
-  [`${DOCS}/design/domain-model.md`]: invoicingModel
-    .replace(/\| BI-1 \|.*\n\| BI-2 \|.*\n/, '')
-    .replace('201 · 422 BI-1', '201'),
+  [`${DOCS}/rules/issue-invoice.feature`]: 'Feature: Issue invoice\n',
+  [`${DOCS}/rules/void-invoice.feature`]: 'Feature: Void invoice\n',
+  [`${DOCS}/design/domain-model.md`]: invoicingModel.replace(
+    '201 · 422 BI-1',
+    '201',
+  ),
 });
 
 describe('hex-route', () => {
@@ -158,6 +172,9 @@ describe('hex-route', () => {
       'docs/billing/README.md':
         '# Billing\n\n## Subdomains\n\n| Subdomain | Responsibility |\n| --- | --- |\n| [invoicing](design/domain-model.md) | invoices |\n',
       'docs/billing/design/domain-model.md': invoicingModel,
+      'docs/billing/rules/issue-invoice.feature':
+        seed[`${DOCS}/rules/issue-invoice.feature`] ?? '',
+      'docs/billing/rules/void-invoice.feature': voidRules,
       [`${LIB}/src/composition.ts`]:
         "import { Module } from '@nestjs/common';\n\n@Module({})\nexport class BillingModule {}\n",
       [`${LIB}/src/domain/errors.ts`]: seed[errors] ?? '',
@@ -322,20 +339,6 @@ describe('hex-route', () => {
   describe('the error filter', () => {
     const rules = (post: string, del: string): string =>
       invoicingModel
-        .replace(
-          /## Business rules[\s\S]*?## Use cases/,
-          `## Business rules
-
-| # | Rule | Source |
-| --- | --- | --- |
-| BI-1 | No lines: \`LINES_REQUIRED\`. | decided |
-| BI-2 | Unknown customer: \`CUSTOMER_UNKNOWN\`. | decided |
-| BI-3 | No such invoice: \`INVOICE_NOT_FOUND\`. | decided |
-| BI-4 | Already void: \`ALREADY_VOID\`. | decided |
-| BI-5 | Not cited by any route: \`NEVER_ANSWERED\`. | decided |
-
-## Use cases`,
-        )
         .replace('| 201 · 422 BI-1 |', `| ${post} |`)
         .replace('| 204 |', `| ${del} |`);
 
@@ -472,7 +475,7 @@ describe('hex-route', () => {
 
       const second = await go(REMOVE, {
         ...after(bare, first.tree),
-        [errors]: prepared()[errors] ?? '',
+        ...prepared(),
         [`${DOCS}/design/domain-model.md`]: invoicingModel,
       });
 
@@ -509,7 +512,7 @@ describe('hex-route', () => {
       expect([...tree.keys()]).toEqual([]);
     });
 
-    it('refuses an Answers cell that cites a rule the model does not have', async () => {
+    it('refuses an Answers cell that cites a rule the features do not have', async () => {
       const { error } = await go({}, withModel(rules('201 · 422 BI-9', '204')));
 
       expect(String(error)).toContain('BI-9');

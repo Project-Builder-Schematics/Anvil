@@ -1,5 +1,7 @@
 // Pending quickpickle step definitions from a feature's phrases.
 
+import { ENDS_DESCRIPTION } from './rules.ts';
+
 interface Phrase {
   keyword: 'Given' | 'When' | 'Then';
   text: string;
@@ -66,11 +68,15 @@ export const phrases = (feature: string): Phrase[] => {
   const seen = new Map<string, Phrase>();
   let keyword: Phrase['keyword'] = 'Given';
   let inDocString = false;
+  let describing = false;
   const lines = expandOutlines(feature);
   lines.forEach((raw, i) => {
     const line = raw.trim();
     if (line.startsWith('"""')) inDocString = !inDocString;
     if (inDocString) return;
+    // A Rule's sentence may start like a step ("When the gateway declines ...").
+    if (describing && !ENDS_DESCRIPTION.test(line)) return;
+    describing = line.startsWith('Rule:');
     const m = /^(Given|When|Then|And|But|\*)\s+(.+)$/.exec(line);
     const text = m?.[2];
     if (!m || text === undefined) return;

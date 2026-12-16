@@ -202,12 +202,6 @@ describe('domain model tables', () => {
   const model = [
     '# M — domain model',
     '',
-    '## Business rules',
-    '',
-    '| # | Rule | Source |',
-    '| --- | --- | --- |',
-    '| MA-1 | A campaign without a budget is rejected with `BUDGET_REQUIRED`. | decided |',
-    '',
     '## Use cases',
     '',
     '| Use case | Command | Result | Driven ports | Feature |',
@@ -237,30 +231,70 @@ describe('domain model tables', () => {
       ),
     ).toEqual(['marketing', 'sales']);
   });
+});
 
-  it('lists the error codes the rules name, once each, in order', () => {
-    const twice = model.replace(
-      '| decided |',
-      '| decided |\n| MA-2 | Again `BUDGET_REQUIRED`, or `CAMPAIGN_CLOSED`. | decided |',
+/** A feature with one `Rule:` block per `[id, sentence]`. */
+const feature = (...rules: [string, string][]): string =>
+  [
+    'Feature: f',
+    '',
+    ...rules.flatMap(([id, sentence]) => [
+      '  @decided',
+      `  Rule: ${id} Title of ${id}`,
+      '    Source: decided',
+      `    ${sentence}`,
+      '',
+    ]),
+  ].join('\n');
+
+describe('errorCodes', () => {
+  it('lists the error codes the rules of the features name, once each, in order of first appearance', () => {
+    const first = feature(
+      ['MA-1', 'Without a budget it is rejected with `BUDGET_REQUIRED`.'],
+      ['MA-2', 'Again `BUDGET_REQUIRED`, or `CAMPAIGN_CLOSED`.'],
     );
+    const second = feature(['MA-3', 'Names `AUDIENCE_EMPTY`.']);
 
-    expect(errorCodes(twice)).toEqual(['BUDGET_REQUIRED', 'CAMPAIGN_CLOSED']);
+    expect(errorCodes([{ text: first }, { text: second }])).toEqual([
+      'BUDGET_REQUIRED',
+      'CAMPAIGN_CLOSED',
+      'AUDIENCE_EMPTY',
+    ]);
+  });
+
+  it('reads a rule repeated in several features once and ignores codes in scenarios', () => {
+    const rule = feature(['MA-1', 'Rejected with `ONE_FAILED`.']);
+
+    expect(
+      errorCodes([
+        {
+          text: `${rule}\n  Scenario: s\n    Then it is refused with \`SCENARIO_ONLY\`\n`,
+        },
+        { text: rule },
+      ]),
+    ).toEqual(['ONE_FAILED']);
   });
 });
 
 describe('errorStatuses', () => {
+  const rules = [
+    {
+      text: feature(
+        ['MA-1', 'One: `ONE_FAILED`.'],
+        ['MA-2', 'Two: `TWO_FAILED`.'],
+        ['MA-3', 'Three: `THREE_FAILED`.'],
+      ),
+    },
+    {
+      text: feature(
+        ['MA-3', 'Three: `THREE_FAILED`.'],
+        ['MA-4', 'Four: `FOUR_FAILED`.'],
+        ['MA-5', 'Five names no code.'],
+      ),
+    },
+  ];
   const model = (answers: string) =>
     [
-      '## Business rules',
-      '',
-      '| # | Rule | Source |',
-      '| --- | --- | --- |',
-      '| MA-1 | One: `ONE_FAILED`. | decided |',
-      '| MA-2 | Two: `TWO_FAILED`. | decided |',
-      '| MA-3 | Three: `THREE_FAILED`. | decided |',
-      '| MA-4 | Four: `FOUR_FAILED`. | decided |',
-      '| MA-5 | Five names no code. | decided |',
-      '',
       '## Driving adapters',
       '',
       '| Route | Use case | Answers | Caller |',
@@ -268,7 +302,9 @@ describe('errorStatuses', () => {
       `| \`POST /things\` | \`MakeThing\` | ${answers} | token |`,
       '',
     ].join('\n');
-  const statuses = (answers: string) => [...errorStatuses(model(answers))];
+  const statuses = (answers: string) => [
+    ...errorStatuses(model(answers), rules),
+  ];
 
   it('maps the codes of the cited rules, lists included', () => {
     expect(statuses('201 · 422 MA-1, MA-2, MA-4 · 404 MA-3')).toEqual([
@@ -307,8 +343,10 @@ describe('errorStatuses', () => {
     expect(() => statuses('422 MA-1,, MA-2')).toThrow('"" is not a rule ID');
   });
 
-  it('refuses a rule the model does not have and a code answered two ways', () => {
-    expect(() => statuses('422 MA-9')).toThrow('MA-9');
+  it('refuses a rule the features do not have and a code answered two ways', () => {
+    expect(() => statuses('422 MA-9')).toThrow(
+      '422 cites MA-9, which is not a Rule of the rules/*.feature files',
+    );
     expect(() => statuses('422 MA-1 · 409 MA-1')).toThrow(
       'ONE_FAILED is answered 422 and 409',
     );

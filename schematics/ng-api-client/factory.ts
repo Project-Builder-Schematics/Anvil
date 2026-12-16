@@ -12,6 +12,7 @@ import {
   pascal,
   readRequired,
   resolveSlice,
+  ruleFeatures,
   row,
   table,
 } from '../_shared/lib.ts';
@@ -281,7 +282,7 @@ export default async (input: Input) => {
   if ((await find(errorSpecPath).read()) === undefined)
     create(errorSpecPath, {
       templateFile: 'files/error-code.spec.ts.template',
-      options: { code: errorCodes(model)[0] ?? 'REFUSED' },
+      options: { code: errorCodes(await ruleFeatures(docs))[0] ?? 'REFUSED' },
     });
 
   const barrel = typescript.find(`${lib}/src/index.ts`);

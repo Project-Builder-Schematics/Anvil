@@ -136,13 +136,6 @@ export const DOCS = 'docs/billing/invoicing';
 /** A hand-written domain model for the nested `invoicing` subdomain of `billing`. */
 export const invoicingModel = `# Invoicing — domain model
 
-## Business rules
-
-| # | Rule | Source |
-| --- | --- | --- |
-| BI-1 | An invoice without lines is rejected with \`LINES_REQUIRED\`. | decided |
-| BI-2 | An invoice for an unknown customer is rejected with \`CUSTOMER_UNKNOWN\`. | assumed |
-
 ## Use cases
 
 | Use case | Command | Result | Driven ports | Feature |
@@ -166,15 +159,23 @@ export const invoicingModel = `# Invoicing — domain model
 | \`DELETE /invoices/:invoiceId\` | \`VoidInvoice\` | 204 | token |
 `;
 
+/** A `Rule:` block as the docs write it: status tag, Source line and sentence, no scenarios. */
+export const ruleBlock = (
+  id: string,
+  sentence: string,
+  status: 'decided' | 'assumed' = 'decided',
+): string =>
+  `  @${status}\n  Rule: ${id} Rule ${id}\n    Source: ${status}\n    ${sentence}\n`;
+
 export const issueFeature = `Feature: Issue invoice
 
-  Rule: an invoice needs lines
-
+${ruleBlock('BI-1', 'An invoice without lines is rejected with `LINES_REQUIRED`.')}
     Scenario: no lines
       Given customer "acme" without lines
       When "usr-7" issues the invoice
       Then the failure is "LINES_REQUIRED"
-`;
+
+${ruleBlock('BI-2', 'An invoice for an unknown customer is rejected with `CUSTOMER_UNKNOWN`.', 'assumed')}`;
 
 export const voidFeature = `Feature: Void invoice
 

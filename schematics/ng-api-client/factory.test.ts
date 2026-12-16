@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   after,
   flat,
+  ruleBlock,
   runSchematic,
   throwIfFailed,
   without,
@@ -17,13 +18,6 @@ const errorSpec = `${LIB}/src/lib/error-code.spec.ts`;
 const barrel = `${LIB}/src/index.ts`;
 
 const model = `# Ordering — domain model
-
-## Business rules
-
-| # | Rule | Source |
-| --- | --- | --- |
-| OR-2 | Quantity is from 1 to 99, else \`QUANTITY_OUT_OF_RANGE\`. | decided |
-| OR-9 | A command that names a missing order is refused with \`ORDER_NOT_FOUND\`. | decided |
 
 ## Use cases
 
@@ -61,6 +55,10 @@ const readme = `# Ordering
 const seed: Record<string, string> = {
   'docs/ordering/README.md': readme,
   'docs/ordering/design/domain-model.md': model,
+  'docs/ordering/rules/add-order-line.feature': `Feature: Add order line
+
+${ruleBlock('OR-2', 'Quantity is from 1 to 99, else `QUANTITY_OUT_OF_RANGE`.')}
+${ruleBlock('OR-9', 'A command that names a missing order is refused with `ORDER_NOT_FOUND`.')}`,
   [barrel]: '',
 };
 
@@ -233,7 +231,7 @@ describe('ng-api-client', () => {
     expect(source).not.toContain('a%2Fb');
   });
 
-  it('writes error-code.ts and its spec with an error code from the Business rules', async () => {
+  it('writes error-code.ts and its spec with an error code from the rules', async () => {
     const { tree } = await go();
 
     expect(tree.get(errorCode)).toContain(
@@ -278,13 +276,8 @@ describe('ng-api-client', () => {
   it('reads the routes from another API context when asked', async () => {
     const stock: Record<string, string> = {
       'docs/inventory/README.md': readme.replace('ordering', 'stock'),
-      'docs/inventory/design/domain-model.md': `## Business rules
-
-| # | Rule | Source |
-| --- | --- | --- |
-| IN-5 | An unstocked product is \`PRODUCT_NOT_STOCKED\`. | decided |
-
-## Use cases
+      'docs/inventory/rules/get-stock-level.feature': `Feature: Get stock level\n\n${ruleBlock('IN-5', 'An unstocked product is `PRODUCT_NOT_STOCKED`.')}`,
+      'docs/inventory/design/domain-model.md': `## Use cases
 
 | Use case | Command | Result | Driven ports | Feature |
 | --- | --- | --- | --- | --- |

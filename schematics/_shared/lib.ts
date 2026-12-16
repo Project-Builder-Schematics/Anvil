@@ -1,7 +1,8 @@
 // Shared by the hex-* and web/ng-* schematics: naming, workspace layout, the
 // domain-model.md readers, and the JSON edits generators make to existing files.
 
-import { find, replaceContent } from '@pbuilder/sdk/commons';
+import { find, glob, replaceContent } from '@pbuilder/sdk/commons';
+import { ruleBlocks, type Feature } from './rules.ts';
 
 /** Replaces a file's content, unless the edit left it as it was. */
 export const rewrite = (path: string, before: string, after: string): void => {
@@ -107,7 +108,7 @@ export const resolveSlice = async (
 };
 
 // --- Reading the domain model: tables under a verbatim `## heading`, cells split
-// on unescaped pipes, backticks stripped; numbered rules; error codes as CAPS tokens.
+// on unescaped pipes, backticks stripped; the error codes of the rules as CAPS tokens.
 
 const strip = (cell: string): string =>
   cell.replace(/`/g, '').replace(/\\\|/g, '|').trim();
@@ -147,22 +148,32 @@ export const subdomainNames = (readme: string): string[] =>
 /** A rule ID: the context's two-letter prefix and the rule's number, such as `OR-15`; unique in the repo. */
 export const RULE_ID = /(?<![\w-])[A-Z]{2}-\d+(?![\w-])/g;
 
-/** `| OR-1 | text | Source |` rows → rules.get('OR-1') = "text", backticks intact for `errorCodes`. */
-const numberedRules = (model: string): Map<string, string> =>
+/** The `rules/*.feature` of a slice's docs root, sorted by path. */
+export const ruleFeatures = async (docs: string): Promise<Feature[]> =>
+  Promise.all(
+    (await glob(`${docs}/${RULES}/*.feature`))
+      .map(({ path }) => path)
+      .sort((a, b) => a.localeCompare(b))
+      .map(async (path) => ({ path, text: (await find(path).read()) ?? '' })),
+  );
+
+/** `Rule: OR-1` blocks of the features → rules.get('OR-1') = its sentence, backticks intact for `errorCodes`. */
+const ruleSentences = (features: { text: string }[]): Map<string, string> =>
   new Map(
-    [
-      ...section(model, 'Business rules').matchAll(
-        /^\|\s*([A-Z]{2}-\d+)\s*\|\s*(.+?)\s*\|[^|]*\|\s*$/gm,
-      ),
-    ].map((m) => [m[1] ?? '', m[2] ?? '']),
+    features.flatMap(({ text }) =>
+      ruleBlocks(text).map((block): [string, string] => [
+        block.id,
+        block.sentence,
+      ]),
+    ),
   );
 
 const CODE = /`([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)`/g;
 
-/** Error codes the business rules name, in order of first appearance. */
-export const errorCodes = (model: string): string[] => {
+/** Error codes the rules of the features name, in order of first appearance. */
+export const errorCodes = (features: { text: string }[]): string[] => {
   const codes = new Set<string>();
-  for (const text of numberedRules(model).values()) {
+  for (const text of ruleSentences(features).values()) {
     for (const m of text.matchAll(CODE)) codes.add(m[1] ?? '');
   }
   return [...codes];
@@ -179,11 +190,14 @@ const citedRules = (list: string): string[] =>
 
 /**
  * Error code → HTTP status, from the Driving adapters `Answers` cells: `422 OR-2, OR-3`
- * gives the codes the business rules OR-2 and OR-3 name that status. A cell lists its statuses
+ * gives the codes the rules OR-2 and OR-3 name that status. A cell lists its statuses
  * separated by `·`; a status with nothing after it is a plain answer.
  */
-export const errorStatuses = (model: string): Map<string, number> => {
-  const rules = numberedRules(model);
+export const errorStatuses = (
+  model: string,
+  features: { text: string }[],
+): Map<string, number> => {
+  const rules = ruleSentences(features);
   const statuses = new Map<string, number>();
   for (const [, , answers] of table(model, 'Driving adapters')) {
     for (const answer of (answers ?? '').split('·')) {
@@ -194,7 +208,7 @@ export const errorStatuses = (model: string): Map<string, number> => {
         const rule = rules.get(id);
         if (rule === undefined)
           throw new Error(
-            `${String(status)} cites ${id}, which is not in the Business rules table`,
+            `${String(status)} cites ${id}, which is not a Rule of the rules/*.feature files`,
           );
         const codes = [...rule.matchAll(CODE)];
         if (codes.length === 0)

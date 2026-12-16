@@ -20,6 +20,26 @@ const feature = `Feature: Issue invoice
 `;
 
 describe('phrases', () => {
+  it('skips the tag and the description of a Rule, even when a sentence starts like a step', () => {
+    const described = `Feature: Pay
+
+  @decided
+  Rule: PA-3 A decline leaves the payment Failed
+    Source: decided
+    When the gateway declines the charge, the payment is stored as \`Failed\`.
+    Then nothing else is stored.
+
+    Scenario: declined
+      When order "o1" is charged
+      Then it is refused
+`;
+
+    expect(phrases(described).map((p) => p.text)).toEqual([
+      'order "o1" is charged',
+      'it is refused',
+    ]);
+  });
+
   it('binds an outline step from its Examples values, never from the placeholder', () => {
     const outline = `Feature: Rate
 
