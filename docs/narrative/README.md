@@ -11,3 +11,5 @@ The chapters explain. The rules decide: each chapter cites the rules it relies o
 5. [Keeping stock levels](05-keeping-stock-levels.md): how the shop's own count of a product is set and read.
 6. [Charging a payment](06-charging-a-payment.md): taking the money once, including after a failure or a timeout.
 7. [Refunding a payment](07-refunding-a-payment.md): when a payment can be given back.
+
+`docs/narrative.lock.json` holds a hash of each paragraph that cites a rule and of the rules it cites. It is written by `docs-narrative-lock` after a chapter was reread; never edit it by hand.

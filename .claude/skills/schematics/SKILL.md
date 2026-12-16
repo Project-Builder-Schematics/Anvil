@@ -44,7 +44,8 @@ All schematics run on `@pbuilder/sdk` 0.38.0; the SDK 0.3.1 versions are at the 
 | Write `rules/README.md`, the generated table of a subdomain's rules, from its features                          | `docs-rules-index`        |
 | Check that a context's docs have the structure hex-context-docs writes (`builder validate`)                     | `docs-structure`          |
 | Check that the rules in the features agree with their Sources, scenarios, owners and index (`builder validate`) | `docs-consistency`        |
-| Check that the narrative chapters cite only real rules and every rule is cited (`builder validate`)             | `docs-narrative`          |
+| Check that the narrative chapters cite only real rules, every rule is cited and no paragraph is stale (`builder validate`) | `docs-narrative`          |
+| Write `docs/narrative.lock.json`, accepting the chapters against the current rules                              | `docs-narrative-lock`     |
 | Check that the README Context map matches the lint boundaries (`builder validate`)                              | `docs-context-map`        |
 | Check that domain/ and application/ import no framework or adapter (`builder validate`)                         | `arch-domain-purity`      |
 | Check that every Driven ports row of the docs has its port and provider (`builder validate`)                    | `arch-driven-ports`       |
@@ -218,7 +219,15 @@ Evaluator. Reports, with file and line, what `_shared/docs-consistency.ts` finds
 
 ### `docs-narrative`
 
-Evaluator. Reports a token shaped like a rule ID (two capitals, a dash, digits) in a `docs/narrative/*.md` file that is no rule in any feature (`docs-narrative-unknown-rule`, on the token's line), and a rule that no file of `docs/narrative/` cites (`docs-narrative-uncited-rule`, on its `Rule:` line in the first feature by path). A repo with no `docs/narrative/` folder has no findings.
+Evaluator. Reports a token shaped like a rule ID (two capitals, a dash, digits) in a `docs/narrative/*.md` file that is no rule in any feature (`docs-narrative-unknown-rule`, on the token's line), and a rule that no file of `docs/narrative/` cites (`docs-narrative-uncited-rule`, on its `Rule:` line in the first feature by path). A repo with no `docs/narrative/` folder has no findings. Each paragraph that cites a rule is also checked against `docs/narrative.lock.json` (`docs-narrative-stale`, with `fix`): `OR-15 changed; review chapter 02` on the paragraph's first line when a cited rule's title, sentence or scenario steps changed since the lock was written, `paragraph changed; review chapter 02 and accept it with docs-narrative-lock` when the paragraph itself changed, and one finding on the lock when it is missing. Status tags and the `Source:` line do not count.
+
+### `docs-narrative-lock`
+
+No inputs. Writes `docs/narrative.lock.json` from the current chapters and rules: per chapter, the hash of each paragraph that cites a rule and of each rule it cites. Accepting means the chapter was reread against its cited rules and still holds, after the `humanizer` skill ran on any paragraph you changed. The lock change in the PR shows the reviewer the chapter was read. The hash detects a change, not a contradiction; when a reviewer and the chapter disagree, the rule wins.
+
+```sh
+env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:docs-narrative-lock
+```
 
 ### `docs-context-map`
 

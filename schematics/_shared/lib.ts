@@ -145,14 +145,18 @@ export const subdomainNames = (readme: string): string[] =>
     ([cell = '']) => /^\[([^\]]+)\]/.exec(cell)?.[1] ?? cell,
   );
 
-/** The `rules/*.feature` of a slice's docs root, sorted by path. */
-export const ruleFeatures = async (docs: string): Promise<Feature[]> =>
+/** The files matching a glob, by path, with their text. */
+export const readGlob = async (pattern: string): Promise<Feature[]> =>
   Promise.all(
-    (await glob(`${docs}/${RULES}/*.feature`))
+    (await glob(pattern))
       .map(({ path }) => path)
       .sort((a, b) => a.localeCompare(b))
       .map(async (path) => ({ path, text: (await find(path).read()) ?? '' })),
   );
+
+/** The `rules/*.feature` of a slice's docs root, sorted by path. */
+export const ruleFeatures = (docs: string): Promise<Feature[]> =>
+  readGlob(`${docs}/${RULES}/*.feature`);
 
 /** `Rule: OR-1` blocks of the features → rules.get('OR-1') = its sentence, backticks intact for `errorCodes`; the first copy of a repeated rule wins, as in `rulesTable`. */
 const ruleSentences = (features: { text: string }[]): Map<string, string> => {

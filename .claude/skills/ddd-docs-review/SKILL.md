@@ -13,7 +13,7 @@ Run these and report what they print, as facts:
 
 - `env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder validate`: the `docs-structure`, `docs-consistency`, `docs-narrative` and `docs-context-map` findings.
 - `bun test schematics/_shared/docs.fitness.test.ts`.
-- When the change touches a rule or a flow: its chapter in `docs/narrative/` was reviewed in the same change, states nothing the rule contradicts, names no port, table, path or route, and went through the `humanizer` skill.
+- When the change touches a rule or a flow: its chapter in `docs/narrative/` was reviewed in the same change, states nothing the rule contradicts, names no port, table, path or route, and went through the `humanizer` skill, and its lock change (`docs/narrative.lock.json`) is in the same change.
 
 If dependencies are missing, say "not run"; never install silently. A `docs-*` finding is **blocking**. Names, headings, columns, Source dates and lint edges are the evaluators' job, not the reviewer's.
 

@@ -99,7 +99,8 @@ All schematics run on `@pbuilder/sdk` 0.38.0; the SDK 0.3.1 versions are at the 
 | Write `rules/README.md`, the generated table of a subdomain's rules, from its features                          | `docs-rules-index`        |
 | Check that a context's docs have the structure hex-context-docs writes (`builder validate`)                     | `docs-structure`          |
 | Check that the rules in the features agree with their Sources, scenarios, owners and index (`builder validate`) | `docs-consistency`        |
-| Check that the narrative chapters cite only real rules and every rule is cited (`builder validate`)             | `docs-narrative`          |
+| Check that the narrative chapters cite only real rules, every rule is cited and no paragraph is stale (`builder validate`) | `docs-narrative`          |
+| Write `docs/narrative.lock.json`, accepting the chapters against the current rules                              | `docs-narrative-lock`     |
 | Check that the README Context map matches the lint boundaries (`builder validate`)                              | `docs-context-map`        |
 | Check that domain/ and application/ import no framework or adapter (`builder validate`)                         | `arch-domain-purity`      |
 | Check that every Driven ports row of the docs has its port and provider (`builder validate`)                    | `arch-driven-ports`       |
@@ -118,6 +119,7 @@ All schematics run on `@pbuilder/sdk` 0.38.0; the SDK 0.3.1 versions are at the 
 - The docs have two layers. The normative layer is the rules (`rules/*.feature`), the glossary and the README; the narrative (`docs/narrative/NN-<flow>.md`, listed in its README) explains how the system behaves, one end-to-end flow per chapter, and cites rules by ID. The narrative never decides: when a chapter contradicts a rule, the rule wins. A chapter names no port, adapter, table, class, file path, route or library; that is level 2 (`design/`), which cites rules by ID and is never cited back.
 - A rule added, changed or removed includes a review of the chapter that covers its flow, in the same change. `docs-narrative` fails on a token shaped like a rule ID that is no rule, and on a rule no chapter cites.
 - Every chapter is written or changed through the `humanizer` skill (`.claude/skills/humanizer/`) before the change is committed. CI cannot prove it ran; the reviewer reads the chapter.
+- `docs/narrative.lock.json` holds the hash of each paragraph that cites a rule and of each rule it cites (title, sentence and scenario steps; not status tags or the `Source:` line). When `docs-narrative-stale` fires (`OR-15 changed; review chapter 02`), reread the chapter against the rule and update it, or confirm it still holds, then run `docs-narrative-lock`. The lock change in the PR is the record that the chapter was read. The hash detects a change, not a contradiction: when a reviewer and the chapter disagree, the rule wins.
 - Before generating from the docs, run `builder validate` (with the `env -u` prefix): the `docs-*` evaluators check that the docs follow the standard.
 - After generating or writing API or web code, run `builder validate` (with the `env -u` prefix): the `arch-*` evaluators check the architecture rules and exit 6 on a finding.
 - Tests are written first, with an observed RED: `bun run schematics:test`. A change to a backend generator also runs `bun run schematics:e2e`, which generates a whole context through the real engine in a throwaway worktree and runs lint and typecheck on it.

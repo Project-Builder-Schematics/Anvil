@@ -40,7 +40,24 @@
       "docs-narrative": {
         "path": "./schematics/docs-narrative",
         "role": "evaluation",
-        "description": "Fails when the narrative chapters (docs/narrative/*.md) and the rules disagree: a token shaped like a rule ID that is no rule in any feature, or a rule that no chapter cites. A repo with no docs/narrative folder has no findings."
+        "description": "Fails when the narrative chapters (docs/narrative/*.md) and the rules disagree: a token shaped like a rule ID that is no rule in any feature, a rule that no chapter cites, a paragraph citing a rule whose title, sentence or scenarios changed since docs/narrative.lock.json was written (\"OR-15 changed; review chapter 02\"), a paragraph that changed since, or a missing lock. Fix: docs-narrative-lock. A repo with no docs/narrative folder has no findings."
+      },
+      "docs-narrative-lock": {
+        "description": "Writes docs/narrative.lock.json: for each narrative chapter, the hash of every paragraph that cites a rule and of each rule it cites (title, sentence and scenario steps, not status tags or the Source line). Run it to accept: only after the chapter was reread against its cited rules and still holds, and after the humanizer skill ran on any paragraph you changed. The lock change in the PR shows the reviewer the chapter was read. The hash detects a change, not a contradiction: when a reviewer and the chapter disagree, the rule wins. Overwrites the previous file.",
+        "jobs": [
+          "accept a narrative chapter after a rule or the chapter changed",
+          "write the hash lock of the narrative"
+        ],
+        "keywords": [
+          "narrative",
+          "lock",
+          "hash",
+          "docs",
+          "rules",
+          "generated"
+        ],
+        "path": "./schematics/docs-narrative-lock",
+        "title": "Narrative lock: accept the chapters against the current rules"
       },
       "docs-context-map": {
         "path": "./schematics/docs-context-map",

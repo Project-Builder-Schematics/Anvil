@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import factory from './factory.ts';
+import { buildLock } from '../_shared/docs-narrative.ts';
 import { evaluate } from '../_shared/testing.ts';
 
 const FEATURE = 'docs/billing/rules/pay.feature';
@@ -23,8 +24,16 @@ describe('docs-narrative', () => {
   it('reports an unknown rule ID on its line of the chapter', async () => {
     const path = 'docs/narrative/01-pay.md';
 
+    const text = '# Pay\n\nBI-1 and BI-4.\n';
+    const lock = JSON.stringify(
+      buildLock([{ path, text }], [{ path: FEATURE, text: feature }]),
+    );
     expect(
-      await run({ [FEATURE]: feature, [path]: '# Pay\n\nBI-1 and BI-4.\n' }),
+      await run({
+        [FEATURE]: feature,
+        [path]: text,
+        'docs/narrative.lock.json': lock,
+      }),
     ).toEqual([
       {
         rule: 'docs-narrative-unknown-rule',
@@ -53,5 +62,63 @@ describe('docs-narrative', () => {
         source: 'default:docs-narrative',
       },
     ]);
+  });
+
+  describe('docs-narrative-stale', () => {
+    const chapter = 'docs/narrative/01-pay.md';
+    const text = '# Pay\n\nPay (BI-1).\n';
+    const lock = (features: string) =>
+      JSON.stringify(
+        buildLock(
+          [{ path: chapter, text }],
+          [{ path: FEATURE, text: features }],
+        ),
+      );
+    const fix = { schematic: 'default:docs-narrative-lock' };
+
+    it('asks for the lock when none exists', async () => {
+      expect(await run({ [FEATURE]: feature, [chapter]: text })).toEqual([
+        {
+          rule: 'docs-narrative-stale',
+          severity: 'error',
+          path: 'docs/narrative.lock.json',
+          range: { start: { line: 1, column: 1 } },
+          message:
+            'docs/narrative.lock.json does not exist; run docs-narrative-lock',
+          fix,
+          source: 'default:docs-narrative',
+        },
+      ]);
+    });
+
+    it('passes a fresh lock', async () => {
+      expect(
+        await run({
+          [FEATURE]: feature,
+          [chapter]: text,
+          'docs/narrative.lock.json': lock(feature),
+        }),
+      ).toEqual([]);
+    });
+
+    it('reports a changed rule on the paragraph line, with its fix', async () => {
+      expect(
+        await run({
+          [FEATURE]: feature.replace('Sentence.', 'Changed.'),
+          [chapter]: text,
+          'docs/narrative.lock.json': lock(feature),
+        }),
+      ).toEqual([
+        {
+          rule: 'docs-narrative-stale',
+          severity: 'error',
+          path: chapter,
+          range: { start: { line: 3, column: 1 } },
+          message: 'BI-1 changed; review chapter 01',
+          fix,
+          source: 'default:docs-narrative',
+        },
+      ]);
+    });
   });
 });

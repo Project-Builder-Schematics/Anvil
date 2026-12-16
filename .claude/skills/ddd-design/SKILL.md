@@ -112,7 +112,7 @@ Scenarios:
 
 When a context gains or changes a flow, write or update the chapter that covers it in `docs/narrative/NN-<flow>.md` (level 1) and list it in `docs/narrative/README.md`. A chapter tells how the system behaves from the customer's side, cites the rules it relies on by ID (`OR-15`) and names no port, adapter, table, class, path, route or library. It explains and never decides: if a chapter and a rule disagree, change the chapter. Every rule is cited by at least one chapter (`docs-narrative-uncited-rule`).
 
-Run the `humanizer` skill on every chapter you write or change before you present it, and say you did.
+Run the `humanizer` skill on every chapter you write or change before you present it, and say you did. Then accept the chapter with `docs-narrative-lock`, which records the hash of each paragraph and of the rules it cites; when `docs-narrative-stale` names a paragraph, reread it against the rule first and run the lock only if it still holds.
 
 ## Check, then stop
 

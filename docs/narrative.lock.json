@@ -1,0 +1,272 @@
+{
+  "docs/narrative/01-building-an-order.md": [
+    {
+      "paragraph": "3840e42252cdd017fa90516a24a000f91b0c134470805d9c6b223c4407c1144b",
+      "rules": {
+        "OR-1": "c00c2cf21733e40e089614c8d241e53240cbe905b8262cc8d28d83af21db6732",
+        "OR-4": "272bd6e3c22289869e729852d9c041d860ca3f96d30fb474b6f5a528ac20bfdd"
+      }
+    },
+    {
+      "paragraph": "0525b250be5551bdee083d4f26d6c7f11ae9368418e872f7b9add64f88aabc93",
+      "rules": {
+        "OR-2": "4ea3c27acacb8c05135f1c2e9b14cba101b0830435c648744d6ee51ab5ce187a",
+        "OR-3": "986db4636953a1e791f40e34c1aaef3aaee4750ff200d14d0464bfd9d594d497"
+      }
+    },
+    {
+      "paragraph": "091649d9f1fed4226b979d24abca21e084c38c1823eeb7ea420d87b631462bc6",
+      "rules": {
+        "OR-5": "d6f5e30294112a84a775f0dad7e2b5a56bbe020453eb915fdd7f14d6ee9777bb"
+      }
+    },
+    {
+      "paragraph": "b2b2ab90376d8f906d185a822de60de6ecaae5094eaa656e0c7c11b647003ad2",
+      "rules": {
+        "OR-7": "0c0310725589b44d507e33491a04104c7e5a79262880b750eba4764d0596cc1d"
+      }
+    },
+    {
+      "paragraph": "a85950c1bdb6e162470ba0a31a21a6507d73e4fd498166a208747da156c86719",
+      "rules": {
+        "OR-1": "c00c2cf21733e40e089614c8d241e53240cbe905b8262cc8d28d83af21db6732",
+        "OR-5": "d6f5e30294112a84a775f0dad7e2b5a56bbe020453eb915fdd7f14d6ee9777bb"
+      }
+    },
+    {
+      "paragraph": "92971d35427e4eec3cd09ca8dfad629bd1678394606fb97da6e39040dfcff35d",
+      "rules": {
+        "OR-9": "3ee4b5d4d05acb1bea1a5a5465ce60dffa607380ab2f3b5f1a53ca9f5cb73fab",
+        "OR-11": "58f8bbe4c85b92a22a483811d4a4d58a8bcb14420236b69071272e58e6452285"
+      }
+    }
+  ],
+  "docs/narrative/02-placing-an-order.md": [
+    {
+      "paragraph": "766b6a97930ed82e74eb56c1c95c207cee0e7b15274db73d39ec102465c5a7a2",
+      "rules": {
+        "OR-6": "f9b05b9f5533f2962ddb57d5f188d2a4e0dd46cb494c8a0feee37ce5aaf40db1",
+        "OR-10": "e4dab219934e992fd26d9c8849f4eb4bfbb5870c9e7b67518be916c386002dc8",
+        "OR-16": "5724eef635204b6611863763fcf61f2ecc8811c459edcded31d6f54c35d270a0"
+      }
+    },
+    {
+      "paragraph": "3f439dbc4e42f12b41c0e9dd9fbfae2a06decc8a503271eeb1e7840d4e9fdc11",
+      "rules": {
+        "OR-12": "c29a421cee2622f8b699a11f681385596c5de9758bf5544287f764e05c29cc2e"
+      }
+    },
+    {
+      "paragraph": "def2ee733f9fde8e4f6f4cc286dbb1134fd6f2156e88c5dec94a11e1e3b0fc97",
+      "rules": {
+        "IN-4": "4991a3e43816488eebdae354f8597332b01c1dfd7466afe2663a86cddc10c615",
+        "OR-12": "c29a421cee2622f8b699a11f681385596c5de9758bf5544287f764e05c29cc2e",
+        "OR-15": "a491cb27d9fb71fa38c8d22f22f30669c717cbf3d74397ab0a14595099d26f2f"
+      }
+    },
+    {
+      "paragraph": "3838f23809e5614957a19e887f3cd1671a6eda7298cede0326d20378089c66e9",
+      "rules": {
+        "OR-9": "3ee4b5d4d05acb1bea1a5a5465ce60dffa607380ab2f3b5f1a53ca9f5cb73fab",
+        "OR-11": "58f8bbe4c85b92a22a483811d4a4d58a8bcb14420236b69071272e58e6452285",
+        "OR-15": "a491cb27d9fb71fa38c8d22f22f30669c717cbf3d74397ab0a14595099d26f2f"
+      }
+    },
+    {
+      "paragraph": "5928164f6702eab94ce8cd76aabfa36ccccc191dff06c79a5c1b119fd2151c57",
+      "rules": {
+        "IN-5": "016824f841770e27bd7d1e8daff91af2f1f157b110c9f62ee954be65644841e2",
+        "OR-13": "660d150c1443b7261c53bdfc050fcb32e8a015b4ef8e8a8061389a7c85c35a47",
+        "OR-18": "4d7085c8c4a8dbe57bcb4bdcf56c69a5e70b09d88b3d9b293a9f02c3666c4e2e"
+      }
+    },
+    {
+      "paragraph": "a2073012ee5cfad2e1cd5c3907ffdbd9066f956884bc37bbf8c24d5ffb5a4f19",
+      "rules": {
+        "OR-14": "2ca7655269d7ee0d98bc7e1841e821b2e7e82a3fa02727433353fee30f174075"
+      }
+    },
+    {
+      "paragraph": "074cd9674868995030f9be5d7bd92b905604bab87b3d43afb018dc2f28db90b2",
+      "rules": {
+        "OR-21": "6f6088e160cf52b12ab0efd2543a270f2e64a9d580267333a552cdd9ccee45f8",
+        "PA-1": "3fea16660305b82f7c211965c137ab71834d09884c3c9bcee95f844f00aef7d9",
+        "PA-6": "388c3aadda207e7b4935a8af19ecb782a4ae01b6da5833faeed29410fc08681e"
+      }
+    },
+    {
+      "paragraph": "6eb6e9b61a3c9d3dcbdf37d71b239126438b0428cd78073e1bb1847c33e271b2",
+      "rules": {
+        "IN-2": "321bb8d1ecca5660e12e1a5e3c22b6ac7cffe6f2968df5529367a639f8c409e5",
+        "OR-17": "0f93298b648f109d278447bc4d1d035af6d6500cf903fe38c40bd39e5a098679",
+        "PA-13": "7ddfbfd9644ebc27002b15b5ba98077868185b0e19aefa24f680821c5ee71016"
+      }
+    },
+    {
+      "paragraph": "a289e4d6c48e3b50782adab6ea4c9078b34e5e49a82705df0682832d2d406621",
+      "rules": {
+        "OR-10": "e4dab219934e992fd26d9c8849f4eb4bfbb5870c9e7b67518be916c386002dc8",
+        "OR-17": "0f93298b648f109d278447bc4d1d035af6d6500cf903fe38c40bd39e5a098679"
+      }
+    },
+    {
+      "paragraph": "16b510fa6123aac8d79f4af8b97f9905914d1e8c43816aadc306384c521e47db",
+      "rules": {
+        "OR-15": "a491cb27d9fb71fa38c8d22f22f30669c717cbf3d74397ab0a14595099d26f2f",
+        "OR-17": "0f93298b648f109d278447bc4d1d035af6d6500cf903fe38c40bd39e5a098679",
+        "OR-20": "a5e83752fac5748bcc8897287904a4b416966a1aad9219c1087c0767ca95caf1"
+      }
+    },
+    {
+      "paragraph": "8499071431769674a92fac9470cfb14d9588a07f06b293bb67f3d6451751effc",
+      "rules": {
+        "OR-19": "dc4effc377eb2fbfc13b9ea15c785112cd516296f69e85af33c51bee9d591679"
+      }
+    }
+  ],
+  "docs/narrative/03-cancelling-an-order.md": [
+    {
+      "paragraph": "56fecf06432e5116b6c09c134b5395cc3d98daeef8fb2e1e2f8022aac539af49",
+      "rules": {
+        "OR-8": "cd4a75699b5298f6bf9c5db85a700fd00cb4afbc81cca4de96327b785ab8f2e5",
+        "OR-15": "a491cb27d9fb71fa38c8d22f22f30669c717cbf3d74397ab0a14595099d26f2f"
+      }
+    },
+    {
+      "paragraph": "9ce66efed81fd1c6168602b97e3e182dfb8905e4dcc8006cafa39427d6f0d89b",
+      "rules": {
+        "OR-8": "cd4a75699b5298f6bf9c5db85a700fd00cb4afbc81cca4de96327b785ab8f2e5",
+        "OR-19": "dc4effc377eb2fbfc13b9ea15c785112cd516296f69e85af33c51bee9d591679"
+      }
+    },
+    {
+      "paragraph": "250022df711d5ee5e9184ce3fb710bc8c2cd79a4c808c90960a7e46ee1beb7f5",
+      "rules": {
+        "OR-9": "3ee4b5d4d05acb1bea1a5a5465ce60dffa607380ab2f3b5f1a53ca9f5cb73fab",
+        "OR-11": "58f8bbe4c85b92a22a483811d4a4d58a8bcb14420236b69071272e58e6452285",
+        "OR-15": "a491cb27d9fb71fa38c8d22f22f30669c717cbf3d74397ab0a14595099d26f2f"
+      }
+    }
+  ],
+  "docs/narrative/04-reserving-stock.md": [
+    {
+      "paragraph": "0dcda6444a172d76045ab8f2642bd7458b50eeb79e158d754ed0ea8314d08409",
+      "rules": {
+        "IN-1": "26fbc5bfd8b43ace6f1f0e4f731c669c7d9b1452c44ef1317648f032ae5cccfb"
+      }
+    },
+    {
+      "paragraph": "d46b77ca10fa17b02e9d6c0985718cebd3e64c2b100fa74bda8288a199e59450",
+      "rules": {
+        "IN-1": "26fbc5bfd8b43ace6f1f0e4f731c669c7d9b1452c44ef1317648f032ae5cccfb",
+        "IN-5": "016824f841770e27bd7d1e8daff91af2f1f157b110c9f62ee954be65644841e2",
+        "IN-10": "f1c8be69a5ab821ec72c454bb741682ca467ac806485960ad609830740873b1e"
+      }
+    },
+    {
+      "paragraph": "86bae9bd7d36384814d184f937ccee4535662608c50bad251cbffddec7b69e0b",
+      "rules": {
+        "IN-2": "321bb8d1ecca5660e12e1a5e3c22b6ac7cffe6f2968df5529367a639f8c409e5"
+      }
+    },
+    {
+      "paragraph": "7b34c2783d26fbbee4e05bc5c86444a061598768ad78b876925f638e7fa3605c",
+      "rules": {
+        "IN-3": "98c0811648cfd86c61b5b796e847baae94c7d58159a99df132d306789f24785d",
+        "IN-4": "4991a3e43816488eebdae354f8597332b01c1dfd7466afe2663a86cddc10c615"
+      }
+    },
+    {
+      "paragraph": "6fbc852d2bff053feb27ae54f110180fefe9bb5084e8331a77ec8b6f3da60016",
+      "rules": {
+        "IN-8": "51c687b8784137d8108ca6776e585a20cb0193b69639bfa99c22b9d58d3ede82",
+        "IN-9": "7e6d64670cda7df0d5a61e4a702efbec50497c1b4e750b19b11b08f47172786a"
+      }
+    }
+  ],
+  "docs/narrative/05-keeping-stock-levels.md": [
+    {
+      "paragraph": "fb41541d198d4c1490aa67fa48bcced17d22cf1f2b3bd6c39af3aa97aa37d859",
+      "rules": {
+        "IN-6": "45305b33a30e1026c5c70444625b5975f832c07c24f7b5d228173540f139be18",
+        "IN-7": "2bd6cc5f68c1ed1adf7afbb543198276c810fe957f26139144162165f9625428",
+        "IN-11": "77366857855bd64064be99ec63b51e465a37a16b4518797f66efec595de8a6b9"
+      }
+    },
+    {
+      "paragraph": "f77cea8b70f30048e776094c1c71ff406a76f06e22f0439e9fbb274599d8d644",
+      "rules": {
+        "IN-4": "4991a3e43816488eebdae354f8597332b01c1dfd7466afe2663a86cddc10c615",
+        "IN-5": "016824f841770e27bd7d1e8daff91af2f1f157b110c9f62ee954be65644841e2"
+      }
+    }
+  ],
+  "docs/narrative/06-charging-a-payment.md": [
+    {
+      "paragraph": "4db9c58e2ec52adca188c59c8ab376894128b8f10793e5910554843597f2b82b",
+      "rules": {
+        "PA-1": "3fea16660305b82f7c211965c137ab71834d09884c3c9bcee95f844f00aef7d9",
+        "PA-5": "bbcf13cda128c426437cb4041016f81e35ae9f4f3e27c513f5e34692b145dbd2",
+        "PA-6": "388c3aadda207e7b4935a8af19ecb782a4ae01b6da5833faeed29410fc08681e",
+        "PA-11": "716a1e82ee588fa8877d9d2c50ebf300703a95d511ce857e184896cca2f06e62"
+      }
+    },
+    {
+      "paragraph": "75c7ef35997fa0ba042c83607fdc3fda0b03bc449cfb812b09acf641db111db5",
+      "rules": {
+        "PA-10": "acb1837d5c288e036cdaef6d86d23ae2dd260357a12a16598397e5cd753a8efb"
+      }
+    },
+    {
+      "paragraph": "84acfbb0db82f72e617934160952489647f8f0544182f97f9fe955d6509fe58d",
+      "rules": {
+        "PA-2": "f170e7598a8470c796be4f25389a665d6829c63f1c5cdd2c4f5658352a71c923",
+        "PA-7": "78220d7ed635ab1e4168e2d27dc655567c4e31e1c84c18244a7102434dcd3724"
+      }
+    },
+    {
+      "paragraph": "a0f46b11f6b11c04194eade966a7bfda4aa312e0b04cee52fdd38cdd9ce2ea8c",
+      "rules": {
+        "PA-3": "ac8473d0d8acf75c4200f05c4d657c105ceb76eeb40c1ff3124ebccb078a5196"
+      }
+    },
+    {
+      "paragraph": "3a493a13f52b1442d5fcb9c37835e2ef4f6d973fdffab0ccdb782c1fd718dff4",
+      "rules": {
+        "PA-12": "349ea0481c77900d5a2797597e274e82e0a71207c90101333ac3174810c46e53"
+      }
+    },
+    {
+      "paragraph": "2969d1a41a9674fa4f649bc1e427246c23de23e7aaace8a9bbc9c99f4ccd39b4",
+      "rules": {
+        "PA-7": "78220d7ed635ab1e4168e2d27dc655567c4e31e1c84c18244a7102434dcd3724",
+        "PA-13": "7ddfbfd9644ebc27002b15b5ba98077868185b0e19aefa24f680821c5ee71016",
+        "PA-14": "9733d4b3bbf4de161e8346115e75fbb2631b52a74dd57006b36aa2498f233ae9"
+      }
+    },
+    {
+      "paragraph": "13a52b2a49c19a3e10ba0f2b8a9b0e06700881c4a74f287915776a3682a5e2a3",
+      "rules": {
+        "PA-14": "9733d4b3bbf4de161e8346115e75fbb2631b52a74dd57006b36aa2498f233ae9",
+        "PA-15": "a73aba33c0aab827f4e92f9766d464e7f367595efb1e6a4eb8683ac218df14dd"
+      }
+    }
+  ],
+  "docs/narrative/07-refunding-a-payment.md": [
+    {
+      "paragraph": "35383b0744b5d8efa159d3cf5fdfb01682ede86e5b81c5f527dbfafcad3fdcea",
+      "rules": {
+        "PA-4": "4a8e1847c53fdfe2ed6963414bb0be2be8861675628d38ac611c2d2defdbb73d",
+        "PA-8": "7dece3c30721193c72c7d52e063f7d94141d9627ef7dddd1750a3b1888bf6736"
+      }
+    },
+    {
+      "paragraph": "60a0709b654d70ce740e7c53171f23920fd1ee81c2c545ee43d0be7a9ef218af",
+      "rules": {
+        "PA-2": "f170e7598a8470c796be4f25389a665d6829c63f1c5cdd2c4f5658352a71c923",
+        "PA-7": "78220d7ed635ab1e4168e2d27dc655567c4e31e1c84c18244a7102434dcd3724",
+        "PA-9": "bade518cac267e09023c301508cf7ba1845c7d7fdbe95b80e72af80ec4731aff"
+      }
+    }
+  ]
+}
