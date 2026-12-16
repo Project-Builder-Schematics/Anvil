@@ -101,14 +101,15 @@ describe('hex-context-docs: files', () => {
   it('points the Feature column at the rules folder, a level above the design files', async () => {
     const model = (await go()).tree.get(MODEL) ?? '';
 
-    expect(model).toContain('in a feature under `../rules/`');
+    expect(model).toContain('`Rule:` blocks in the features under `../rules/`');
     expect(model).toContain('written under `../rules/` before');
   });
 
-  it('writes a domain model with its five empty tables', async () => {
+  it('writes a domain model with its four empty tables and no Business rules section', async () => {
     const model = (await go()).tree.get(MODEL) ?? '';
 
-    expect(model).toContain('| # | Rule | Source |');
+    expect(model).not.toContain('Business rules');
+    expect(model).not.toContain('| # | Rule | Source |');
     expect(model).toContain(
       '| Use case | Command | Result | Driven ports | Feature |',
     );
@@ -116,7 +117,6 @@ describe('hex-context-docs: files', () => {
     expect(model).toContain('| Port | Answers | Adapter today | Contract |');
     expect(model).toContain('| Route | Use case | Answers | Caller |');
     for (const heading of [
-      'Business rules',
       'Use cases',
       'Domain events',
       'Driven ports',

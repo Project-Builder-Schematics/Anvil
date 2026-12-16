@@ -70,16 +70,7 @@ The docs have two levels. Level 1 says how the system behaves: `README.md`, `glo
 Only after the person confirms, fill `design/domain-model.md`. The generators (`hex-subdomain`) read its *Use cases*, *Driven ports* and *Driving adapters* tables, and the `docs-*` and `arch-*` evaluators check every table, so keep the headings and columns exactly as `hex-context-docs` wrote them.
 
 - **Aggregates**: the invariant each one protects and the use cases that change it.
-- **Entities** and **Value objects**: attributes, validation (each validation cites a numbered rule), lifecycle. Every name is a glossary term first.
-- **Business rules**: `| # | Rule | Source |`, one sentence per rule, stating what is true. `#` is the rule ID: the context's two-letter prefix and a number (`OR-15`), unique in the repo. Every citation, in prose, diagrams, `Answers` cells (`422 OR-2, OR-7`) and code comments, uses the ID.
-  - Boundaries are spelled out (`<` vs `<=`). A precedence rule covers rules that can hold at once.
-  - Error codes are CAPS tokens in backticks.
-  - `Source` is earned, never guessed, in one of these forms:
-    - `decided — <who>, <date>`: the person decided it in this loop.
-    - `decided`: a choice with no recorded owner.
-    - `assumed`: nobody has decided it yet. An `assumed` rule may only back `@draft` scenarios.
-    - Changing the text of a recorded rule appends `amended <date>` to its Source. `docs-consistency` compares the rule text with git history.
-  - A sentence elsewhere that says a rule is confirmed or pending must agree with this column.
+- **Entities** and **Value objects**: attributes, validation (each validation cites a rule ID), lifecycle. Every name is a glossary term first.
 - **Use cases**: command, result, driven ports in the order `make<UseCase>` takes them, and a link to the feature (`../rules/<use-case>.feature`). A use case that writes in more than one place states its consistency stance in a rule: what is saved first, and what a failure leaves behind.
 - **Domain events**: one row per event the slice publishes. `Published when` names the rule, `Payload` lists the fields, and `Consumers` names the contexts that subscribe, or `none yet`. A subdomain that publishes nothing writes "None." under the table.
 - **Driven ports**: what each port answers. `Adapter today` starts with `Memory` or `` `@<context>` ``. A port to a system we do not own cites that system's official docs in its row, and the fake copies those semantics. `Contract` is a promise a test can run against the fake and against the real adapter ("never throws; a failure is returned"), not a description.
@@ -88,16 +79,33 @@ Only after the person confirms, fill `design/domain-model.md`. The generators (`
 
 Then read [references/tactical-checklist.md](references/tactical-checklist.md) against the doc, line by line. A miss is a hole to fill in the doc, never in code.
 
-Write one `.feature` per use case in `rules/`, beside `design/` (level 1), with one `Rule: <ID> <rule>` per business rule (`Rule: OR-15 Ordering publishes OrderPaid`). A rule several use cases cover repeats in each of their features with the same ID and the same title:
+Write one `.feature` per use case in `rules/`, beside `design/` (level 1). The rules live only there, one `Rule:` block each, and `docs-rules-index` writes the at-a-glance `rules/README.md` from them:
 
-- Scenarios use the glossary's words and concrete values.
+```gherkin
+  @decided
+  Rule: OR-15 Ordering publishes OrderPaid
+    Source: decided — user, 2026-10-09 (F2b)
+    Ordering publishes `OrderPaid` after the order is saved as `Paid`.
+```
+
+- The title is `<ID> <short statement>`. `ID` is the context's two-letter prefix and a number (`OR-15`), unique in the repo; every citation, in prose, diagrams, `Answers` cells (`422 OR-2, OR-7`) and code comments, uses it.
+- The sentence under `Source:` states what is true, with boundaries spelled out (`<` vs `<=`) and a precedence rule for rules that can hold at once. Error codes are CAPS tokens in backticks.
+- The tag is `@decided` or `@assumed`, and the `Source:` line is earned, never guessed:
+  - `decided — <who>, <date>`: the person decided it in this loop.
+  - `decided`: a choice with no recorded owner.
+  - `assumed`: nobody has decided it yet. Scenarios under an `@assumed` rule are tagged `@draft`.
+  - Changing the title or sentence of a recorded rule appends `amended <date>` to its `Source:` line. `docs-consistency` compares them with the feature's git history.
+- A rule several use cases cover repeats in each of their features with the same tag, title and description. A rule with no use case of its own goes in the feature of the use case that enforces it, with no scenarios if none exists.
+
+Scenarios:
+
+- Use the glossary's words and concrete values.
 - Cover the boundary of every count or time rule, and every precedence rule.
-- A step says what an observer of the business sees, never the machinery: no port, repository, adapter or log.
-- Scenarios under an `assumed` rule are tagged `@draft`.
+- Say what an observer of the business sees, never the machinery: no port, repository, adapter or log.
 
 ## Check, then stop
 
-Run `env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder validate` and fix every `docs-*` finding in the doc. Then present the model and the two or three design decisions that belong to the person (a port or a call, a field in a result, a tolerance or a rule), and wait. The `ddd-docs-review` skill is the review before the generators run.
+Run `docs-rules-index` for the context, then `env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder validate`, and fix every `docs-*` finding in the doc. Then present the model and the two or three design decisions that belong to the person (a port or a call, a field in a result, a tolerance or a rule), and wait. The `ddd-docs-review` skill is the review before the generators run.
 
 ## Never
 

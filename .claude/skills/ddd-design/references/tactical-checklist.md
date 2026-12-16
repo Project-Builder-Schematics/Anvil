@@ -6,7 +6,7 @@ A finished model lets someone who never took part in the discovery implement it 
 
 - Every entity lists its attributes, or says it is opaque (passed through untouched).
 - Every name in the model is a term in the glossary, entities included.
-- Every validation has a numbered rule and an error code.
+- Every validation has a rule (with its ID) and an error code.
 - An invariant claimed in the *Aggregates* table is enforced by that aggregate (its factory or one of its methods). An invariant enforced by the use case is written in the use case's rule instead.
 - A lifecycle (states, time) is a set of pure functions on the aggregate. Time is an input: every operation that writes a timestamp takes `now` as a parameter, and the domain never reads the clock itself.
 - When several rules can hold at once and the result carries one reason, a rule states the precedence.

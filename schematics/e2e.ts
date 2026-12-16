@@ -59,6 +59,7 @@ try {
       `| \`POST /charges/:orderId/refund\` | \`RefundPayment\` | 200 · 409 LO-4 | public |\n`,
   );
   writeFileSync(`${docs}/design/domain-model.md`, model);
+  builder('docs-rules-index', `--context=${context}`);
 
   builder('hex-bounded-context', `--context=${context}`);
   builder('hex-subdomain', `--context=${context}`);

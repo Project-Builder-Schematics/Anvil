@@ -1,0 +1,18 @@
+{
+  "$schema": "../../node_modules/@pbuilder/sdk/schemas/schematic-input.schema.json",
+  "properties": {
+    "context": {
+      "type": "string",
+      "label": "Bounded context, dash-case (e.g. billing)",
+      "description": "Dash-case name of an existing API bounded context whose docs exist, for example billing.",
+      "required": true
+    },
+    "slice": {
+      "type": "string",
+      "label": "Subdomain to index, dash-case; omit for every subdomain of the context (e.g. invoicing)",
+      "description": "Dash-case subdomain listed under ## Subdomains in docs/<context>/README.md, for example invoicing. Leave it empty to write the index of every subdomain of the context.",
+      "required": false,
+      "default": ""
+    }
+  }
+}

@@ -34,10 +34,10 @@ A wrong boundary invalidates everything after it. When the pass ends with a bloc
 
 ## Pass 1: is this what we want? (product owner)
 
-Read every feature as prose. A step that names a repository, port, adapter or log is a **should fix**. Then check each rule's `Source`:
+Read every feature as prose. A step that names a repository, port, adapter or log is a **should fix**. Then check each rule's tag and `Source:` line:
 
-- `decided`: confirm it is the business's decision.
-- `assumed`: did anybody look? Decide the rule, or keep it `assumed` and its scenarios `@draft`.
+- `@decided`: confirm it is the business's decision.
+- `@assumed`: did anybody look? Decide the rule, or keep it `@assumed` and its scenarios `@draft`.
 
 A rule longer than one sentence is a **should fix**: the detail moves to the scenarios under its `Rule:`. Every boundary rule (counts, time) has a scenario at the boundary, and every precedence rule has one with both reasons holding.
 

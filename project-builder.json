@@ -35,7 +35,7 @@
       "docs-consistency": {
         "path": "./schematics/docs-consistency",
         "role": "evaluation",
-        "description": "Fails when the domain model docs disagree with themselves: a rule changed after its Source was recorded, an assumed rule without its @draft scenario or the reverse, a confirmation sentence that contradicts the Source column, or an external driven port that cites no source."
+        "description": "Fails when the domain model docs disagree with themselves: a rule of a feature changed after its Source was recorded, an assumed rule without its @draft scenario or the reverse, a rule ID that breaks the scheme (prefix, status tag, repeats that differ), a rules/README.md that is not what docs-rules-index writes, or an external driven port that cites no source."
       },
       "docs-context-map": {
         "path": "./schematics/docs-context-map",
@@ -58,6 +58,24 @@
         ],
         "description": "Runs the four arch-* evaluators and writes reports/architecture/architecture.md and architecture.html: one row per rule with passed or failed, and each finding with its file, line and message. Overwrites the previous report."
       },
+      "docs-rules-index": {
+        "description": "Writes rules/README.md of a subdomain from its rules/*.feature files: a table of every rule ID with its title, status (decided or assumed) and the features that have it, sorted by ID number. Generated, never hand-edited; overwrites the previous file. Without --slice, every subdomain of the context. docs-consistency fails when the file is stale.",
+        "jobs": [
+          "write the at-a-glance table of the rules of a subdomain",
+          "refresh rules/README.md after a Rule changed in a feature",
+          "index the rules of every subdomain of a context"
+        ],
+        "keywords": [
+          "rules",
+          "index",
+          "docs",
+          "feature",
+          "gherkin",
+          "generated"
+        ],
+        "path": "./schematics/docs-rules-index",
+        "title": "Rules index of a subdomain, from its features"
+      },
       "hex-bounded-context": {
         "description": "Creates libs/api/\u003ccontext\u003e from docs/\u003ccontext\u003e/README.md: project, tsconfig, eslint, quickpickle vitest config, barrel and Nest module; registers the @anvil/api-\u003ccontext\u003e alias and the lint boundaries of its Context map. Run hex-context-docs first.",
         "jobs": [
@@ -78,7 +96,7 @@
         "title": "New API bounded context: Nx lib"
       },
       "hex-context-docs": {
-        "description": "Writes the docs of a new API bounded context before any code: docs/\u003ccontext\u003e/README.md (purpose, classification and derived architecture level, context map, subdomains), glossary, and per subdomain design/domain-model.md with empty tables and design/flows.md (the rules go in rules/). Never rewrites an existing file.",
+        "description": "Writes the docs of a new API bounded context before any code: docs/\u003ccontext\u003e/README.md (purpose, classification and derived architecture level, context map, subdomains), glossary, and per subdomain design/domain-model.md with empty tables and design/flows.md (the rules go in rules/*.feature). Never rewrites an existing file.",
         "jobs": [
           "document the strategic design of a new bounded context",
           "classify a context and derive its architecture level",
@@ -148,10 +166,10 @@
         "title": "Nest controller operation for a use case"
       },
       "hex-slice": {
-        "description": "Writes domain/errors.ts from the error codes the Business rules name; a context with several subdomains also gets the slice's Nest module and ring folders, registered in the context module. Re-running on an existing slice writes nothing.",
+        "description": "Writes domain/errors.ts from the error codes the rules of rules/*.feature name; a context with several subdomains also gets the slice's Nest module and ring folders, registered in the context module. Re-running on an existing slice writes nothing.",
         "jobs": [
           "create the code skeleton of one subdomain slice once its docs exist",
-          "generate the slice's domain error table from the Business rules error codes",
+          "generate the slice's domain error table from the error codes of the rules",
           "register the slice's Nest module in the bounded context module"
         ],
         "keywords": [
