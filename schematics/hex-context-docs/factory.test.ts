@@ -98,7 +98,7 @@ describe('hex-context-docs: files', () => {
     );
   });
 
-  it('writes a domain model with the five empty tables the generators read', async () => {
+  it('writes a domain model with its five empty tables', async () => {
     const model = (await go()).tree.get(MODEL) ?? '';
 
     expect(model).toContain('| # | Rule | Source |');

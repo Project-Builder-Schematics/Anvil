@@ -55,6 +55,8 @@ One row per use case; `Feature` links the `.feature` written next to this file b
 
 ## Domain events
 
+One row per event the subdomain publishes. `Published when` names the rule that publishes it, `Payload` lists the fields and `Consumers` the contexts that subscribe (`none yet` if nobody does). A subdomain that publishes nothing keeps the table empty and says "None." under it.
+
 | Event | Published when | Payload | Consumers |
 | ----- | -------------- | ------- | --------- |
 

@@ -65,7 +65,7 @@ Propose the model, and ask the person to correct it, before any table is written
 - what **must change together and stay consistent** (aggregates). Size them with the heuristics in [references/tactical-checklist.md](references/tactical-checklist.md);
 - **what other parts must hear about** (domain events). This is only a fact that this slice publishes today; no event is written for a consumer nobody has asked for.
 
-Only after the person confirms, fill `domain-model.md`. Its tables are read by the generators (`hex-subdomain`) and by the `docs-*` and `arch-*` evaluators, so keep the headings and columns exactly as `hex-context-docs` wrote them.
+Only after the person confirms, fill `domain-model.md`. The generators (`hex-subdomain`) read its *Use cases*, *Driven ports* and *Driving adapters* tables, and the `docs-*` and `arch-*` evaluators check every table, so keep the headings and columns exactly as `hex-context-docs` wrote them.
 
 - **Aggregates**: the invariant each one protects and the use cases that change it.
 - **Entities** and **Value objects**: attributes, validation (each validation cites a numbered rule), lifecycle. Every name is a glossary term first.
