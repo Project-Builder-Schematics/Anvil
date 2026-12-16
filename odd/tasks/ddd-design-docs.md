@@ -18,6 +18,7 @@ Branch: `feat/ddd-design-docs` (worktree `../anvil-worktrees/ddd-design-docs`, f
 - [x] T1 (S4): template, `docs-structure`, tests, the six domain models, IMPACT.md row (AGENTS.md row unchanged: it already says "the structure hex-context-docs writes"). Route: delegated writer W1 (parallel with T2: disjoint surfaces, several files). RED 7 fail → GREEN 461 pass; `builder validate` no findings; `schematics:e2e` green. Commit 2dba150.
 - [x] T2 (S2, S3, S5): `.claude/skills/ddd-design/` (SKILL.md, references/tactical-checklist.md with "Aggregate size" and "Domain events"), `.claude/skills/ddd-docs-review/SKILL.md`, `schematics` skill backend workflow step 2. Route: inline. Check: `bun test schematics/_shared/catalog.test.ts` 3 pass.
 - [ ] T3 (S6): pending Daniel's decision.
+- [x] T4 (review follow-ups): native review of 2dba150..a904023 approved and acknowledged (lineage review-0f28f1ffb173ef26, lenses readability + reliability). Its three advisory findings are fixed: the test name and the ddd-design sentence no longer claim the generators read Domain events (they read Use cases, Driven ports, Driving adapters), the six models carry the template paragraph, the checklist says `now` is a parameter. Route: inline. Commit e0c91cf; `builder validate` 0 findings; schematics suite green in the pre-commit hook.
 
 ## Log
 
