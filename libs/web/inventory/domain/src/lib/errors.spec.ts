@@ -8,7 +8,7 @@ describe('messageFor', () => {
     for (const message of messages) expect(message).toMatch(/\.$/);
   });
 
-  it('says a product with no record is not stocked yet and that setting a level starts it (rule 7)', () => {
+  it('says a product with no record is not stocked yet and that setting a level starts it (IN-7)', () => {
     expect(messageFor('PRODUCT_NOT_STOCKED')).toBe(
       'This product is not stocked yet. Set a level to start stocking it.',
     );

@@ -15,15 +15,15 @@ sequenceDiagram
   O->>U: { orderId, lines }
   U->>V: byOrderId(orderId)
   alt a held or committed reservation exists
-    U-->>O: the existing reservation (rule 2)
+    U-->>O: the existing reservation (IN-2)
   end
   U->>S: byId(productId) for every line
   alt a product has no stock record
-    U-->>O: PRODUCT_NOT_STOCKED (rules 5, 10)
+    U-->>O: PRODUCT_NOT_STOCKED (IN-5, IN-10)
   end
-  Note over U: StockItem.reserve: rule 1, available >= quantity
+  Note over U: StockItem.reserve: IN-1, available >= quantity
   alt a line falls short
-    U-->>O: INSUFFICIENT_STOCK (rule 1)
+    U-->>O: INSUFFICIENT_STOCK (IN-1)
   end
   U->>S: save(item) for every line
   U->>V: save(reservation)
@@ -41,10 +41,10 @@ sequenceDiagram
   O->>U: { orderId }
   U->>V: byOrderId(orderId)
   alt unknown or not held
-    U-->>O: {} (rules 3, 9)
+    U-->>O: {} (IN-3, IN-9)
   end
   U->>S: byId(productId) for every line
-  Note over U: StockItem.release: rule 3
+  Note over U: StockItem.release: IN-3
   U->>S: save(item) for every line
   U->>V: save(reservation Released)
   U-->>O: {}
@@ -61,10 +61,10 @@ sequenceDiagram
   O->>U: { orderId }
   U->>V: byOrderId(orderId)
   alt unknown or not held
-    U-->>O: {} (rule 9)
+    U-->>O: {} (IN-9)
   end
   U->>S: byId(productId) for every line
-  Note over U: StockItem.commit: rule 4
+  Note over U: StockItem.commit: IN-4
   U->>S: save(item) for every line
   U->>V: save(reservation Committed)
   U-->>O: {}
@@ -78,14 +78,14 @@ sequenceDiagram
   participant U as SetStockLevel
   participant S as StockItems
   C->>U: { productId, onHand }
-  Note over U: StockLevel.of: rule 6
+  Note over U: StockLevel.of: IN-6
   alt not an integer of 0 or more
-    U-->>C: STOCK_LEVEL_INVALID (rule 6, 422)
+    U-->>C: STOCK_LEVEL_INVALID (IN-6, 422)
   end
   U->>S: byId(productId)
-  Note over U: no record: a new item with nothing reserved (rule 7)
+  Note over U: no record: a new item with nothing reserved (IN-7)
   alt level below reserved
-    U-->>C: STOCK_LEVEL_INVALID (rule 11, 422)
+    U-->>C: STOCK_LEVEL_INVALID (IN-11, 422)
   end
   U->>S: save(item)
   U-->>C: { productId, onHand, reserved }
@@ -102,7 +102,7 @@ sequenceDiagram
   C->>U: { productId }
   U->>S: byId(productId)
   alt no stock record
-    U-->>C: PRODUCT_NOT_STOCKED (rule 5, 404)
+    U-->>C: PRODUCT_NOT_STOCKED (IN-5, 404)
   end
   U-->>C: { productId, onHand, reserved }
   Note over C: 200

@@ -6,7 +6,7 @@ Feature: Release stock
       | product  | quantity |
       | keyboard | 4        |
 
-  Rule: Rule 3 - Releasing a reservation returns its quantities
+  Rule: IN-3 Releasing a reservation returns its quantities
 
     Scenario: the released quantities are available again
       When the reservation of order "o1" is released
@@ -24,7 +24,7 @@ Feature: Release stock
       When the reservation of order "ghost" is released
       Then the stock of "keyboard" is 10 on hand and 4 reserved
 
-  Rule: Rule 9 - Only a held reservation can be released
+  Rule: IN-9 Only a held reservation can be released or committed
 
     Scenario: a committed reservation cannot be released
       Given the reservation of order "o1" is committed

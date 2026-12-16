@@ -1,6 +1,6 @@
 Feature: Create order
 
-  Rule: Rule 1 - An order starts as Draft with no lines
+  Rule: OR-1 An order starts as Draft with no lines
 
     Scenario: a new order is a draft without lines
       When an order is created

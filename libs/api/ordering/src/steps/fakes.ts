@@ -91,7 +91,7 @@ export class FakeStockReservation implements StockReservation {
   }
 }
 
-/** Keeps payments' contract: `tok_decline` and an amount it refuses (rule 21) are declined and not remembered, a captured order is charged once. */
+/** Keeps payments' contract: `tok_decline` and an amount it refuses (OR-21) are declined and not remembered, a captured order is charged once. */
 export class FakeCharges implements Charges {
   readonly requests: { total: Money; token: string }[] = [];
   private readonly captured = new Set<string>();

@@ -3,7 +3,7 @@ Feature: Refund payment
   Background:
     Given order "o1" has been charged 4500 "USD" with token "tok_visa"
 
-  Rule: Rule 4 - Only a Captured payment can be refunded
+  Rule: PA-4 Only a Captured payment can be refunded
 
     Scenario: a captured payment is refunded
       When order "o1" is refunded
@@ -21,7 +21,7 @@ Feature: Refund payment
       Then it is refused with "PAYMENT_NOT_REFUNDABLE"
       And the payment of order "o2" is "Failed" for 4500 "USD"
 
-  Rule: Rule 8 - An order with no payment cannot be refunded
+  Rule: PA-8 An order with no payment cannot be refunded
 
     Scenario: an order that was never charged is refused
       When order "ghost" is refunded

@@ -99,7 +99,7 @@ describe('StockStore', () => {
       expect(store.busy()).toBe(false);
     });
 
-    it('creates the record of a product that had none (rule 7)', async () => {
+    it('creates the record of a product that had none (IN-7)', async () => {
       store.open('lamp');
       TestBed.tick();
       http.expectOne('/api/stock/lamp').flush(notStocked, refusal(404));

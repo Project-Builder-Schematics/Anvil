@@ -3,7 +3,7 @@ Feature: Set stock level
   Background:
     Given the stock level of "keyboard" is set to 10
 
-  Rule: Rule 6 - The stock level is an integer of 0 or more
+  Rule: IN-6 The stock level is an integer of 0 or more
 
     Scenario: a level is stored
       When the stock level of "keyboard" is set to 25
@@ -25,13 +25,13 @@ Feature: Set stock level
       When the stock level of "keyboard" is set to 25
       Then the stock of "keyboard" is 25 on hand and 4 reserved
 
-  Rule: Rule 7 - Setting the level of an unstocked product creates its record
+  Rule: IN-7 Setting the level of an unstocked product creates its record
 
     Scenario: a product with no record gets one
       When the stock level of "lamp" is set to 3
       Then the stock of "lamp" is 3 on hand and 0 reserved
 
-  Rule: Rule 11 - A level below the reserved count is refused
+  Rule: IN-11 A level below the reserved count is refused
 
     Scenario: the level may not fall below the reserved count
       Given the lines of order "o1" are reserved

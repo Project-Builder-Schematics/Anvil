@@ -5,7 +5,7 @@ Feature: Cancel order
     And the stock of "keyboard" is 5
     And a draft order
 
-  Rule: Rule 8 - An order may be cancelled from Draft
+  Rule: OR-8 An order may be cancelled from Draft
 
     Scenario: a draft order is cancelled
       When the order is cancelled
@@ -28,7 +28,7 @@ Feature: Cancel order
       Then it is refused with "ORDER_NOT_CANCELLABLE"
       And the order is "Cancelled"
 
-  Rule: Rule 19 - A Placed order is not cancellable
+  Rule: OR-19 A Placed order is not cancellable
 
     Scenario: a placed order is refused and keeps its stock
       Given 1 of "keyboard" is added to the order
@@ -39,14 +39,14 @@ Feature: Cancel order
       And the stock of "keyboard" is 5 on hand and 1 reserved
       And no event is published
 
-  Rule: Rule 9 - A command that names an order that does not exist is refused
+  Rule: OR-9 A command that names an order that does not exist is refused
 
     Scenario: an order that does not exist is refused
       Given an order id that names no order
       When the order is cancelled
       Then it is refused with "ORDER_NOT_FOUND"
 
-  Rule: Rule 15 - Ordering publishes OrderPaid and OrderCancelled
+  Rule: OR-15 Ordering publishes OrderPaid and OrderCancelled
 
     Scenario: a cancelled order publishes OrderCancelled
       When the order is cancelled

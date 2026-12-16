@@ -54,7 +54,7 @@ export class OrderStore {
     );
   }
 
-  /** A server error leaves the payment outcome unknown (rule 17): read the order again, which stays `Placed`. */
+  /** A server error leaves the payment outcome unknown (OR-17): read the order again, which stays `Placed`. */
   async place(paymentMethodToken: string): Promise<boolean> {
     const placed = await this.changeStatus((orderId) =>
       this.api.place(orderId, paymentMethodToken),

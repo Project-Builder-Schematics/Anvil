@@ -50,14 +50,14 @@ describe('totals', () => {
 });
 
 describe('what the status allows', () => {
-  it('lets only a draft change its lines (rule 4)', () => {
+  it('lets only a draft change its lines (OR-4)', () => {
     expect(canEdit(order('Draft'))).toBe(true);
     expect(canEdit(order('Placed'))).toBe(false);
     expect(canEdit(order('Paid'))).toBe(false);
     expect(canEdit(order('Cancelled'))).toBe(false);
   });
 
-  it('lets a draft or a placed order with a line be placed (rules 6, 10 and 17)', () => {
+  it('lets a draft or a placed order with a line be placed (OR-6, OR-10 and OR-17)', () => {
     expect(canPlace(order('Draft', [mouse]))).toBe(true);
     expect(canPlace(order('Placed', [mouse]))).toBe(true);
     expect(canPlace(order('Draft'))).toBe(false);
@@ -65,7 +65,7 @@ describe('what the status allows', () => {
     expect(canPlace(order('Cancelled', [mouse]))).toBe(false);
   });
 
-  it('lets only a draft be cancelled (rules 8 and 19)', () => {
+  it('lets only a draft be cancelled (OR-8 and OR-19)', () => {
     expect(canCancel(order('Draft'))).toBe(true);
     expect(canCancel(order('Placed'))).toBe(false);
     expect(canCancel(order('Paid'))).toBe(false);
@@ -82,7 +82,7 @@ describe('withStatus', () => {
 });
 
 describe('isQuantity', () => {
-  it.each([1, 2, 98, 99])('accepts %d (rule 2)', (value) => {
+  it.each([1, 2, 98, 99])('accepts %d (OR-2)', (value) => {
     expect(isQuantity(value)).toBe(true);
   });
 

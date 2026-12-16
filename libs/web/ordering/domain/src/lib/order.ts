@@ -24,7 +24,7 @@ export interface AddLine {
   readonly quantity: number;
 }
 
-/** Rule 2: the quantity of a line, inclusive. */
+/** OR-2: the quantity of a line, inclusive. */
 export const QUANTITY_MIN = 1;
 export const QUANTITY_MAX = 99;
 
@@ -39,7 +39,7 @@ export const lineTotal = ({ unitPrice, quantity }: OrderLine): Money => ({
   currency: unitPrice.currency,
 });
 
-/** Rule 7: one currency per order, so the first line names it. */
+/** OR-7: one currency per order, so the first line names it. */
 export const orderTotal = (lines: readonly OrderLine[]): Money | null => {
   const [first] = lines;
   if (!first) return null;
@@ -49,14 +49,14 @@ export const orderTotal = (lines: readonly OrderLine[]): Money | null => {
   };
 };
 
-/** Rule 4. */
+/** OR-4. */
 export const canEdit = ({ status }: Order): boolean => status === 'Draft';
 
-/** Rules 6, 10 and 17: a `Placed` order is one whose payment outcome is unknown, so placing it again is safe. */
+/** OR-6, OR-10 and OR-17: a `Placed` order is one whose payment outcome is unknown, so placing it again is safe. */
 export const canPlace = ({ status, lines }: Order): boolean =>
   (status === 'Draft' || status === 'Placed') && lines.length > 0;
 
-/** Rules 8 and 19. */
+/** OR-8 and OR-19. */
 export const canCancel = ({ status }: Order): boolean => status === 'Draft';
 
 export const withStatus = (order: Order, status: OrderStatus): Order => ({

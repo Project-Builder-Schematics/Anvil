@@ -23,7 +23,7 @@ export type PlaceOrder = (
 export const PLACE_ORDER = Symbol('PlaceOrder');
 
 /**
- * Process manager (rules 12 to 14, 17). Only a refusal that leaves nothing behind compensates:
+ * Process manager (OR-12 to OR-14, OR-17). Only a refusal that leaves nothing behind compensates:
  * when the charge gives no answer the error propagates and the order stays Placed with its stock reserved.
  */
 export const makePlaceOrder = (

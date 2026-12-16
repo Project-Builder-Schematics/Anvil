@@ -12,7 +12,7 @@ sequenceDiagram
   C->>U: {}
   U->>R: nextId()
   R-->>U: OrderId
-  Note over U: rule 1: a new Draft order without lines
+  Note over U: OR-1: a new Draft order without lines
   U->>R: save(order)
   U-->>C: { orderId }
   Note over C: 201
@@ -29,14 +29,14 @@ sequenceDiagram
   C->>U: { orderId, productId, quantity }
   U->>R: byId(orderId)
   alt no such order
-    U-->>C: ORDER_NOT_FOUND (rule 9, 404)
+    U-->>C: ORDER_NOT_FOUND (OR-9, 404)
   end
-  Note over U: rule 2: quantity from 1 to 99
+  Note over U: OR-2: quantity from 1 to 99
   U->>P: priceOf(productId)
   alt unknown product
-    U-->>C: PRODUCT_NOT_FOUND (rule 5, 422)
+    U-->>C: PRODUCT_NOT_FOUND (OR-5, 422)
   end
-  Note over U: Order.addLine: rule 4 state, rule 3 sum, rule 7 currency
+  Note over U: Order.addLine: OR-4 state, OR-3 sum, OR-7 currency
   alt refused by the order
     U-->>C: ORDER_NOT_EDITABLE (409) or QUANTITY_OUT_OF_RANGE or CURRENCY_MISMATCH (422)
   end
@@ -47,7 +47,7 @@ sequenceDiagram
 
 ## PlaceOrder
 
-The process manager of rules 12 to 18. `Charges` and `StockReservation` are the ports to payments and inventory.
+The process manager of OR-12 to OR-18. `Charges` and `StockReservation` are the ports to payments and inventory.
 
 ```mermaid
 sequenceDiagram
@@ -60,31 +60,31 @@ sequenceDiagram
   C->>U: { orderId, paymentMethodToken }
   U->>R: byId(orderId)
   alt no such order
-    U-->>C: ORDER_NOT_FOUND (rule 9, 404)
+    U-->>C: ORDER_NOT_FOUND (OR-9, 404)
   end
-  Note over U: Order.place: rule 10 Draft (or Placed to retry, rule 17), rule 6 at least one line
+  Note over U: Order.place: OR-10 Draft (or Placed to retry, OR-17), OR-6 at least one line
   alt refused by the order
     U-->>C: ORDER_NOT_EDITABLE (409) or ORDER_EMPTY (422)
   end
   U->>R: save(order Placed)
   U->>S: reserve(orderId, lines)
-  alt out of stock (rules 13, 18)
+  alt out of stock (OR-13, OR-18)
     U->>R: save(order Draft)
     U-->>C: INSUFFICIENT_STOCK (409)
   end
   U->>P: charge(orderId, total, paymentMethodToken)
-  alt declined, or INVALID_AMOUNT (rules 14, 21)
+  alt declined, or INVALID_AMOUNT (OR-14, OR-21)
     U->>S: release(orderId)
     U->>R: save(order Draft)
     U-->>C: PAYMENT_DECLINED (402)
-  else no answer (rule 17)
+  else no answer (OR-17)
     Note over U: no compensation: the order stays Placed, the stock stays reserved
     U-->>C: the error propagates (500)
   end
   U->>S: commit(orderId)
   U->>R: save(order Paid)
   U->>E: publish(OrderPaid)
-  Note over U: a failure from here on is not compensated (rule 20): the error propagates
+  Note over U: a failure from here on is not compensated (OR-20): the error propagates
   U-->>C: { orderId, status: Paid }
   Note over C: 200
 ```
@@ -100,9 +100,9 @@ sequenceDiagram
   C->>U: { orderId }
   U->>R: byId(orderId)
   alt no such order
-    U-->>C: ORDER_NOT_FOUND (rule 9, 404)
+    U-->>C: ORDER_NOT_FOUND (OR-9, 404)
   end
-  Note over U: Order.cancel: rule 8 Draft only, a Placed order is refused too (rule 19)
+  Note over U: Order.cancel: OR-8 Draft only, a Placed order is refused too (OR-19)
   alt refused by the order
     U-->>C: ORDER_NOT_CANCELLABLE (409)
   end
@@ -122,7 +122,7 @@ sequenceDiagram
   C->>U: { orderId }
   U->>R: byId(orderId)
   alt no such order
-    U-->>C: ORDER_NOT_FOUND (rule 9, 404)
+    U-->>C: ORDER_NOT_FOUND (OR-9, 404)
   end
   U-->>C: { orderId, status, lines }
   Note over C: 200

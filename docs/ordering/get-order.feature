@@ -4,14 +4,14 @@ Feature: Get order
     Given the catalog prices "keyboard" at 4500 "USD"
     And a draft order
 
-  Rule: Rule 1 - An order starts as Draft with no lines
+  Rule: OR-1 An order starts as Draft with no lines
 
     Scenario: a new order is shown as a draft without lines
       When the order is requested
       Then the order shown is "Draft"
       And the order shown lists no lines
 
-  Rule: Rule 5 - The unit price is frozen when the line is added
+  Rule: OR-5 The unit price is frozen when the line is added
 
     Scenario: the order shows the price its line was added at
       Given 2 of "keyboard" is added to the order
@@ -21,7 +21,7 @@ Feature: Get order
         | product  | quantity | unit price |
         | keyboard | 2        | 4500 USD   |
 
-  Rule: Rule 9 - A command that names an order that does not exist is refused
+  Rule: OR-9 A command that names an order that does not exist is refused
 
     Scenario: an order that does not exist is refused
       Given an order id that names no order

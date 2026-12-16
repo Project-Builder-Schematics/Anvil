@@ -41,7 +41,7 @@ export class Order {
     ]);
   }
 
-  /** A placed order places again to retry an unknown charge outcome (rule 17). */
+  /** A placed order places again to retry an unknown charge outcome (OR-17). */
   place(): Order {
     if (this.status !== 'Placed') this.assertDraft();
     if (this.lines.length === 0) throw new OrderingError('ORDER_EMPTY');
@@ -64,7 +64,7 @@ export class Order {
     return this.next('Cancelled', this.lines);
   }
 
-  /** Lines share one currency (rule 7), so the first gives it. */
+  /** Lines share one currency (OR-7), so the first gives it. */
   total(): Money {
     const [first] = this.lines;
     if (!first) throw new OrderingError('ORDER_EMPTY');

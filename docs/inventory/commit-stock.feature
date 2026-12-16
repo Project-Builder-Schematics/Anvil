@@ -8,7 +8,7 @@ Feature: Commit stock
       | keyboard | 4        |
       | mouse    | 2        |
 
-  Rule: Rule 4 - Committing a reservation decrements onHand and reserved
+  Rule: IN-4 Committing a reservation decrements onHand and reserved
 
     Scenario: both counts of every line go down by its quantity
       When the reservation of order "o1" is committed
@@ -22,7 +22,7 @@ Feature: Commit stock
       When the reservation of order "o1" is committed
       Then the stock of "keyboard" is 6 on hand and 3 reserved
 
-  Rule: Rule 9 - Only a held reservation can be committed
+  Rule: IN-9 Only a held reservation can be released or committed
 
     Scenario: committing twice decrements once
       When the reservation of order "o1" is committed

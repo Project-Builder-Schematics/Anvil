@@ -6,7 +6,7 @@ Feature: Add order line
     And the catalog prices "cable" at 900 "EUR"
     And a draft order
 
-  Rule: Rule 2 - Quantity is an integer from 1 to 99 inclusive
+  Rule: OR-2 Quantity is an integer from 1 to 99 inclusive
 
     Scenario: the lowest quantity is accepted
       When 1 of "keyboard" is added to the order
@@ -30,7 +30,7 @@ Feature: Add order line
       Then it is refused with "QUANTITY_OUT_OF_RANGE"
       And the order has no lines
 
-  Rule: Rule 3 - Adding a product already in the order adds to that line
+  Rule: OR-3 Adding a product already in the order adds to that line
 
     Scenario: the same product again adds to its line
       When 2 of "keyboard" is added to the order
@@ -62,7 +62,7 @@ Feature: Add order line
         | keyboard | 1        | 4500 USD   |
         | mouse    | 2        | 2500 USD   |
 
-  Rule: Rule 4 - Only a Draft order may change its lines
+  Rule: OR-4 Only a Draft order may change its lines
 
     Scenario: a paid order refuses new lines
       Given 1 of "keyboard" is added to the order
@@ -80,7 +80,7 @@ Feature: Add order line
       Then it is refused with "ORDER_NOT_EDITABLE"
       And the order has no lines
 
-  Rule: Rule 5 - The unit price is frozen when the line is added
+  Rule: OR-5 The unit price is frozen when the line is added
 
     Scenario: a later price change does not touch the line
       Given 1 of "keyboard" is added to the order
@@ -95,7 +95,7 @@ Feature: Add order line
       Then it is refused with "PRODUCT_NOT_FOUND"
       And the order has no lines
 
-  Rule: Rule 7 - Every line of an order uses the same currency
+  Rule: OR-7 Every line of an order uses the same currency
 
     Scenario: a line in another currency is refused
       Given 1 of "keyboard" is added to the order
@@ -105,14 +105,14 @@ Feature: Add order line
         | product  | quantity | unit price |
         | keyboard | 1        | 4500 USD   |
 
-  Rule: Rule 9 - A command that names an order that does not exist is refused
+  Rule: OR-9 A command that names an order that does not exist is refused
 
     Scenario: an order that does not exist is refused
       Given an order id that names no order
       When 1 of "keyboard" is added to the order
       Then it is refused with "ORDER_NOT_FOUND"
 
-  Rule: Rule 11 - When several refusals hold, the first of the list wins
+  Rule: OR-11 When several refusals hold, the first of the list wins
 
     Scenario: the order is looked up before the quantity is checked
       Given an order id that names no order

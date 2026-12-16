@@ -243,7 +243,7 @@ describe('OrderPage', () => {
     expect(text('[role=alert]')).toBe('');
   });
 
-  it('lets an order left placed by an unknown payment outcome be placed again, but not cancelled (rules 17 and 19)', async () => {
+  it('lets an order left placed by an unknown payment outcome be placed again, but not cancelled (OR-17 and OR-19)', async () => {
     await open({ ...withLine, status: 'Placed' });
 
     expect(text('.status')).toBe('Status: Placed');

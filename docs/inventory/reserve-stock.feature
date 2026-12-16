@@ -4,7 +4,7 @@ Feature: Reserve stock
     Given the stock level of "keyboard" is set to 10
     And the stock level of "mouse" is set to 5
 
-  Rule: Rule 1 - A reservation is all-or-nothing
+  Rule: IN-1 A reservation is all-or-nothing
 
     Scenario: every line is reserved when the stock covers it
       When the lines of order "o1" are reserved
@@ -39,7 +39,7 @@ Feature: Reserve stock
       Then it is refused with "INSUFFICIENT_STOCK"
       And the stock of "keyboard" is 10 on hand and 8 reserved
 
-  Rule: Rule 2 - There is one reservation per order
+  Rule: IN-2 There is one reservation per order
 
     Scenario: reserving again for the same order returns the existing reservation
       Given the lines of order "o1" are reserved
@@ -63,7 +63,7 @@ Feature: Reserve stock
         | keyboard | 4        |
       Then the stock of "keyboard" is 6 on hand and 0 reserved
 
-  Rule: Rule 5 - A product with no stock record is refused
+  Rule: IN-5 A product with no stock record is refused
 
     Scenario: an unstocked product refuses the whole reservation
       When the lines of order "o1" are reserved
@@ -73,7 +73,7 @@ Feature: Reserve stock
       Then it is refused with "PRODUCT_NOT_STOCKED"
       And the stock of "keyboard" is 10 on hand and 0 reserved
 
-  Rule: Rule 8 - A released reservation no longer counts as the order's reservation
+  Rule: IN-8 A released reservation no longer counts as the order's reservation
 
     Scenario: reserving again after the release reserves again
       Given the lines of order "o1" are reserved
@@ -88,7 +88,7 @@ Feature: Reserve stock
         | keyboard | 3        |
       And the stock of "keyboard" is 10 on hand and 3 reserved
 
-  Rule: Rule 10 - PRODUCT_NOT_STOCKED wins over INSUFFICIENT_STOCK
+  Rule: IN-10 PRODUCT_NOT_STOCKED wins over INSUFFICIENT_STOCK
 
     Scenario: an unstocked product is reported before a shortage
       When the lines of order "o1" are reserved

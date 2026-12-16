@@ -6,7 +6,7 @@ Feature: Place order
     And the stock of "keyboard" is 5
     And a draft order
 
-  Rule: Rule 6 - Placing requires at least one line
+  Rule: OR-6 Placing requires at least one line
 
     Scenario: an order with a line is paid and keeps its lines
       Given 1 of "keyboard" is added to the order
@@ -22,14 +22,14 @@ Feature: Place order
       And the order is "Draft"
       And the number of charges requested is 0
 
-  Rule: Rule 9 - A command that names an order that does not exist is refused
+  Rule: OR-9 A command that names an order that does not exist is refused
 
     Scenario: an order that does not exist is refused
       Given an order id that names no order
       When the order is placed with the payment method "tok_visa"
       Then it is refused with "ORDER_NOT_FOUND"
 
-  Rule: Rule 10 - Only a Draft order may be placed
+  Rule: OR-10 Only a Draft order may be placed
 
     Scenario: a paid order cannot be placed again
       Given 1 of "keyboard" is added to the order
@@ -46,7 +46,7 @@ Feature: Place order
       Then it is refused with "ORDER_NOT_EDITABLE"
       And the order is "Cancelled"
 
-  Rule: Rule 11 - When several refusals hold, the first of the list wins
+  Rule: OR-11 When several refusals hold, the first of the list wins
 
     Scenario: the order state is checked before the lines
       Given the order has been cancelled
@@ -64,7 +64,7 @@ Feature: Place order
       When the order is placed with the payment method "tok_decline"
       Then it is refused with "INSUFFICIENT_STOCK"
 
-  Rule: Rule 12 - Placing reserves the stock, charges the total, commits the stock and pays the order
+  Rule: OR-12 Placing reserves the stock, charges the total, commits the stock and pays the order
 
     Scenario: the stock is committed and the total is charged with the token
       Given 2 of "keyboard" is added to the order
@@ -88,7 +88,7 @@ Feature: Place order
         | product  | quantity |
         | keyboard | 3        |
 
-  Rule: Rule 13 - When the stock cannot cover the order, the order goes back to Draft
+  Rule: OR-13 When the stock cannot cover the order, the order goes back to Draft
 
     Scenario: no stock leaves nothing reserved and nothing charged
       Given the stock of "keyboard" is 1
@@ -117,7 +117,7 @@ Feature: Place order
       Then it is refused with "INSUFFICIENT_STOCK"
       And the stock of "keyboard" is 5 on hand and 0 reserved
 
-  Rule: Rule 14 - When the payment is declined, the stock is released and the order goes back to Draft
+  Rule: OR-14 When the payment is declined, the stock is released and the order goes back to Draft
 
     Scenario: a declined payment releases the stock
       Given 2 of "keyboard" is added to the order
@@ -137,7 +137,7 @@ Feature: Place order
       And the stock of "keyboard" is 3 on hand and 0 reserved
       And the number of charges payments has captured is 1
 
-  Rule: Rule 15 - Ordering publishes OrderPaid and OrderCancelled
+  Rule: OR-15 Ordering publishes OrderPaid and OrderCancelled
 
     Scenario: a paid order publishes OrderPaid once
       Given 1 of "keyboard" is added to the order
@@ -146,14 +146,14 @@ Feature: Place order
         | event     |
         | OrderPaid |
 
-  Rule: Rule 16 - PlaceOrder takes an opaque payment method token
+  Rule: OR-16 PlaceOrder takes an opaque payment method token
 
     Scenario: the token reaches payments untouched
       Given 1 of "keyboard" is added to the order
       When the order is placed with the payment method "tok_any-opaque_value"
       Then payments was asked to charge 4500 "USD" with the payment method "tok_any-opaque_value"
 
-  Rule: Rule 17 - An unknown charge outcome is not compensated and placing a Placed order retries it
+  Rule: OR-17 An unknown charge outcome is not compensated and placing a Placed order retries it
 
     Scenario: no answer from payments leaves the order placed with its stock reserved
       Given payments gives no answer to the next charge
@@ -175,7 +175,7 @@ Feature: Place order
         | event     |
         | OrderPaid |
 
-  Rule: Rule 18 - A product the stock does not hold is treated as a stock that cannot cover it
+  Rule: OR-18 A product the stock does not hold is treated as a stock that cannot cover it
 
     Scenario: an unstocked product sends the order back to Draft
       Given 1 of "mouse" is added to the order
@@ -183,7 +183,7 @@ Feature: Place order
       Then it is refused with "INSUFFICIENT_STOCK"
       And the order is "Draft"
 
-  Rule: Rule 20 - Nothing is compensated once the charge is captured
+  Rule: OR-20 Nothing is compensated once the charge is captured
 
     Scenario: a stock commit with no answer leaves the order placed with the money taken
       Given inventory gives no answer to the next commit
@@ -208,7 +208,7 @@ Feature: Place order
         | event     |
         | OrderPaid |
 
-  Rule: Rule 21 - A refusal that leaves nothing charged is treated as a decline
+  Rule: OR-21 A refusal that leaves nothing charged is treated as a decline
 
     Scenario: an order with a total of 0 is refused as declined and goes back to Draft
       Given the catalog prices "sticker" at 0 "USD"

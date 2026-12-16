@@ -23,7 +23,7 @@ const summary = (order: Order) =>
   ]);
 
 describe('Order', () => {
-  describe('create (rule 1)', () => {
+  describe('create (OR-1)', () => {
     it('starts as a draft with no lines', () => {
       const order = draft();
       expect(order.id.value).toBe('ord-1');
@@ -51,12 +51,12 @@ describe('Order', () => {
       expect(summary(before)).toEqual([['keyboard', 1, 4500, 'USD']]);
     });
 
-    it('adds to the line of a product already in the order (rule 3)', () => {
+    it('adds to the line of a product already in the order (OR-3)', () => {
       const order = withKeyboard().addLine(keyboard, Quantity.of(4), usd(4500));
       expect(summary(order)).toEqual([['keyboard', 5, 4500, 'USD']]);
     });
 
-    it('keeps the frozen price when the product is added again (rule 5)', () => {
+    it('keeps the frozen price when the product is added again (OR-5)', () => {
       const order = withKeyboard().addLine(keyboard, Quantity.of(1), usd(5000));
       expect(summary(order)).toEqual([['keyboard', 2, 4500, 'USD']]);
     });
@@ -71,7 +71,7 @@ describe('Order', () => {
       ]);
     });
 
-    it('refuses a merged sum above 99 (rule 3)', () => {
+    it('refuses a merged sum above 99 (OR-3)', () => {
       const order = draft().addLine(keyboard, Quantity.of(60), usd(4500));
       expect(() => order.addLine(keyboard, Quantity.of(40), usd(4500))).toThrow(
         refused('QUANTITY_OUT_OF_RANGE'),
@@ -79,36 +79,36 @@ describe('Order', () => {
       expect(summary(order)).toEqual([['keyboard', 60, 4500, 'USD']]);
     });
 
-    it('refuses a line in another currency (rule 7)', () => {
+    it('refuses a line in another currency (OR-7)', () => {
       expect(() =>
         withKeyboard().addLine(mouse, Quantity.of(1), Money.of(900, 'EUR')),
       ).toThrow(refused('CURRENCY_MISMATCH'));
     });
 
-    it('accepts a second line in the same currency (rule 7)', () => {
+    it('accepts a second line in the same currency (OR-7)', () => {
       const order = withKeyboard().addLine(mouse, Quantity.of(1), usd(2500));
       expect(order.lines).toHaveLength(2);
     });
 
-    it('refuses a placed order (rule 4)', () => {
+    it('refuses a placed order (OR-4)', () => {
       expect(() =>
         withKeyboard().place().addLine(mouse, Quantity.of(1), usd(2500)),
       ).toThrow(refused('ORDER_NOT_EDITABLE'));
     });
 
-    it('refuses a paid order (rule 4)', () => {
+    it('refuses a paid order (OR-4)', () => {
       expect(() => paid().addLine(mouse, Quantity.of(1), usd(2500))).toThrow(
         refused('ORDER_NOT_EDITABLE'),
       );
     });
 
-    it('refuses a cancelled order (rule 4)', () => {
+    it('refuses a cancelled order (OR-4)', () => {
       expect(() =>
         draft().cancel().addLine(keyboard, Quantity.of(1), usd(4500)),
       ).toThrow(refused('ORDER_NOT_EDITABLE'));
     });
 
-    it('checks the state before the sum (rule 11)', () => {
+    it('checks the state before the sum (OR-11)', () => {
       const placed = draft()
         .addLine(keyboard, Quantity.of(1), usd(4500))
         .place();
@@ -119,7 +119,7 @@ describe('Order', () => {
   });
 
   describe('place', () => {
-    it('places a draft with lines and keeps them (rule 6)', () => {
+    it('places a draft with lines and keeps them (OR-6)', () => {
       const placed = withKeyboard().place();
       expect(placed.status).toBe('Placed');
       expect(summary(placed)).toEqual([['keyboard', 1, 4500, 'USD']]);
@@ -132,29 +132,29 @@ describe('Order', () => {
       expect(before.status).toBe('Draft');
     });
 
-    it('refuses an order without lines (rule 6)', () => {
+    it('refuses an order without lines (OR-6)', () => {
       expect(() => draft().place()).toThrow(refused('ORDER_EMPTY'));
     });
 
-    it('places a placed order again and keeps it as it is (rule 17)', () => {
+    it('places a placed order again and keeps it as it is (OR-17)', () => {
       const placed = withKeyboard().place();
       const again = placed.place();
       expect(again.status).toBe('Placed');
       expect(summary(again)).toEqual([['keyboard', 1, 4500, 'USD']]);
     });
 
-    it('refuses a paid order (rule 10)', () => {
+    it('refuses a paid order (OR-10)', () => {
       expect(() => paid().place()).toThrow(refused('ORDER_NOT_EDITABLE'));
     });
 
-    it('refuses a cancelled order with the state refusal before the empty one (rules 10, 11)', () => {
+    it('refuses a cancelled order with the state refusal before the empty one (OR-10, OR-11)', () => {
       expect(() => draft().cancel().place()).toThrow(
         refused('ORDER_NOT_EDITABLE'),
       );
     });
   });
 
-  describe('cancel (rule 8)', () => {
+  describe('cancel (OR-8)', () => {
     it('cancels a draft', () => {
       expect(draft().cancel().status).toBe('Cancelled');
     });
@@ -165,7 +165,7 @@ describe('Order', () => {
       expect(cancelled.id.value).toBe('ord-1');
     });
 
-    it('refuses a placed order (rule 19)', () => {
+    it('refuses a placed order (OR-19)', () => {
       expect(() => withKeyboard().place().cancel()).toThrow(
         refused('ORDER_NOT_CANCELLABLE'),
       );
@@ -188,7 +188,7 @@ describe('Order', () => {
     });
   });
 
-  describe('pay (rule 12)', () => {
+  describe('pay (OR-12)', () => {
     it('pays a placed order and keeps its lines', () => {
       const result = paid();
       expect(result.status).toBe('Paid');
@@ -204,7 +204,7 @@ describe('Order', () => {
     });
   });
 
-  describe('reopen (rules 13, 14)', () => {
+  describe('reopen (OR-13, OR-14)', () => {
     it('sends a placed order back to draft and keeps its lines', () => {
       const reopened = withKeyboard().place().reopen();
       expect(reopened.status).toBe('Draft');
@@ -219,7 +219,7 @@ describe('Order', () => {
     });
   });
 
-  describe('total (rule 12)', () => {
+  describe('total (OR-12)', () => {
     it('refuses an order without lines', () => {
       expect(() => draft().total()).toThrow(refused('ORDER_EMPTY'));
     });
