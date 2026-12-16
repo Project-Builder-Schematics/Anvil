@@ -13,8 +13,8 @@
 
 One slice of code per row; docs mirror the code, so a context with several subdomains keeps one folder per subdomain.
 
-| Subdomain                   | Responsibility                                                   |
-| --------------------------- | ---------------------------------------------------------------- |
+| Subdomain                          | Responsibility                                                   |
+| ---------------------------------- | ---------------------------------------------------------------- |
 | [ordering](design/domain-model.md) | The order lifecycle: lines with frozen prices, place and cancel. |
 
 ## Context map

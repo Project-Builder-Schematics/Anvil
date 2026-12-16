@@ -24,8 +24,8 @@ The single subdomain of [Payments](../README.md). Terms are in the [glossary](..
 
 One row per use case; `Feature` links the `.feature` written under `../rules/` before the code is generated.
 
-| Use case        | Command                                             | Result                                  | Driven ports                 | Feature                                          |
-| --------------- | --------------------------------------------------- | --------------------------------------- | ---------------------------- | ------------------------------------------------ |
+| Use case        | Command                                             | Result                                  | Driven ports                 | Feature                                                   |
+| --------------- | --------------------------------------------------- | --------------------------------------- | ---------------------------- | --------------------------------------------------------- |
 | `ChargePayment` | `{ orderId, amount, currency, paymentMethodToken }` | `{ orderId, status, amount, currency }` | `Payments`, `PaymentGateway` | [charge-payment.feature](../rules/charge-payment.feature) |
 | `RefundPayment` | `{ orderId }`                                       | `{ orderId, status, amount, currency }` | `Payments`                   | [refund-payment.feature](../rules/refund-payment.feature) |
 

@@ -12,3 +12,5 @@ libs/web/shared/design-system/themes/*/DESIGN.md
 schematics/**/schema.generated.ts
 invoke.generated.ts
 project-builder.json
+docs/**/rules/README.md
+.claude/skills/humanizer

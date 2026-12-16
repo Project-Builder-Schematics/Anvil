@@ -13,8 +13,8 @@
 
 One slice of code per row; docs mirror the code, so a context with several subdomains keeps one folder per subdomain.
 
-| Subdomain                        | Responsibility                                                   |
-| -------------------------------- | ---------------------------------------------------------------- |
+| Subdomain                               | Responsibility                                                   |
+| --------------------------------------- | ---------------------------------------------------------------- |
 | [notifications](design/domain-model.md) | Sends customer and operator messages triggered by domain events. |
 
 ## Context map

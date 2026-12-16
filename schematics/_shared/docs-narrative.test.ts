@@ -84,7 +84,12 @@ describe('narrativeViolations', () => {
 
 const rule = (
   id: string,
-  { tag = '@decided', source = 'decided', sentence = 'Sentence.', step = 'Then ok' } = {},
+  {
+    tag = '@decided',
+    source = 'decided',
+    sentence = 'Sentence.',
+    step = 'Then ok',
+  } = {},
 ) =>
   [
     `  ${tag}`,

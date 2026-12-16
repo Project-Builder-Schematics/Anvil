@@ -13,8 +13,8 @@
 
 One slice of code per row; docs mirror the code, so a context with several subdomains keeps one folder per subdomain.
 
-| Subdomain                  | Responsibility                                                                 |
-| -------------------------- | ------------------------------------------------------------------------------ |
+| Subdomain                         | Responsibility                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------------ |
 | [catalog](design/domain-model.md) | Owns the product catalog: what can be sold and how it is described and priced. |
 
 ## Context map

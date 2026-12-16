@@ -28,8 +28,8 @@ The single subdomain of [Ordering](../README.md). Terms are in the [glossary](..
 
 One row per use case; `Feature` links the `.feature` written under `../rules/` before the code is generated.
 
-| Use case       | Command                            | Result                       | Driven ports                                                     | Feature                                          |
-| -------------- | ---------------------------------- | ---------------------------- | ---------------------------------------------------------------- | ------------------------------------------------ |
+| Use case       | Command                            | Result                       | Driven ports                                                     | Feature                                                   |
+| -------------- | ---------------------------------- | ---------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
 | `CreateOrder`  | `{}`                               | `{ orderId }`                | `OrderRepository`                                                | [create-order.feature](../rules/create-order.feature)     |
 | `AddOrderLine` | `{ orderId, productId, quantity }` | `{ orderId, status, lines }` | `OrderRepository`, `ProductPrices`                               | [add-order-line.feature](../rules/add-order-line.feature) |
 | `PlaceOrder`   | `{ orderId, paymentMethodToken }`  | `{ orderId, status }`        | `OrderRepository`, `StockReservation`, `Charges`, `DomainEvents` | [place-order.feature](../rules/place-order.feature)       |

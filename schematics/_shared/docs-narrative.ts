@@ -1,5 +1,10 @@
 import { createHash } from 'node:crypto';
-import { type Feature, ENDS_DESCRIPTION, RULE_LINE, ruleBlocks } from './rules.ts';
+import {
+  type Feature,
+  ENDS_DESCRIPTION,
+  RULE_LINE,
+  ruleBlocks,
+} from './rules.ts';
 
 export interface NarrativeViolation {
   rule: 'docs-narrative-unknown-rule' | 'docs-narrative-uncited-rule';
@@ -144,17 +149,20 @@ export const buildLock = (chapters: Feature[], features: Feature[]): Lock => {
   const ids = known(features);
   return Object.fromEntries(
     byPath(chapters)
-      .map(({ path, text }) => [
-        path,
-        paragraphs(text).map((paragraph) => ({
-          paragraph: sha(paragraph.text),
-          rules: Object.fromEntries(
-            paragraph.ids
-              .filter((id) => ids.has(id))
-              .map((id) => [id, ruleHash(id, features)]),
-          ),
-        })),
-      ] as const)
+      .map(
+        ({ path, text }) =>
+          [
+            path,
+            paragraphs(text).map((paragraph) => ({
+              paragraph: sha(paragraph.text),
+              rules: Object.fromEntries(
+                paragraph.ids
+                  .filter((id) => ids.has(id))
+                  .map((id) => [id, ruleHash(id, features)]),
+              ),
+            })),
+          ] as const,
+      )
       .filter(([, entries]) => entries.length > 0),
   );
 };

@@ -13,8 +13,8 @@
 
 One slice of code per row; docs mirror the code, so a context with several subdomains keeps one folder per subdomain.
 
-| Subdomain                   | Responsibility                                        |
-| --------------------------- | ----------------------------------------------------- |
+| Subdomain                          | Responsibility                                        |
+| ---------------------------------- | ----------------------------------------------------- |
 | [payments](design/domain-model.md) | Authorizes, captures and refunds payments for orders. |
 
 ## Context map

@@ -13,8 +13,8 @@
 
 One slice of code per row; docs mirror the code, so a context with several subdomains keeps one folder per subdomain.
 
-| Subdomain                   | Responsibility                                      |
-| --------------------------- | --------------------------------------------------- |
+| Subdomain                          | Responsibility                                      |
+| ---------------------------------- | --------------------------------------------------- |
 | [shipping](design/domain-model.md) | Plans and tracks fulfilment and delivery of orders. |
 
 ## Context map

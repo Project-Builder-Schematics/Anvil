@@ -23,8 +23,7 @@ export default async (): Promise<Result> => {
       message,
     }),
   );
-  if (Object.keys(buildLock(chapters, features)).length === 0)
-    return { items };
+  if (Object.keys(buildLock(chapters, features)).length === 0) return { items };
 
   const written = await find(LOCK).read();
   if (written === undefined)

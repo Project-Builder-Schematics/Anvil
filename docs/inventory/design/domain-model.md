@@ -26,8 +26,8 @@ The single subdomain of [Inventory](../README.md). Terms are in the [glossary](.
 
 One row per use case; `Feature` links the `.feature` written under `../rules/` before the code is generated.
 
-| Use case        | Command                                         | Result                                          | Driven ports                 | Feature                                            |
-| --------------- | ----------------------------------------------- | ----------------------------------------------- | ---------------------------- | -------------------------------------------------- |
+| Use case        | Command                                         | Result                                          | Driven ports                 | Feature                                                     |
+| --------------- | ----------------------------------------------- | ----------------------------------------------- | ---------------------------- | ----------------------------------------------------------- |
 | `ReserveStock`  | `{ orderId, lines: { productId, quantity }[] }` | `{ orderId, lines: { productId, quantity }[] }` | `StockItems`, `Reservations` | [reserve-stock.feature](../rules/reserve-stock.feature)     |
 | `ReleaseStock`  | `{ orderId }`                                   | `{}`                                            | `StockItems`, `Reservations` | [release-stock.feature](../rules/release-stock.feature)     |
 | `CommitStock`   | `{ orderId }`                                   | `{}`                                            | `StockItems`, `Reservations` | [commit-stock.feature](../rules/commit-stock.feature)       |

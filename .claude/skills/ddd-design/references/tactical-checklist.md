@@ -7,7 +7,7 @@ A finished model lets someone who never took part in the discovery implement it 
 - Every entity lists its attributes, or says it is opaque (passed through untouched).
 - Every name in the model is a term in the glossary, entities included.
 - Every validation has a rule (with its ID) and an error code.
-- An invariant claimed in the *Aggregates* table is enforced by that aggregate (its factory or one of its methods). An invariant enforced by the use case is written in the use case's rule instead.
+- An invariant claimed in the _Aggregates_ table is enforced by that aggregate (its factory or one of its methods). An invariant enforced by the use case is written in the use case's rule instead.
 - A lifecycle (states, time) is a set of pure functions on the aggregate. Time is an input: every operation that writes a timestamp takes `now` as a parameter, and the domain never reads the clock itself.
 - When several rules can hold at once and the result carries one reason, a rule states the precedence.
 - Boundaries are explicit: `<` or `<=`, "more than" or "at least".
@@ -23,7 +23,7 @@ A finished model lets someone who never took part in the discovery implement it 
 
 ## Domain events
 
-- Every event in the *Domain events* table is published by a use case of this slice, under a numbered rule. `Published when` names that rule.
+- Every event in the _Domain events_ table is published by a use case of this slice, under a numbered rule. `Published when` names that rule.
 - `Payload` carries ids and the facts a consumer needs, never an entity of this context.
 - The rule says when the event is published relative to the save (after it), and what is lost if the publish fails.
 - `Consumers` lists only contexts that subscribe today. Otherwise it reads `none yet`.
