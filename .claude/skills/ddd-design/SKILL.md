@@ -108,6 +108,8 @@ Scenarios:
 - Cover the boundary of every count or time rule, and every precedence rule.
 - Say what an observer of the business sees, never the machinery: no port, repository, adapter or log.
 
+Whether a rule is implemented is never written in the feature. `@decided` and `@assumed` record the decision; implementation is derived from the scenarios that pass and are accepted into `docs/rules.baseline.json` (`bun run rules`, then `docs-rules-accept`). Write a scenario for every `@decided` rule; a scenario whose steps are not implemented yet is simply pending.
+
 ## The narrative
 
 When a context gains or changes a flow, write or update the chapter that covers it in `docs/narrative/NN-<flow>.md` (level 1) and list it in `docs/narrative/README.md`. A chapter tells how the system behaves from the customer's side, cites the rules it relies on by ID (`OR-15`) and names no port, adapter, table, class, path, route or library. It explains and never decides: if a chapter and a rule disagree, change the chapter. Every rule is cited by at least one chapter (`docs-narrative-uncited-rule`).

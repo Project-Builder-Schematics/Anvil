@@ -63,8 +63,14 @@ export const narrativeViolations = (
   return found;
 };
 
-const sha = (text: string): string =>
+export const sha = (text: string): string =>
   createHash('sha256').update(text).digest('hex');
+
+/** What a hash reads of a block of lines: no blank lines or tags, no trailing spaces. */
+export const stepLines = (lines: string[]): string[] =>
+  lines
+    .filter((line) => line.trim() !== '' && !line.trim().startsWith('@'))
+    .map((line) => line.trimEnd());
 
 /** The body of a rule in one feature: every line after its description up to the next `Rule:`, tags left out. */
 const ruleSteps = (text: string, id: string): string[] => {
@@ -78,10 +84,9 @@ const ruleSteps = (text: string, id: string): string[] => {
     if (RULE_LINE.test(raw)) {
       inside = RULE_LINE.exec(raw)?.[1] === id;
       describing = true;
-    } else if (inside && line !== '' && !line.startsWith('@'))
-      steps.push(raw.trimEnd());
+    } else if (inside) steps.push(raw);
   }
-  return steps;
+  return stepLines(steps);
 };
 
 /**

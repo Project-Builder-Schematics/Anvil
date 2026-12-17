@@ -60,6 +60,7 @@ describe('hex-bounded-context: the lib', () => {
         'tsconfig.lib.json',
         'tsconfig.spec.json',
         'vitest.config.mts',
+        'vitest.rules.config.mts',
       ].map((path) => `${LIB}/${path}`),
     );
   });
@@ -72,7 +73,7 @@ describe('hex-bounded-context: the lib', () => {
     expect(libFiles(tree).some((path) => path.endsWith('.gitkeep'))).toBe(
       false,
     );
-    expect(libFiles(tree)).toHaveLength(10);
+    expect(libFiles(tree)).toHaveLength(11);
   });
 
   it('writes only the lib, the alias and the lint registration', async () => {
@@ -92,6 +93,30 @@ describe('hex-bounded-context: the lib', () => {
       sourceRoot: 'libs/api/tenancy/src',
       projectType: 'library',
       tags: ['scope:api', 'context:tenancy', 'type:domain'],
+      targets: {
+        test: {
+          outputs: ['{workspaceRoot}/reports/coverage/api-tenancy/specs.blob'],
+        },
+        rules: {
+          executor: 'nx:run-commands',
+          cache: false,
+          options: {
+            cwd: '{projectRoot}',
+            command:
+              'rm -f ../../../reports/rules/api-tenancy.json; vitest run -c vitest.rules.config.mts; test -s ../../../reports/rules/api-tenancy.json',
+          },
+        },
+        coverage: {
+          executor: 'nx:run-commands',
+          dependsOn: ['test', 'rules'],
+          cache: false,
+          options: {
+            cwd: '{projectRoot}',
+            command:
+              'vitest --mergeReports ../../../reports/coverage/api-tenancy --reporter=default --coverage.thresholds.lines=90 --coverage.thresholds.branches=90 --coverage.thresholds.functions=90 --coverage.thresholds.statements=90',
+          },
+        },
+      },
     });
   });
 
@@ -114,14 +139,17 @@ describe('hex-bounded-context: the lib', () => {
     );
   });
 
-  it('runs the docs features through quickpickle and gates only the inner rings', async () => {
+  it('measures the specs on the inner rings and leaves the docs features to the rules config', async () => {
     const config =
       (await go(await withDocs())).tree.get(`${LIB}/vitest.config.mts`) ?? '';
 
-    expect(config).toContain("import { quickpickle } from 'quickpickle';");
-    expect(config).toContain('quickpickle()');
-    expect(config).toContain("'../../../docs/tenancy/**/*.feature'");
-    expect(config).toContain("setupFiles: ['./src/steps/index.ts']");
+    expect(config).not.toContain('quickpickle');
+    expect(config).not.toContain('.feature');
+    expect(config).not.toContain('thresholds');
+    expect(config).toContain("reporters: ['default', 'blob']");
+    expect(config).toContain(
+      "outputFile: { blob: '../../../reports/coverage/api-tenancy/specs.blob' }",
+    );
     expect(config).toContain("name: 'api-tenancy'");
     expect(config).toContain(
       "cacheDir: '../../../node_modules/.vite/libs/api/tenancy'",
@@ -132,6 +160,29 @@ describe('hex-bounded-context: the lib', () => {
     expect(config).toContain(
       "include: ['src/**/{domain,application}/**/*.ts']",
     );
+  });
+
+  it('runs the docs features through quickpickle and writes their results as JSON', async () => {
+    const config =
+      (await go(await withDocs())).tree.get(`${LIB}/vitest.rules.config.mts`) ??
+      '';
+
+    expect(config).toContain('quickpickle()');
+    expect(config).toContain("include: ['../../../docs/tenancy/**/*.feature']");
+    expect(config).toContain("setupFiles: ['./src/steps/index.ts']");
+    expect(config).toContain("reporters: ['json', 'blob']");
+    expect(config).toContain("json: '../../../reports/rules/api-tenancy.json'");
+    expect(config).toContain(
+      "blob: '../../../reports/coverage/api-tenancy/rules.blob'",
+    );
+    // The specs run beside it and write their coverage under the other directory; sharing one loses files.
+    expect(config).toContain(
+      "reportsDirectory: '../../../coverage/libs/api/tenancy-rules'",
+    );
+    expect(config).toContain(
+      "include: ['src/**/{domain,application}/**/*.ts']",
+    );
+    expect(config).not.toContain('thresholds');
   });
 
   it('loads the world and the step files from src/steps/index.ts', async () => {

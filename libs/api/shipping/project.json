@@ -3,5 +3,27 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/api/shipping/src",
   "projectType": "library",
-  "tags": ["scope:api", "context:shipping", "type:domain"]
+  "tags": ["scope:api", "context:shipping", "type:domain"],
+  "targets": {
+    "test": {
+      "outputs": ["{workspaceRoot}/reports/coverage/api-shipping/specs.blob"]
+    },
+    "rules": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "{projectRoot}",
+        "command": "rm -f ../../../reports/rules/api-shipping.json; vitest run -c vitest.rules.config.mts; test -s ../../../reports/rules/api-shipping.json"
+      }
+    },
+    "coverage": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["test", "rules"],
+      "cache": false,
+      "options": {
+        "cwd": "{projectRoot}",
+        "command": "vitest --mergeReports ../../../reports/coverage/api-shipping --reporter=default --coverage.thresholds.lines=90 --coverage.thresholds.branches=90 --coverage.thresholds.functions=90 --coverage.thresholds.statements=90"
+      }
+    }
+  }
 }

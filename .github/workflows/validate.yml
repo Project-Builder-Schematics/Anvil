@@ -33,6 +33,11 @@ jobs:
           tar -xzf "$asset" builder
           sudo install builder /usr/local/bin/builder
 
+      - name: Run the specs and the scenarios and gate their merged coverage
+        # Scenarios are non-gating: a red one is pending until the ratchet says otherwise, and only the
+        # merged coverage of specs and scenarios can fail here. A missing results file fails validate.
+        run: bun run coverage
+
       - name: Run the evaluation schematics
         run: |
           set +e

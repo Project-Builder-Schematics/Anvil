@@ -46,6 +46,8 @@ All schematics run on `@pbuilder/sdk` 0.38.0; the SDK 0.3.1 versions are at the 
 | Check that the rules in the features agree with their Sources, scenarios, owners and index (`builder validate`)            | `docs-consistency`        |
 | Check that the narrative chapters cite only real rules, every rule is cited and no paragraph is stale (`builder validate`) | `docs-narrative`          |
 | Write `docs/narrative.lock.json`, accepting the chapters against the current rules                                         | `docs-narrative-lock`     |
+| Check that scenario results agree with the baseline (`builder validate`)                                                   | `docs-rules-ratchet`      |
+| Write `docs/rules.baseline.json`, accepting the scenarios that pass                                                        | `docs-rules-accept`       |
 | Check that the README Context map matches the lint boundaries (`builder validate`)                                         | `docs-context-map`        |
 | Check that domain/ and application/ import no framework or adapter (`builder validate`)                                    | `arch-domain-purity`      |
 | Check that every Driven ports row of the docs has its port and provider (`builder validate`)                               | `arch-driven-ports`       |
@@ -95,7 +97,7 @@ env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-context-
 
 ### `hex-bounded-context`
 
-`context`. Refuses without `docs/<ctx>/README.md`. Creates `libs/api/<ctx>` (project, tsconfigs, eslint, the quickpickle vitest config, `COD100.md`, barrel, Nest module, steps index; the ring folders for a single-subdomain context), the `@anvil/api-<ctx>` alias, the context in the lint list and one lint edge per README Context map row. Fails if the lib exists.
+`context`. Refuses without `docs/<ctx>/README.md`. Creates `libs/api/<ctx>` (project, tsconfigs, eslint, the vitest config for the specs, `vitest.rules.config.mts` for the scenarios (quickpickle) and the `rules` and `coverage` targets, `COD100.md`, barrel, Nest module, steps index; the ring folders for a single-subdomain context), the `@anvil/api-<ctx>` alias, the context in the lint list and one lint edge per README Context map row. Fails if the lib exists.
 
 ```sh
 env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:hex-bounded-context --context=billing
@@ -227,6 +229,19 @@ No inputs. Writes `docs/narrative.lock.json` from the current chapters and rules
 
 ```sh
 env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:docs-narrative-lock
+```
+
+### `docs-rules-ratchet`
+
+Evaluator. Compares the scenario results (`reports/rules/*.json`, written by `bun run rules`) with `docs/rules.baseline.json`, each finding on the `Scenario:` line of its feature. A scenario is keyed by feature path, rule ID, name and a hash of its steps and Examples rows; an Outline is green only when every row is. `docs-rules-regression`: in the baseline and no longer green. `docs-rules-unaccepted` (with `fix` to `docs-rules-accept`): green and not in the baseline, `accept the baseline`. `docs-rules-results-missing`: no result for the scenario, or one finding when no results file exists at all. Red and not in the baseline is pending and gives no finding; `@draft` scenarios never count. A repo with no features has no findings.
+
+### `docs-rules-accept`
+
+No inputs. Run `bun run rules` first. Writes `docs/rules.baseline.json`: the key of every scenario that passes, sorted, dropping keys of scenarios that changed or are gone. Refuses (naming the scenarios) while an accepted scenario is red or a scenario has no result, so a regression is never accepted away. The baseline diff in the PR is the record of when a scenario became implemented.
+
+```sh
+bun run rules
+env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder execute default:docs-rules-accept
 ```
 
 ### `docs-context-map`

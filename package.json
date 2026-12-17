@@ -13,6 +13,8 @@
     "schematics:test": "bun test schematics",
     "schematics:e2e": "bun schematics/e2e.ts",
     "check:schematics": "eslint schematics && tsc -p schematics/tsconfig.json && bun run schematics:test",
+    "rules": "nx run-many -t rules",
+    "coverage": "nx run-many -t coverage",
     "mutation": "stryker run"
   },
   "private": true,

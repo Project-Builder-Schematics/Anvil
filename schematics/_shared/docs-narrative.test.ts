@@ -214,3 +214,25 @@ describe('buildLock and staleParagraphs', () => {
     ).toEqual([]);
   });
 });
+
+describe('ruleHash output', () => {
+  it('stays what it was before the hashing helper was shared', () => {
+    const text = [
+      'Feature: f',
+      '',
+      '  @decided',
+      '  Rule: BI-1 Title',
+      '    Source: s',
+      '    Sentence.',
+      '',
+      '    Scenario: ok  ',
+      '      Given a',
+      '      Then b',
+      '',
+    ].join('\n');
+
+    expect(ruleHash('BI-1', [{ path: 'docs/x/rules/a.feature', text }])).toBe(
+      'efe70d1387428ac41feb190d5a940594657cfce7c19f41a80b55ebcff4d1f89f',
+    );
+  });
+});

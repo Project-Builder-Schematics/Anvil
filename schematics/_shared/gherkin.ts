@@ -10,7 +10,7 @@ interface Phrase {
   params: string[];
 }
 
-const cells = (row: string): string[] =>
+export const cells = (row: string): string[] =>
   row
     .trim()
     .replace(/^\||\|$/g, '')

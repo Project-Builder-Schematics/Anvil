@@ -1,0 +1,30 @@
+import { defineConfig } from 'vitest/config';
+import { quickpickle } from 'quickpickle';
+import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
+
+export default defineConfig({
+  root: import.meta.dirname,
+  cacheDir: '../../../node_modules/.vite/{= .dir =}-rules',
+  plugins: [nxViteTsPaths(), quickpickle()],
+  test: {
+    name: 'api-{= .context =}-rules',
+    watch: false,
+    passWithNoTests: true,
+    globals: true,
+    environment: 'node',
+    include: ['../../../docs/{= .context =}/**/*.feature'],
+    setupFiles: ['./src/steps/index.ts'],
+    reporters: ['json', 'blob'],
+    outputFile: {
+      json: '../../../reports/rules/api-{= .context =}.json',
+      blob: '../../../reports/coverage/api-{= .context =}/rules.blob',
+    },
+    coverage: {
+      reportsDirectory: '../../../coverage/{= .dir =}-rules',
+      provider: 'v8' as const,
+      enabled: true,
+      include: ['src/**/{domain,application}/**/*.ts'],
+      exclude: ['src/**/*.spec.ts'],
+    },
+  },
+});

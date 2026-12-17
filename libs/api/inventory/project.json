@@ -3,5 +3,27 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/api/inventory/src",
   "projectType": "library",
-  "tags": ["scope:api", "context:inventory", "type:domain"]
+  "tags": ["scope:api", "context:inventory", "type:domain"],
+  "targets": {
+    "test": {
+      "outputs": ["{workspaceRoot}/reports/coverage/api-inventory/specs.blob"]
+    },
+    "rules": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "{projectRoot}",
+        "command": "rm -f ../../../reports/rules/api-inventory.json; vitest run -c vitest.rules.config.mts; test -s ../../../reports/rules/api-inventory.json"
+      }
+    },
+    "coverage": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["test", "rules"],
+      "cache": false,
+      "options": {
+        "cwd": "{projectRoot}",
+        "command": "vitest --mergeReports ../../../reports/coverage/api-inventory --reporter=default --coverage.thresholds.lines=90 --coverage.thresholds.branches=90 --coverage.thresholds.functions=90 --coverage.thresholds.statements=90"
+      }
+    }
+  }
 }

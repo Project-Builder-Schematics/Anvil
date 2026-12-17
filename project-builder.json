@@ -59,6 +59,28 @@
         "path": "./schematics/docs-narrative-lock",
         "title": "Narrative lock: accept the chapters against the current rules"
       },
+      "docs-rules-ratchet": {
+        "path": "./schematics/docs-rules-ratchet",
+        "role": "evaluation",
+        "description": "Fails when the scenario results (reports/rules/*.json, written by bun run rules) disagree with docs/rules.baseline.json, the committed list of scenarios that passed: a scenario in the baseline that no longer passes (docs-rules-regression), a passing one not in it yet (docs-rules-unaccepted, fix: docs-rules-accept), or one with no result (docs-rules-results-missing). A red scenario outside the baseline is pending and gives no finding; @draft scenarios never count."
+      },
+      "docs-rules-accept": {
+        "description": "Writes docs/rules.baseline.json: the key (feature path, rule ID, scenario name and hash of its steps and Examples rows) of every scenario that passes in reports/rules. Run bun run rules first. Refuses while an accepted scenario is red or a scenario has no result; drops the keys of scenarios that changed or are gone. The baseline is the only source of a rule being implemented; never edit it by hand. Overwrites the previous file.",
+        "jobs": [
+          "accept the scenarios that now pass into the ratchet baseline",
+          "write the baseline of implemented scenarios"
+        ],
+        "keywords": [
+          "rules",
+          "baseline",
+          "ratchet",
+          "scenarios",
+          "implemented",
+          "generated"
+        ],
+        "path": "./schematics/docs-rules-accept",
+        "title": "Rules baseline: accept the scenarios that pass"
+      },
       "docs-context-map": {
         "path": "./schematics/docs-context-map",
         "role": "evaluation",
@@ -99,7 +121,7 @@
         "title": "Rules index of a subdomain, from its features"
       },
       "hex-bounded-context": {
-        "description": "Creates libs/api/\u003ccontext\u003e from docs/\u003ccontext\u003e/README.md: project, tsconfig, eslint, quickpickle vitest config, barrel and Nest module; registers the @anvil/api-\u003ccontext\u003e alias and the lint boundaries of its Context map. Run hex-context-docs first.",
+        "description": "Creates libs/api/\u003ccontext\u003e from docs/\u003ccontext\u003e/README.md: project, tsconfig, eslint, vitest config for the specs, vitest rules config for the scenarios (quickpickle), the rules and coverage targets, barrel and Nest module; registers the @anvil/api-\u003ccontext\u003e alias and the lint boundaries of its Context map. Run hex-context-docs first.",
         "jobs": [
           "create the Nx lib of a documented bounded context",
           "register a context alias and lint boundary",

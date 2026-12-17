@@ -18,10 +18,12 @@ Not in scope: gate 4 (stage 2 intake, a factory concern), "Designed" (no check e
 
 ## Tasks
 
-- [ ] T1 (S2-S6) — route: delegated writer W1 (context backstop). Features leave the gating `test` target for a non-gating per-lib target that writes vitest JSON results to a git-ignored `reports/rules/<lib>.json`; `docs-rules-ratchet` evaluator; accept generator writing `docs/rules.baseline.json`; CI runs the results target then validate in one job; e2e and docs.
+- [x] T1 (S2-S6) — route: delegated writer W1 (context backstop). Features leave the gating `test` target for a non-gating per-lib target that writes vitest JSON results to a git-ignored `reports/rules/<lib>.json`; `docs-rules-ratchet` evaluator; accept generator writing `docs/rules.baseline.json`; CI runs the results target then validate in one job; e2e and docs.
 - [ ] T2 (S1) — route: inline or W2. `docs-rule-unbacked` in docs-consistency; PA-9, PA-11, PA-15 get scenarios (pending until their steps pass, then accepted).
 
 ## Log
 
 - L1, 2026-12-17, Daniel, to "¿Implemento alguna de las dos? La 1 … La 2 …": "Si dale". Read as both.
 - L2: T1 before T2: T2's new scenarios for PA-9/11/15 may have undefined steps, which fail the gating `test` target until T1 moves features to the non-gating target.
+- L3: T1 by writer W1. Features left the strict `test` target for a non-gating `rules` target per API lib (vitest JSON to `reports/rules/api-<ctx>.json`; the target requires the file, so a config error still fails). `docs-rules-ratchet` (regression, unaccepted, results-missing) and `docs-rules-accept` (refuses on regression or missing result); `docs/rules.baseline.json` holds 106 scenarios. Scenario key: feature path, rule ID, name, sha256 of steps and Examples rows; `ruleHash` output unchanged (no narrative-lock finding). Proof on a scratch copy gave the three findings. `hex-bounded-context` writes the same split for new contexts.
+- L4, Daniel, to the coverage drop (inventory 97→36%, ordering 95→77%, payments 94→77% once scenarios left `test`): "Cobertura combinada (Recommended)". Specs and scenarios write vitest blob reports; a gating `coverage` target per lib merges them (`vitest --mergeReports`) and enforces 90%. Merged numbers equal the pre-split ones (97.43 / 95.23 / 93.61). Bite proof: dropping three inventory features fails branches at 85%. CI: validate.yml runs `bun run coverage` (which runs `rules`) right before `builder validate`, so scenarios run once per job.

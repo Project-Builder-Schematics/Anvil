@@ -152,6 +152,8 @@ try {
     '--skip-nx-cache',
   ]);
   // The architecture evaluators pass the generated code, then catch one hand-made violation per rule.
+  // The ratchet reads the scenario results, which a fresh worktree lacks; the generated scenarios are pending.
+  sh(['bun', 'run', 'rules']);
   sh(['builder', 'validate']);
   plantViolations(tree, context);
   const red = Bun.spawnSync(['builder', '--output=json', 'validate'], {

@@ -11,7 +11,7 @@ The evaluators check the shape; this review decides the substance. You find prob
 
 Run these and report what they print, as facts:
 
-- `env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder validate`: the `docs-structure`, `docs-consistency`, `docs-narrative` and `docs-context-map` findings.
+- `env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder validate`: the `docs-structure`, `docs-consistency`, `docs-narrative`, `docs-rules-ratchet` (after `bun run rules`) and `docs-context-map` findings.
 - `bun test schematics/_shared/docs.fitness.test.ts`.
 - When the change touches a rule or a flow: its chapter in `docs/narrative/` was reviewed in the same change, states nothing the rule contradicts, names no port, table, path or route, and went through the `humanizer` skill, and its lock change (`docs/narrative.lock.json`) is in the same change.
 
@@ -40,6 +40,7 @@ Read every feature as prose. A step that names a repository, port, adapter or lo
 
 - `@decided`: confirm it is the business's decision.
 - Every scenario ends with an owner (`@api` or `@web`, from its Feature, Rule or Scenario), and the app named is the one that runs it.
+- A rule's scenarios were not hand-marked as implemented: the baseline diff (`docs/rules.baseline.json`) shows which scenarios became implemented, and `docs-rules-accept` wrote it.
 - `@assumed`: did anybody look? Decide the rule, or keep it `@assumed` and its scenarios `@draft`.
 
 A rule longer than one sentence is a **should fix**: the detail moves to the scenarios under its `Rule:`. Every boundary rule (counts, time) has a scenario at the boundary, and every precedence rule has one with both reasons holding.
