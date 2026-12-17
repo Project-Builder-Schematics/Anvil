@@ -116,9 +116,38 @@ describe('docs-rules-ratchet', () => {
     ]);
   });
 
-  it('reads an unreadable baseline as empty', async () => {
-    expect(
-      await run({ [RESULTS]: results('failed'), [BASELINE]: '{' }),
-    ).toEqual([]);
+  it.each(['{', '{}', '[1]'])(
+    'reports a baseline that is not a JSON array of strings (%s) once',
+    async (baseline) => {
+      expect(
+        await run({ [RESULTS]: results('failed'), [BASELINE]: baseline }),
+      ).toEqual([
+        {
+          rule: 'docs-rules-baseline-invalid',
+          severity: 'error',
+          path: BASELINE,
+          range: { start: { line: 1, column: 1 } },
+          message: `${BASELINE} is not a JSON array of strings; restore it from git`,
+          source: 'default:docs-rules-ratchet',
+        },
+      ]);
+    },
+  );
+
+  it('reports a results file that is not JSON once, besides the scenarios it leaves without a result', async () => {
+    expect(await run({ [RESULTS]: '{"testResults": [' })).toEqual([
+      {
+        rule: 'docs-rules-results-invalid',
+        severity: 'error',
+        path: RESULTS,
+        range: { start: { line: 1, column: 1 } },
+        message: `${RESULTS} is not valid JSON; run bun run rules`,
+        source: 'default:docs-rules-ratchet',
+      },
+      finding(
+        'docs-rules-results-missing',
+        `${FEATURE}: scenario "ok" of BI-1 has no result in reports/rules; run bun run rules`,
+      ),
+    ]);
   });
 });

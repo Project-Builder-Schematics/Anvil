@@ -39,6 +39,8 @@ jobs:
         run: bun run coverage
 
       - name: Run the evaluation schematics
+        # Runs when coverage failed too, so one run reports both; the job still fails through the coverage step.
+        if: ${{ !cancelled() }}
         run: |
           set +e
           builder validate --output=json > validate.json

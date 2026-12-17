@@ -98,15 +98,18 @@ interface VitestJson {
   }[];
 }
 
+const parse = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+};
+
 /** The tests of vitest JSON reports; a text that is not one of them contributes none. */
 const assertions = (reports: string[]): Assertion[] =>
   reports.flatMap((text) => {
-    let report: VitestJson;
-    try {
-      report = JSON.parse(text) as VitestJson;
-    } catch {
-      return [];
-    }
+    const report = (parse(text) ?? {}) as VitestJson;
     return (report.testResults ?? []).flatMap(({ name, assertionResults }) =>
       (assertionResults ?? []).map(({ ancestorTitles, title, status }) => ({
         file: name,
@@ -159,37 +162,71 @@ export const verdicts = (
   });
 };
 
-/** The finding or refusal text of a verdict that fails; `pending` and `ok` have none. */
+interface Failure {
+  rule: string;
+  message: (scenario: string) => string;
+}
+
+/** The verdicts that fail, with the finding rule and the text the ratchet reports and the accept refuses with. */
+const FAILURES: Record<Exclude<Verdict, 'pending' | 'ok'>, Failure> = {
+  regression: {
+    rule: 'docs-rules-regression',
+    message: (scenario) => `${scenario} is in ${BASELINE} and no longer passes`,
+  },
+  unaccepted: {
+    rule: 'docs-rules-unaccepted',
+    message: (scenario) =>
+      `${scenario} passes and is not in ${BASELINE}; accept the baseline with docs-rules-accept`,
+  },
+  missing: {
+    rule: 'docs-rules-results-missing',
+    message: (scenario) =>
+      `${scenario} has no result in reports/rules; run bun run rules`,
+  },
+};
+
+/** The finding rule and text of a verdict that fails; `pending` and `ok` have none. */
 export const failure = (
   { feature, rule, name }: ScenarioEntry,
   verdict: Verdict,
-): string | undefined => {
-  const scenario = `${feature}: scenario "${name}" of ${rule}`;
-  if (verdict === 'regression')
-    return `${scenario} is in ${BASELINE} and no longer passes`;
-  if (verdict === 'unaccepted')
-    return `${scenario} passes and is not in ${BASELINE}; accept the baseline with docs-rules-accept`;
-  if (verdict === 'missing')
-    return `${scenario} has no result in reports/rules; run bun run rules`;
-  return undefined;
+): { rule: string; message: string } | undefined => {
+  const found = (FAILURES as Partial<Record<Verdict, Failure>>)[verdict];
+  return (
+    found && {
+      rule: found.rule,
+      message: found.message(`${feature}: scenario "${name}" of ${rule}`),
+    }
+  );
 };
 
-/** The features, the results files and the baseline of the workspace, compared. */
+/** The features, the results files and the baseline of the workspace, compared, and the files that cannot be read. */
 export const readVerdicts = async () => {
   const features = await readGlob('docs/**/*.feature');
   const reports = await readGlob('reports/rules/*.json');
-  let baseline: string[] = [];
-  try {
-    baseline = JSON.parse((await find(BASELINE).read()) ?? '[]') as string[];
-  } catch {
-    // An unreadable baseline accepts nothing: every green scenario asks to be accepted again.
-  }
+  const problems = reports
+    .filter(({ text }) => parse(text) === undefined)
+    .map(({ path }) => ({
+      rule: 'docs-rules-results-invalid',
+      path,
+      message: `${path} is not valid JSON; run bun run rules`,
+    }));
+  // A missing baseline is empty (nothing accepted yet); one that exists and is not a string array accepts nothing and is a problem.
+  const baseline = parse((await find(BASELINE).read()) ?? '[]');
+  const valid =
+    Array.isArray(baseline) && baseline.every((k) => typeof k === 'string');
+  if (!valid)
+    problems.push({
+      rule: 'docs-rules-baseline-invalid',
+      path: BASELINE,
+      message: `${BASELINE} is not a JSON array of strings; restore it from git`,
+    });
   return {
     reports: reports.length,
+    problems,
     verdicts: verdicts(
       features,
       reports.map(({ text }) => text),
-      baseline,
+      valid ? baseline : [],
     ),
   };
 };

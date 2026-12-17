@@ -90,4 +90,28 @@ describe('docs-rules-accept', () => {
       `${FEATURE}: scenario "alpha" of BI-1 has no result in reports/rules`,
     );
   });
+
+  it.each(['{', '{}', '[1]'])(
+    'refuses a baseline that is not a JSON array of strings (%s)',
+    async (baseline) => {
+      const { error } = await accept({
+        ...results({ zeta: 'passed', alpha: 'failed' }),
+        [BASELINE]: baseline,
+      });
+
+      expect(String(error)).toContain(
+        `${BASELINE} is not a JSON array of strings; restore it from git`,
+      );
+    },
+  );
+
+  it('refuses a results file that is not JSON', async () => {
+    const { error } = await accept({
+      'reports/rules/api-billing.json': '{"testResults": [',
+    });
+
+    expect(String(error)).toContain(
+      'reports/rules/api-billing.json is not valid JSON; run bun run rules',
+    );
+  });
 });
