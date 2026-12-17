@@ -94,6 +94,7 @@
   "docs/payments/rules/charge-payment.feature :: PA-14 :: charging again after a decline uses a new key and captures :: 22679853d05a03ff20cba34724eb1d75952c775bc903be5bd86f291ca74baf4c",
   "docs/payments/rules/charge-payment.feature :: PA-14 :: the gateway is given the id of the payment as its key :: 0395750dcfdd1db8f3b8d62c078c0663963deff24033209214007be6f22b4d59",
   "docs/payments/rules/charge-payment.feature :: PA-14 :: two charges started together take the money once :: 699b764283f48c0205ab6bafe702edfbebd4bda491d9d314c00e61a24a317b31",
+  "docs/payments/rules/charge-payment.feature :: PA-15 :: the late save of a replaced payment leaves the new one :: acc97086194b8f8dd5a523c39fa987b9cdc4cbf971970ddc801f1bf13c4a5419",
   "docs/payments/rules/charge-payment.feature :: PA-2 :: another order is charged on its own :: 554a72b0b824bea513dc55b719bb703e4660b7ce41b3153f5c8b236533214ee6",
   "docs/payments/rules/charge-payment.feature :: PA-2 :: charging again returns the existing charge :: de8c578fa06e3acbcdc15119e8e132a18e1e45c293c4d2286fd770bab527bf36",
   "docs/payments/rules/charge-payment.feature :: PA-3 :: a declined token fails the payment :: 307b8dba8da887e690749927c4822878f52cf64ae2b6e3d30bb466de2899a005",

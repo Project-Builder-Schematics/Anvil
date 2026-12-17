@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 import { makeChargePayment } from '../application/ChargePayment';
 import { makeRefundPayment } from '../application/RefundPayment';
 import type { PaymentView } from '../application/PaymentView';
+import type { Payment } from '../domain/Payment';
 import { PaymentsError } from '../domain/errors';
 import {
   GatewayError,
@@ -22,6 +23,9 @@ export class PaymentsWorld extends QuickPickleWorld {
 
   /** Refusals no step has claimed yet; the After hook fails the scenario if any is left. */
   readonly refusals: (PaymentsError | GatewayError)[] = [];
+
+  /** The declined payment of each order, kept so a step can save it late. */
+  readonly declined = new Map<string, Payment>();
 
   /** What a gateway that gives no answer throws. */
   readonly timeout = new GatewayError('gateway timeout');
