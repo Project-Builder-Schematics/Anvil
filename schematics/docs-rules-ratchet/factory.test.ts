@@ -9,6 +9,7 @@ const BASELINE = 'docs/rules.baseline.json';
 const feature = {
   path: FEATURE,
   text: [
+    '@api',
     'Feature: pay',
     '  @decided',
     '  Rule: BI-1 Title',
@@ -49,7 +50,7 @@ const finding = (
   rule,
   severity: 'error',
   path: FEATURE,
-  range: { start: { line: 7, column: 1 } },
+  range: { start: { line: 8, column: 1 } },
   message,
   ...(fix ? { fix } : {}),
   source: 'default:docs-rules-ratchet',

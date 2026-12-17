@@ -21,7 +21,8 @@ export interface ScenarioEntry {
   titles: string[];
 }
 
-const SCENARIO_END = /^(?:Scenario|Example:|Rule:|Feature:|Background:)/;
+const SCENARIO_END =
+  /^(?:Scenario(?: Outline)?:|Example:|Rule:|Feature:|Background:)/;
 
 /** The lines under a `Scenario:` line up to the next scenario, rule or feature. */
 const bodyOf = (lines: string[], line: number): string[] => {
@@ -57,12 +58,17 @@ const titlesOf = (heading: string, name: string, body: string[]): string[] => {
   ];
 };
 
-/** The non-draft scenarios of the features that sit under a rule. */
+/** The non-draft scenarios under a rule that an API lib runs: only those libs write results. */
 export const scenarioEntries = (features: Feature[]): ScenarioEntry[] =>
   features.flatMap(({ path, text }) => {
     const lines = text.split('\n');
     return scenarioTags(text).flatMap(({ name, line, rule, tags }) => {
-      if (rule === undefined || tags.includes('@draft')) return [];
+      if (
+        rule === undefined ||
+        tags.includes('@draft') ||
+        !tags.includes('@api')
+      )
+        return [];
       const body = bodyOf(lines, line);
       const hash = sha(stepLines(body).join('\n'));
       const heading = (lines[line - 1] ?? '').split(':')[0]?.trim() ?? '';

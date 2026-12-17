@@ -98,6 +98,22 @@ describe('scenarioEntries', () => {
     expect(entriesOf('    @draft', ...SIMPLE)).toEqual([]);
   });
 
+  it('leaves out scenarios no API lib runs, such as a @web feature', () => {
+    const web = feature(...SIMPLE);
+    web.text = web.text.replace('@api', '@web');
+
+    expect(scenarioEntries([web])).toEqual([]);
+  });
+
+  it('hashes the rows of a `Scenarios:` table, the alias of `Examples:`', () => {
+    const hash = (...lines: string[]) => entriesOf(...lines)[0]?.hash;
+    const alias = OUTLINE.map((l) => l.replace('Examples:', 'Scenarios:'));
+
+    expect(hash(...alias)).not.toBe(
+      hash(...alias.map((l) => l.replace('| 2 | no ', '| 3 | yes'))),
+    );
+  });
+
   it('keeps the steps of one scenario apart from the next', () => {
     const [first, second] = entriesOf(
       ...SIMPLE,

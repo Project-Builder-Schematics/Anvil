@@ -8,6 +8,7 @@ const BASELINE = 'docs/rules.baseline.json';
 const feature = {
   path: FEATURE,
   text: [
+    '@api',
     'Feature: pay',
     '  @decided',
     '  Rule: BI-1 Title',
