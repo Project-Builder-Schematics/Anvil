@@ -7,6 +7,7 @@ import {
   ruleIdViolations,
   scenarioViolations,
   staleSources,
+  unbackedRules,
   unownedScenarios,
   unsourcedPorts,
 } from '../_shared/docs-consistency.ts';
@@ -185,5 +186,7 @@ export default async (): Promise<Result> => {
 
   for (const { path, line, message } of ruleIdViolations(features))
     items.push(finding('docs-rule-id', path, line, message));
+  for (const { path, line, message } of unbackedRules(features))
+    items.push(finding('docs-rule-unbacked', path, line, message));
   return { items };
 };

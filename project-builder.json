@@ -35,7 +35,7 @@
       "docs-consistency": {
         "path": "./schematics/docs-consistency",
         "role": "evaluation",
-        "description": "Fails when the rules in the features disagree with their Sources, scenarios and index: a rule of a feature changed after its Source was recorded, an assumed rule without its @draft scenario or the reverse, a scenario with no owner tag (@api or @web, merged from its Feature, Rule and Scenario), a rule ID that breaks the scheme (prefix, status tag, a missing Source line, repeats that differ), a rules/README.md that is not what docs-rules-index writes, or an external driven port that cites no source."
+        "description": "Fails when the rules in the features disagree with their Sources, scenarios and index: a rule of a feature changed after its Source was recorded, a @decided rule with no scenario in any feature (docs-rule-unbacked), an assumed rule without its @draft scenario or the reverse, a scenario with no owner tag (@api or @web, merged from its Feature, Rule and Scenario), a rule ID that breaks the scheme (prefix, status tag, a missing Source line, repeats that differ), a rules/README.md that is not what docs-rules-index writes, or an external driven port that cites no source."
       },
       "docs-narrative": {
         "path": "./schematics/docs-narrative",
@@ -62,10 +62,10 @@
       "docs-rules-ratchet": {
         "path": "./schematics/docs-rules-ratchet",
         "role": "evaluation",
-        "description": "Fails when the scenario results (reports/rules/*.json, written by bun run rules) disagree with docs/rules.baseline.json, the committed list of scenarios that passed: a scenario in the baseline that no longer passes (docs-rules-regression), a passing one not in it yet (docs-rules-unaccepted, fix: docs-rules-accept), or one with no result (docs-rules-results-missing). A red scenario outside the baseline is pending and gives no finding; @draft scenarios never count."
+        "description": "Fails when the scenario results (reports/rules/*.json, written by bun run rules) disagree with docs/rules.baseline.json, the committed list of scenarios that passed: a scenario in the baseline that no longer passes (docs-rules-regression), a passing one not in it yet (docs-rules-unaccepted, fix: docs-rules-accept), one with no result (docs-rules-results-missing), a baseline or results file that is not valid JSON (docs-rules-baseline-invalid, docs-rules-results-invalid). A red scenario outside the baseline is pending and gives no finding; @draft scenarios never count."
       },
       "docs-rules-accept": {
-        "description": "Writes docs/rules.baseline.json: the key (feature path, rule ID, scenario name and hash of its steps and Examples rows) of every scenario that passes in reports/rules. Run bun run rules first. Refuses while an accepted scenario is red or a scenario has no result; drops the keys of scenarios that changed or are gone. The baseline is the only source of a rule being implemented; never edit it by hand. Overwrites the previous file.",
+        "description": "Writes docs/rules.baseline.json: the key (feature path, rule ID, scenario name and hash of its steps and Examples rows) of every scenario that passes in reports/rules. Run bun run rules first. Refuses while the baseline or a results file is unreadable, an accepted scenario is red or a scenario has no result; drops the keys of scenarios that changed or are gone. The baseline is the only source of a rule being implemented; never edit it by hand. Overwrites the previous file.",
         "jobs": [
           "accept the scenarios that now pass into the ratchet baseline",
           "write the baseline of implemented scenarios"

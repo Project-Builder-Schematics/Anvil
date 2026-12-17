@@ -85,6 +85,7 @@
   "docs/payments/rules/charge-payment.feature :: PA-1 :: the smallest amount is accepted :: a41b74fee94e247dbaacee909080f55f33a026423a423bb4b872900ce7b0c67d",
   "docs/payments/rules/charge-payment.feature :: PA-1 :: zero is refused and nothing is stored :: d4293c811d6704781390c77bbc960bd4a8f72cf7929e03a2843bedb4d554f53f",
   "docs/payments/rules/charge-payment.feature :: PA-10 :: an invalid amount is refused even when the order is already charged :: 954dc1581ffaa1efcdafde8bea070196accbe14b5805f93ee5bfe397a150c076",
+  "docs/payments/rules/charge-payment.feature :: PA-11 :: the currency is carried as given :: c86ebfbe7d60f76c2ff54372ca15c1f5277301ad2ad1a5d9cf24810e196ab005",
   "docs/payments/rules/charge-payment.feature :: PA-12 :: a gateway that gives no answer leaves the payment Pending :: d2dfadc15bc001306bc9134462bd62caf12a11608fa178fa3b9e8d4c8c640f26",
   "docs/payments/rules/charge-payment.feature :: PA-13 :: a pending payment declined with its stored token fails and the next charge starts a new one :: 38d0991e55c01ac518c6e3b767fb871d57d854807b479c5a5ed0a4096f684bf4",
   "docs/payments/rules/charge-payment.feature :: PA-13 :: charging again captures the pending payment :: d9537d553a37a460488c4658269ff6d748be6944554f6e317ee7f1a22fa99c94",
@@ -104,5 +105,6 @@
   "docs/payments/rules/refund-payment.feature :: PA-4 :: a captured payment is refunded :: 2fb6c6f66c2c6c411fe3be20dd8a71ff5070fafc2542de90352ae41eb7d73ca3",
   "docs/payments/rules/refund-payment.feature :: PA-4 :: a failed payment cannot be refunded :: 73a2764f42e97fa65a5ed1ba91d4b984229e452e2b730f01b14ac8ed6f677605",
   "docs/payments/rules/refund-payment.feature :: PA-4 :: a refunded payment cannot be refunded again :: c665e929ce1e767c5391f8213afa12d51c50756579f60a67a544170a01776958",
-  "docs/payments/rules/refund-payment.feature :: PA-8 :: an order that was never charged is refused :: 79e2c9216c41cde50e2853e521f2cfc81c969eb79726290d59c1098ad8b451ed"
+  "docs/payments/rules/refund-payment.feature :: PA-8 :: an order that was never charged is refused :: 79e2c9216c41cde50e2853e521f2cfc81c969eb79726290d59c1098ad8b451ed",
+  "docs/payments/rules/refund-payment.feature :: PA-9 :: a refund leaves the gateway as it was :: 5923efebfc0c855a752b16c76616dc91bfbdd807e2b079f41645017d836d4116"
 ]

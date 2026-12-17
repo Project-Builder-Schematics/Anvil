@@ -100,7 +100,7 @@ Feature: Pay order
   - `decided`: a choice with no recorded owner.
   - `assumed`: nobody has decided it yet. Scenarios under an `@assumed` rule are tagged `@draft`.
   - Changing the title or sentence of a recorded rule appends `amended <date>` to its `Source:` line. `docs-consistency` compares them with the feature's git history.
-- A rule several use cases cover repeats in each of their features with the same tag, title and description. A rule with no use case of its own goes in the feature of the use case that enforces it, with no scenarios if none exists.
+- A rule several use cases cover repeats in each of their features with the same tag, title and description. A rule with no use case of its own goes in the feature of the use case that enforces it. Every `@decided` rule has at least one scenario (`docs-rule-unbacked`); write it from the rule's sentence even when its steps do not exist yet, since it stays pending until they pass. An `@assumed` rule needs none.
 
 Scenarios:
 

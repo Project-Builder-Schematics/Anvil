@@ -38,3 +38,8 @@ Feature: Refund payment
   Rule: PA-9 A refund changes the payment only
     Source: decided
     A refund changes the payment only; the gateway has no refund operation in this slice.
+
+    Scenario: a refund leaves the gateway as it was
+      When order "o1" is refunded
+      Then the payment of order "o1" is "Refunded" for 4500 "USD"
+      And the number of charges the gateway has captured is 1

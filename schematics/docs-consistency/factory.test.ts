@@ -46,7 +46,7 @@ const model = (ports: [string, string][] = []): string =>
     '',
   ].join('\n');
 
-/** A `Rule:` block: status tag, Source line and sentence. */
+/** A `Rule:` block: status tag, Source line and sentence; a decided rule with no scenario given gets one. */
 const rule = (
   id: string,
   status: 'decided' | 'assumed' = 'decided',
@@ -58,7 +58,9 @@ const rule = (
     `    Source: ${status}`,
     `    Sentence of ${id}.`,
     '',
-    ...scenarios,
+    ...(scenarios.length === 0 && status === 'decided'
+      ? ['    Scenario: backs it', '      Given a thing']
+      : scenarios),
   ].join('\n');
 
 const feature = (...blocks: string[]) =>
@@ -200,6 +202,58 @@ describe('docs-rule-id', () => {
     expect((await run(seed)).map(({ message }) => message)).toEqual([
       `${RULES}/b.feature: BI-1 has the Source line and sentence "decided / Another sentence of BI-1." here and "decided / Sentence of BI-1." in ${RULES}/a.feature`,
     ]);
+  });
+});
+
+describe('docs-rule-unbacked', () => {
+  const bare = (id: string, tag = '@decided') =>
+    [
+      `  ${tag}`,
+      `  Rule: ${id} Title`,
+      '    Source: decided',
+      '    Sentence.',
+      '',
+    ].join('\n');
+
+  it('reports, on its Rule line, a decided rule with no scenario', async () => {
+    expect(await run({ [FEATURE]: feature(bare('BI-1')) })).toEqual([
+      {
+        rule: 'docs-rule-unbacked',
+        severity: 'error',
+        path: FEATURE,
+        range: { start: { line: 5, column: 1 } },
+        message: `${FEATURE}: BI-1 is @decided and has no scenario`,
+        source: 'default:docs-consistency',
+      },
+    ]);
+  });
+
+  it('passes a decided rule whose scenario sits in another feature that repeats it', async () => {
+    const seed = {
+      [`${RULES}/a.feature`]: feature(bare('BI-1')),
+      [`${RULES}/b.feature`]: feature(
+        bare('BI-1') + '    Scenario: backs it\n      Given a thing\n',
+      ),
+    };
+
+    expect(await run(seed)).toEqual([]);
+  });
+
+  it('reports a rule no feature backs once, in the first feature by path', async () => {
+    const seed = {
+      [`${RULES}/b.feature`]: feature(bare('BI-1')),
+      [`${RULES}/a.feature`]: feature(bare('BI-1')),
+    };
+
+    expect((await run(seed)).map(({ path }) => path)).toEqual([
+      `${RULES}/a.feature`,
+    ]);
+  });
+
+  it('does not check an assumed rule', async () => {
+    expect(await run({ [FEATURE]: feature(bare('BI-1', '@assumed')) })).toEqual(
+      [],
+    );
   });
 });
 

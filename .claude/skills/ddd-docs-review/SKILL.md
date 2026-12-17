@@ -11,7 +11,7 @@ The evaluators check the shape; this review decides the substance. You find prob
 
 Run these and report what they print, as facts:
 
-- `env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder validate`: the `docs-structure`, `docs-consistency`, `docs-narrative`, `docs-rules-ratchet` (after `bun run rules`) and `docs-context-map` findings.
+- `env -u BUILDER_MANIFEST -u BUILDER_SDK_ROOT builder validate`: the `docs-structure`, `docs-consistency` (a `@decided` rule with no scenario is `docs-rule-unbacked`), `docs-narrative`, `docs-rules-ratchet` (after `bun run rules`) and `docs-context-map` findings.
 - `bun test schematics/_shared/docs.fitness.test.ts`.
 - When the change touches a rule or a flow: its chapter in `docs/narrative/` was reviewed in the same change, states nothing the rule contradicts, names no port, table, path or route, and went through the `humanizer` skill, and its lock change (`docs/narrative.lock.json`) is in the same change.
 

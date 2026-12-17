@@ -113,6 +113,11 @@ Feature: Charge payment
     Source: decided
     The currency is carried as the caller gives it and not re-checked; ordering guarantees three uppercase letters.
 
+    Scenario: the currency is carried as given
+      When order "o1" is charged 4500 "eur" with token "tok_visa"
+      Then the payment of order "o1" is "Captured" for 4500 "eur"
+      And the gateway was asked to charge 4500 "eur" with token "tok_visa"
+
   @decided
   Rule: PA-12 A charge is stored Pending before the gateway is called
     Source: decided — user, 2026-10-09 (F2b); amended 2026-10-09 (F2b follow-ups, user)
@@ -187,3 +192,9 @@ Feature: Charge payment
   Rule: PA-15 A payment is saved only over the payment it came from
     Source: decided — user, 2026-10-09 (F2c)
     A payment is saved only over the payment it came from: `Payments.save` stores it unless the order holds a payment with another id, in which case it changes nothing, so the late save of a payment that a new one replaced (PA-14) never overwrites the new one.
+
+    Scenario: the late save of a replaced payment leaves the new one
+      Given order "o1" has been declined at 4500 "USD" with token "tok_decline"
+      And order "o1" has been charged 4500 "USD" with token "tok_visa"
+      When the declined payment of order "o1" is saved late
+      Then the payment of order "o1" is "Captured" for 4500 "USD"

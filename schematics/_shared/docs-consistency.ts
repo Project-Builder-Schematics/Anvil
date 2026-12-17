@@ -227,6 +227,30 @@ export const ruleIdViolations = (features: Feature[]): RuleIdViolation[] => {
   return found;
 };
 
+/** The `@decided` rules that no scenario of any feature sits under, each on its `Rule:` line in the first feature by path that holds it. */
+export const unbackedRules = (features: Feature[]): RuleIdViolation[] => {
+  const sorted = [...features].sort((a, b) => a.path.localeCompare(b.path));
+  const backed = new Set(
+    sorted.flatMap(({ text }) => scenarioTags(text).map(({ rule }) => rule)),
+  );
+  const reported = new Set<string>();
+  return sorted.flatMap(({ path, text }) =>
+    ruleBlocks(text).flatMap(({ id, line, tags }) => {
+      if (!tags.includes('@decided') || backed.has(id) || reported.has(id))
+        return [];
+      reported.add(id);
+      return [
+        {
+          path,
+          id,
+          line,
+          message: `${path}: ${id} is @decided and has no scenario`,
+        },
+      ];
+    }),
+  );
+};
+
 /**
  * `git log --follow --name-only --format=%H` → each commit with the path the file had in it, newest
  * first. A merge prints no name line, so it keeps the path of the newer entry.
