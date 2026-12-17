@@ -75,6 +75,7 @@ Given(
     expect(world.refusals.pop()).toMatchObject({ code: 'PAYMENT_DECLINED' });
     const [orderId] = args;
     const payment = await world.payments.byOrderId(orderId);
+    expect(payment?.status).toBe('Failed');
     if (payment) world.declined.set(orderId, payment);
   },
 );
@@ -83,8 +84,8 @@ When(
   'the declined payment of order {string} is saved late',
   async (world: PaymentsWorld, orderId: string) => {
     const declined = world.declined.get(orderId);
-    expect(declined?.status).toBe('Failed');
-    if (declined) await world.payments.save(declined);
+    if (!declined) throw new Error(`order ${orderId} has no declined payment`);
+    await world.payments.save(declined);
   },
 );
 
